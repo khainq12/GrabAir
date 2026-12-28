@@ -101,5 +101,5 @@ if __name__=='__main__':
  load=[dict(m,p=(m['p'][0]+X-COL[0],*m['p'][1:])) for m in G
        if m['g']=='K' or m.get('slot')=='A2']
  write([m for m in G if m['g'] in ['Z','V','B','C']]+load,'GA06-Lift')
- (Path('model.json')).write_text(json.dumps(dict(parts=parts,items=G+bolts,maxParcelG=MAX_PARCEL_G,floor=folded_floor()),ensure_ascii=False),encoding='utf8')
+ (Path('model.json')).write_text(json.dumps(dict(parts=parts,items=G+bolts,maxParcelG=MAX_PARCEL_G,floor=folded_floor(),blank=blank()),ensure_ascii=False),encoding='utf8')
 

@@ -1,4 +1,5 @@
 import {track,coordinates} from './motion.js';
+import {poseBlank,foldSeconds} from './folding.js';
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import model from '../model.json';
@@ -77,6 +78,42 @@ for(let m of model.items){
  scene.add(g);objects.push(g)
 }
 const opposite=new T.OrthographicCamera();
+const paper=new T.Group(), panelsByName=new Map();
+scene.add(paper);
+function updatePaper(seconds){
+ const state=poseBlank(model.blank,seconds);
+ for(const o of panelsByName.values())o.visible=false;
+ if(panelsByName.has('tape')&&seconds<=25){
+   const tape=panelsByName.get('tape');paper.remove(tape);
+   for(const o of tape.children)o.traverse(c=>{c.material?.dispose();c.geometry?.dispose()});
+   panelsByName.delete('tape');
+ }
+ for(const part of state.parts){
+   const {name,color,origin,u,v,n,holes,th}=part;
+   let o=panelsByName.get(name);
+   if(!o){
+     const points=path=>path.map(([x,y])=>new T.Vector2(x,y));
+     const outline=name==='tape'?[[0,0],[1,0],[1,42],[0,42]]:part.outline;
+     const face=new T.Shape(points(outline));
+     for(const hole of holes)face.holes.push(new T.Path(points(hole)));
+     const geom=new T.ExtrudeGeometry(face,{bevelEnabled:false,depth:th});
+     geom.translate(0,0,-th/2);
+     o=new T.Group();mesh(o,geom,color);o.matrixAutoUpdate=false;
+     panelsByName.set(name,o);paper.add(o);
+   }
+   o.visible=true;
+   o.matrix.makeBasis(new T.Vector3(...u),new T.Vector3(...v),new T.Vector3(...n));
+   if(name==='tape')o.matrix.scale(new T.Vector3(part.outline[1][0],1,1));
+   o.matrix.setPosition(...origin);o.matrixWorldNeedsUpdate=true;
+ }
+ paper.position.set(0,0,0);paper.scale.setScalar(1);
+ paper.rotation.set(-state.pitch,0,-state.az,'XYZ');
+ const bounds=new T.Box3().setFromObject(paper,true);
+ const size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());
+ const scale=Math.min((cam.right-cam.left)*.88/size.x,(cam.top-cam.bottom)*.78/size.z);
+ paper.scale.setScalar(scale);paper.position.copy(center).multiplyScalar(-scale);
+ el('params').textContent=state.label;
+}
 let panels=[];
 function fit(){
  let w=el('stage').clientWidth,h=el('stage').clientHeight||600;renderer.setSize(w,h);
@@ -96,7 +133,7 @@ for(const sign of [-1,1]){
 }
 scene.add(skids);
 const forkWindow=()=>el('flow').value==='receive'?[36,44]:[0,9];
-const range=()=>mode==='fork'?forkWindow():[0,timeline.duration];
+const range=()=>mode==='fork'?forkWindow():[0,mode==='fold'?foldSeconds:timeline.duration];
 function apply(){
  const v=timeline.sample(sec),slot=el('pose').value;
  const level=[0,1160,740,320][+slot[1]],center=slot[0]==='A'?275:1175;
@@ -104,7 +141,7 @@ function apply(){
  skids.position.set(725+v.dx,300+v.dy,1530+v.alt);
  for(let o of objects){
   const m=o.userData,g=m.g;
-  o.visible=mode==='full'||(mode==='cut'?!['D','S','P'].includes(g):groups[mode]?.includes(g));
+  o.visible=mode==='full'||(mode==='cut'?!['D','S','P'].includes(g):!!groups[mode]?.includes(g));
   o.position.set(...coordinates(m,v,slot));
   if(m.id==='L07'||m.id==='X04')o.children[0].material.color.set(mode==='fork'?(m.id==='L07'?0x466d84:0xfa8932):'#'+m.c);
   if(mode==='fork'){
@@ -127,6 +164,8 @@ function apply(){
  grid.visible=['cut','full'].includes(mode);
  el('params').textContent=mode==='box'?'300 × 250 × 200 mm · 2 khe 46 × 14 mm · Bán kính góc 3 mm':mode==='drive'?'Tấm gá 360 × 1.050 mm':v.label;
  const [start,end]=range();
+ paper.visible=mode==='fold';
+ if(paper.visible)updatePaper(sec);
  if(mode==='fork'&&sec>=end)el('params').textContent=end===9?'Khay đã ra khỏi ngăn':'Khay tựa trên hai thanh';
  el('clock').textContent=Math.floor(sec-start)+' / '+(end-start)+' s';
  el('seek').value=Math.round((sec-start)/(end-start)*1000);
@@ -141,6 +180,7 @@ function tick(now){
 }
 function restart(){
  pause();sec=0;timeline=track(el('pose').value,el('flow').value);
+ if(mode==='fold')return view('fold');
  el('pose').disabled=el('flow').value==='center';
  view(el('flow').value==='center'?'top':mode==='fork'?'fork':'cut');
 }
@@ -153,6 +193,9 @@ el('play').onclick=()=>{
 el('seek').oninput=()=>{pause();const [start,end]=range();sec=start+Number(el('seek').value)/1000*(end-start);apply()};
 el('flow').onchange=el('pose').onchange=el('reset').onclick=restart;
 function view(k){
+ if(k==='fold'||mode==='fold'){pause();if(k!==mode)sec=0}
+ el('flow').disabled=k==='fold';
+ el('pose').disabled=k==='fold'||el('flow').value==='center';
  if(k==='fork'&&el('flow').value==='center'){
    el('flow').value='dispatch';el('pose').disabled=false;
    timeline=track(el('pose').value,'dispatch');
@@ -161,10 +204,11 @@ function view(k){
  mode=k;if(bolt){scene.remove(bolt);bolt=null}if(['box','drive'].includes(mode))pause();
  if(k==='fork'&&(sec<range()[0]||sec>range()[1]))sec=range()[0];
  const slot=el('pose').value,left=slot[0]==='A',level=[0,1160,740,320][+slot[1]];
- let [c,p,s]=({fork:[[left?495:955,316,level-8],[left?2020:-2020,-2700,-1280],1110],cut:[[725,310,995],[-2220,-3300,1090],2490],full:[[725,310,995],[1600,-3450,1170],2490],top:[[725,300,1510],[20,-890,3300],1790],lift:[[725,365,1000],[-1800,-3300,1300],2390],box:[[725,300,840],[-2750,-1350,1040],474],drive:[[725,580,735],[0,-3100,210],1630]})[k];
+ let [c,p,s]=({fold:[[0,0,0],[0,-2800,0],740],fork:[[left?495:955,316,level-8],[left?2020:-2020,-2700,-1280],Math.max(730,1100*Math.min(1,el('stage').clientHeight/el('stage').clientWidth))],cut:[[725,310,995],[-2220,-3300,1090],2490],full:[[725,310,995],[1600,-3450,1170],2490],top:[[725,300,1510],[20,-890,3300],1790],lift:[[725,365,1000],[-1800,-3300,1300],2390],box:[[725,300,840],[-2750,-1350,1270],474],drive:[[725,580,735],[0,-3100,210],1630]})[k];
  cam.position.set(...p.map((v,i)=>v+c[i]));orbit.target.set(...c);span=s;cam.zoom=1;fit();orbit.update();
  el('info').textContent=mode==='box'?'Hai mặt hông đối diện · Tâm khe cách đáy 145 mm':'Tối đa '+grossLimit+' / kiện cả bao bì';
  if(k==='fork')el('info').textContent='Khe 180 mm · Tầng trượt 148 mm · Hở 16 mm mỗi bên';
+ if(k==='fold')el('info').textContent='Bìa 3 mm · Lưỡi 86 mm · Rãnh 96 mm · Chồng mí 22 mm';
  document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===mode));apply()}
 function draw(){
  if(!panels.length)return;
@@ -182,7 +226,7 @@ function draw(){
 }
 for(let e of document.querySelectorAll('[data-v]'))e.onclick=()=>view(e.dataset.v)
 
-orbit.addEventListener('change',draw);window.onresize=()=>{fit();draw()};
+orbit.addEventListener('change',draw);window.onresize=()=>{fit();apply()};
 let down;
 renderer.domElement.onpointerdown=e=>down=[e.clientX,e.clientY];
 renderer.domElement.onpointerup=e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;let r=renderer.domElement.getBoundingClientRect();const ray=new T.Raycaster();ray.setFromCamera(new T.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height),cam);

@@ -21,7 +21,8 @@ netW=folds[-1];netH=top+flap
 # Manual tuck. Bottom hinges staggered by the board thickness, dimensions in mm.
 floor_z=(2*t,t,0,t)
 tab_x=(105.5,191.5)
-knee,knuckle=124,137
+knee=124
+knuckle=knee+3*t+1  # nominal 1 mm clearance over three layers
 def floor_flaps():
  front=[(0,0),(5,136),(21,156),(95,156),(100.5,106),(196.5,106),(202,156),(276,156),(290,136),(295,0)]
  right=[(2,0),(9,64),(46,104.5),(127,104.5),(145,88),(215,88),(245,12),(245,0)]
@@ -38,7 +39,8 @@ def folded_floor():
  def tail(points):return fit([maps[2](u,v) for u,v in points])
  x0,x1=tab_x
  layers.append((t,tail([(x0,knee-t),(x1,knee-t),(x1,knee),(x0,knee)]),knuckle-knee-t))
- layers.append((knuckle-knee,tail([(x0,knee-t),(x0,152),(111.5,160),(185.5,160),(x1,152),(x1,knee-t)]),t))
+ tip=[(x,knee+d-knuckle) for x,d in f[7:11]]
+ layers.append((knuckle-knee,tail([(x0,knee-t)]+tip+[(x1,knee-t)]),t))
  return layers
 def outline():
  p=[(0,bottom+16)]
@@ -57,6 +59,9 @@ def creases():
  return ([(i,bottom+6,i,top) for i in folds[:-1]]+
   [(x1+(2 if j else 0),y,x2-(2 if j<3 else 0),y) for j,(x1,x2) in enumerate(zip(folds,folds[1:])) for y in [bottom+floor_z[j],top]]+
   [(folds[2]+tab_x[0],bottom-d,folds[2]+tab_x[1],bottom-d) for d in (knee,knuckle)])
+def blank():
+ return dict(a=a,b=b,h=h,g=g,t=t,flap=flap,floor_z=floor_z,flaps=floor_flaps(),
+             knee=knee,knuckle=knuckle,tab=tab_x,slot=[slotW,slotH,slotR,slotZ-t/2])
 def rectangle(w,h):return [(0,0),(w,0),(w,h),(0,h)]
 def grid(xs,ys,d):return [(x,y,d) for x in xs for y in ys]
 # units mm. Panel viewed from face, lower left datum

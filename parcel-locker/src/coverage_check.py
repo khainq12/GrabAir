@@ -51,7 +51,8 @@ def verify_tuck():
   # Turn the tip inside only after the rear flap reaches horizontal.
   assert knuckle-knee+(bottom-knuckle)*cos(angle)>=floor_z[0]+t
  overlap=knee+(bottom-knuckle)-edge
- assert overlap==19 and b-2*flap==1
+ assert overlap==22 and b-2*flap==1
+ assert knuckle-knee-floor_z[0]-t==1
  print('Ideal hinge path: notch',notch,'tongue',width,'edge minus sweep',round(edge-reach,2),'overlap',overlap,'mm')
 
 if __name__=='__main__':
