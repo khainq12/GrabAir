@@ -3,10 +3,18 @@ from itertools import combinations
 expected={tuple(sorted(p.split())) for p in ['Z07 Z10','Z07 Z08','Z07 Z09','MZs Z12','Z13 MZs','Z13 Z07','XP MS','MS X05','X09 XP','R01 R15','R18 R17','R18 R19','Z13 Z14','R10 R11']}
 def check(z=740,x=0,opened=0,clamp=0):
  P=[]
+ level=min(Z,key=lambda h:abs(h-z))
+ active=('A' if x<=0 else 'B')+str(Z.index(level)+1)
  for item in G:
   g=item['g'];p=list(item['p']);s=item['d'];id=item['id']
-  if g in ['V','B','C','K']:p[2]+=z-740
-  if g in ['C','K']:p[0]+=x
+  if g in ['V','B','C']:p[2]+=z-740
+  if g=='C':p[0]+=x
+  if item.get('slot')==active or g=='K':
+   # When the fork is lower than a shelf, the plate stays on its ledges.
+   on_shelf=z<level and abs(z-level)<=8
+   p[0]=X+((-450 if x<=0 else 450) if on_shelf else x)-s[0]/2
+   p[2]=(level if on_shelf else z)+(parts['L17']['th'] if g=='K' else 0)
+   g='K'
   if g=='B':p[0]+=x/2
   if g in ['TL','TR']:p[0]+=(-1 if g=='TL' else 1)*220*opened
   if g in ['XL','XR']:p[0]+=(1 if g=='XL' else -1)*115*clamp
@@ -23,9 +31,16 @@ def check(z=740,x=0,opened=0,clamp=0):
   c[(a,b)]+=1
  return c
 if __name__=='__main__':
- tests=[(z,0,int(z>=1240),int(z>=1240)) for z in [312,320,328,520,732,740,748,910,1152,1160,1168,1240,1320,1370,1410,1450,1490,1510,1540,1550]]+[(z+8,x,0,0) for z in Z for x in [-450,-375,-225,-115,115,225,375,450]]+[(z,x,0,0) for z in Z for x in [-450,450]]+[(740,0,k/4,k/4) for k in range(5)]
+ trays=[m for m in G if m['id']=='L17']
+ assert len(trays)==len({m['slot'] for m in trays})==6
+ for m in trays:
+  L,W,d=m['d']
+  assert min(L,BOX[0])*min(W,BOX[1])>=.75*BOX[0]*BOX[1]
+  assert L>=BOX[0]+10 and W>=BOX[1]+10
+ tests=[(z,0,int(z>=1240),int(z>=1240)) for z in [312,320,328,520,732,740,748,910,1152,1160,1168,1240,1320,1370,1410,1450,1490,1510,1540,HANDOFF-3]]+[(z+d,x,0,0) for z in Z for d in (-8,8) for x in [-450,-375,-225,-115,115,225,375,450]]+[(z,x,0,0) for z in Z for x in [-450,450]]+[(740,0,k/4,k/4) for k in range(5)]
  out={}
  for v in tests:
   err=str(check(*v));out.setdefault(err,[]).append(v)
  for s,l in out.items():print(l[0],len(l),s)
+ assert list(out)==['Counter()'], out
 

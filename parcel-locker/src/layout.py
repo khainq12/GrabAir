@@ -49,8 +49,10 @@ for j,x in enumerate(COL):
  plate('L04','L',(x-180,460,145),white,'xz')
  for k,z in enumerate(Z):
   plate('L03','L',(x-180,162,z-192),alu)
+  plate('L17','T',(x-155,170,z),'D1C8B5')
+  G[-1]['slot']='AB'[j]+str(k+1)
   for y in [180,390]:
-   bar('L07','L',(x-175,y,z-30),(350,30,30),green,1.4)
+   bar('L07','L',(x-175,y,z-30),(350,30,30),'777976',1.4)
    for xx in [x-175,x+155]:add('L08','L',(xx,162 if y==180 else 420,z-25),(20,18,20),steel)
   plate('L01' if j==0 else 'L02','D',(x-203,1.5,z-157),white,'xz')
   hx=x+(-197 if not j else 197)
@@ -105,8 +107,8 @@ plate('X04','C',(582.5,228,z0-3),mint)
 for x in [616,834]:
  for y in [250,350]:cyl('X12','C',(x,y,z0-95),10,91,'z',steel)
 block('E34','C',800,300,z0-95,40,30,13,green)
-# folded demo package, placed on the moving tray
-add('BOX','K',(575,175,z0),BOX,gold,'carton')
+# Stored at A2, with the carton floor on top of the removable sheet.
+add('BOX','K',(COL[0]-150,175,z0+parts['L17']['th']),BOX,gold,'carton')
 # landing deck, conceptual guide reservations
 plate('R01','R',(0,-250,1529),white)
 for y in [-250,820]:bar('R03','R',(0,y,1499),(1450,30,30),navy)

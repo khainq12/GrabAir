@@ -34,7 +34,7 @@ for code,p in parts.items():
 new();rect(0,0,W,H,'GUIDE');rect(0,H,W,80,'GUIDE')
 for x in COL:
  for z in Z:
-  rect(x-203,z-157,406,406,'GUIDE');rect(x-150,z,300,200,'GUIDE')
+  rect(x-203,z-157,406,406,'GUIDE');rect(x-155,z,310,3,'GUIDE');rect(x-150,z+3,300,200,'GUIDE')
   txt(x-42,z+63,('A' if x==275 else 'B')+str(Z.index(z)+1),34)
 rect(490,148,470,1270,'GUIDE');rect(645,923,160,92,'GUIDE')
 txt(40,-60,'FRONT   1450 x 1450   |   Z = 320 / 740 / 1160',26)

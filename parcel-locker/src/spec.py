@@ -71,6 +71,7 @@ for i in [0,1]:
  holes=grid([18 if i==0 else 388],[32,56,350,374],4.5)+grid([388 if i==0 else 18],[188,218],4.5)
  flat(['L01','L02'][i],'Cánh '+['A','B'][i],406,406,1.5,3,'Thép sơn',holes,[], 'Kiểm mẫu bản lề và ngàm, gia cường mặt sau')
 flat('L03','Đáy phân tầng',360,276,1,6,'Thép sơn',grid([20,340],[12,264],4.5))
+flat('L17','Khay rời',310,260,3,6,'Nhôm',hold='Mỗi ngăn một khay. Kiểm giữ khay, tải lệch và bì thực tế.')
 flat('L04','Vách lưng các ngăn',360,1260,1,2,'Thép sơn',grid([20,340],[15,420,840,1245],4.5))
 flat('R01','Mặt bệ đáp',1450,1100,1,1,'Inox 304',grid([15,1435],[15,282.5,550,817.5,1085],6.6)+grid([299,583,867,1151],[15,1085],6.6),
  [(525,380,400,340)]+[(u,v,148,12) for u in [261,1041] for v in [319,769]]+[(u,v,12,138) for u in [209,1229] for v in [169,793]],'Khe truyền động cần chắn, rà vị trí tay đẩy')

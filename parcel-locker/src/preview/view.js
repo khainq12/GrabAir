@@ -75,10 +75,19 @@ function apply(){
   const m=o.userData,g=m.g;
   o.visible=mode==='full'||(mode==='cut'?!['D','S','P'].includes(g):groups[mode].includes(g));
   o.position.set(...m.p);
-  if(mode==='box')continue;
+  if(mode==='box'){
+    if(g==='K')o.position.set(575,175,740);
+    continue;
+  }
+  if(g==='T'){
+    const active=!v.align && m.slot===el('pose').value;
+    if(active)o.position.set(570+v.px,170,v.pz);
+    if(mode==='lift')o.visible=active;
+    continue;
+  }
   if(g==='K'){
     o.visible=o.visible&&!v.align;
-    o.position.x+=v.bx;o.position.y+=v.by;o.position.z+=v.bz-740;
+    o.position.set(575+v.bx,175+v.by,v.bz);
   }else if(['V','B','C'].includes(g)){
     o.position.z+=v.z-740;o.position.x+=g==='B'?v.x/2:g==='C'?v.x:0;
   }else if(['TL','TR'].includes(g))o.position.x+=(g==='TL'?-220:220)*v.door;

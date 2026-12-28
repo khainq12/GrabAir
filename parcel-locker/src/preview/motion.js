@@ -1,40 +1,54 @@
-// Piecewise rigid poses in mm. Only the selected compartment participates.
+// Positions in mm. One L17 carrier per slot, resting on both fixed L07 rails.
+// X04 contacts its underside. Only the carton can leave on the aircraft.
 export function track(slot, mode) {
- const level=[1160,740,320][Number(slot[1])-1],side=slot[0]==='A'?-450:450;
- const take=mode==='dispatch', align=mode==='center';
- const start=take?level-8:740;
- // seconds, lift, forks, box X, box Z, hatch, X bars, Y bars, skids above deck
- const k=[
- [0,start,0,take?side:0,take?level:1810,0,0,0,260,'Hạ chân đáp'],
- [2,start,0,take?side:0,take?level:1550,0,0,0,0,'Căn trái – phải'],
- [4,start,0,take?side:0,take?level:1550,0,1,0,0,'Căn trước – sau'],
- [6,start,0,take?side:0,take?level:1550,0,1,1,0,'Đã về tâm']
- ];
- if(align){
-   k.push([8,start,0,0,1550,0,1,1,0,'Thu thanh đẩy'],[10,start,0,0,1550,0,0,0,0,'Rời bệ'],[12,start,0,0,1810,0,0,0,260,'Hoàn tất']);
- }else if(take){
-   k.push([7,start,0,side,level,0,1,1,0,'Đưa càng vào '+slot],[10,start,side,side,level,0,1,1,0,'Nâng khỏi gờ'],
-    [11,level,side,side,level,0,1,1,0,'Nâng khỏi gờ'],[12,level+8,side,side,level+8,0,1,1,0,'Thu càng'],
-    [15,level+8,0,0,level+8,0,1,1,0,'Mở cửa nóc'],[17,level+8,0,0,level+8,1,1,1,0,'Nâng kiện lên bệ'],
-    [22,1550,0,0,1550,1,1,1,0,'Bàn giao cho drone'],[24,1550,0,0,1550,1,1,1,0,'Hạ khay'],
-    [28,740,0,0,1550,1,1,1,0,'Đóng cửa nóc'],[30,740,0,0,1550,0,1,1,0,'Thu thanh đẩy'],
-    [32,740,0,0,1550,0,0,0,0,'Rời bệ'],[34,740,0,0,1810,0,0,0,260,'Hoàn tất']);
- }else{
-   k.push([7,740,0,0,1550,0,1,1,0,'Mở cửa nóc'],[9,740,0,0,1550,1,1,1,0,'Đưa khay lên đỡ'],
-    [13,1550,0,0,1550,1,1,1,0,'Nhận kiện'],[15,1550,0,0,1550,1,1,1,0,'Hạ kiện'],
-    [20,level+8,0,0,level+8,1,1,1,0,'Đóng cửa nóc'],[22,level+8,0,0,level+8,0,1,1,0,'Thu thanh đẩy'],
-    [24,level+8,0,0,level+8,0,0,0,0,'Rời bệ'],[26,level+8,0,0,level+8,0,0,0,260,'Đưa kiện vào '+slot],
-    [29,level+8,side,side,level+8,0,0,0,260,'Đặt lên gờ'],[30,level,side,side,level,0,0,0,260,'Hạ càng'],
-    [31,level-8,side,side,level,0,0,0,260,'Thu càng'],[34,level-8,0,side,level,0,0,0,260,'Đã lưu '+slot]);
+ const level=[1160,740,320][Number(slot[1])-1], side=slot[0]==='A'?-450:450;
+ const take=mode==='dispatch', align=mode==='center', top=1547;
+ const low=level-8, high=level+8;
+ let t=0, pose={z:align?740:low,x:0,px:side,pz:level,door:0,cx:0,cy:0,alt:260,dx:62,dy:-48};
+ const frames=[];
+ function move(seconds,label,changes={}) {
+   frames.push({t,label,...pose}); pose={...pose,...changes}; t+=seconds;
  }
- const duration=k[k.length-1][0];
- return {duration, sample(t){
-   const i=k.findIndex(row=>row[0]>t);
-   const a=i<0?k.at(-1):k[Math.max(i-1,0)],b=i<0?a:k[i];
-   let u=a===b?0:(t-a[0])/(b[0]-a[0]);u=u*u*(3-2*u);
-   const [z,x,bx,bz,door,cx,cy,alt]=a.slice(1,9).map((v,j)=>v+u*(b[j+1]-v));
-   const landed=t<6, dx=landed?62*(1-cx):0,dy=landed?-48*(1-cy):0;
-   const carrying=!align&&(take?t>=24:t<15);
-   return {z,x,bx:bx+(carrying?dx:0),by:carrying?dy:0,bz,door,cx,cy,alt,dx,dy,align,label:a[9]};
+ if(!align){
+   move(1,slot);
+   move(3,'Đưa càng vào '+slot,{x:side});
+   move(1,'Chạm đáy khay',{z:level});
+   move(1,'Nhấc khay khỏi gờ',{z:high,pz:high});
+   move(3,'Thu càng',{x:0,px:0});
+ }
+ move(2,'Hạ chân đáp',{alt:0});
+ move(2,'Căn trái – phải',{cx:1,dx:0});
+ move(2,'Căn trước – sau',{cy:1,dy:0});
+ move(1,'Đã về tâm');
+ let handoff=Infinity;
+ if(!align){
+   move(2,'Mở cửa nóc',{door:1});
+   move(5,take?'Nâng kiện lên bệ':'Đưa khay lên đỡ',{z:top,pz:top});
+   move(2,take?'Bàn giao cho drone':'Nhận kiện');
+   handoff=t;
+   move(5,'Hạ khay',{z:high,pz:high});
+   move(2,'Đóng cửa nóc',{door:0});
+ }
+ move(2,'Thu thanh đẩy',{cx:0,cy:0});
+ move(2,'Rời bệ',{alt:260});
+ if(!align){
+   move(3,'Đưa khay vào '+slot,{x:side,px:side});
+   move(1,'Đặt khay lên gờ',{z:level,pz:level});
+   move(1,'Hạ càng',{z:low});
+   move(3,'Thu càng',{x:0});
+ }
+ frames.push({t,label:!take&&!align?'Đã lưu '+slot:'Hoàn tất',...pose});
+ return {duration:t, sample(time){
+   time=Math.max(0,Math.min(t,time));
+   const i=frames.findIndex(k=>k.t>time);
+   const a=i<0?frames.at(-1):frames[i-1],b=i<0?a:frames[i];
+   let u=a===b?0:(time-a.t)/(b.t-a.t);u=u*u*(3-2*u);
+   const v={label:a.label,align};
+   for(const key of Object.keys(pose))v[key]=a[key]+u*(b[key]-a[key]);
+   v.carrying=!align&&(take?time>=handoff:time<handoff);
+   v.bx=v.carrying?v.dx:v.px;
+   v.by=v.carrying?v.dy:0;
+   v.bz=v.carrying?1550+v.alt:v.pz+3;
+   return v;
  }};
 }
