@@ -1,0 +1,60 @@
+from pathlib import Path
+import math,json
+OUT=Path(__file__).resolve().parent.parent/'cad'
+OUT.mkdir(exist_ok=True,parents=True)
+DX=OUT/'DXF'; DX.mkdir(exist_ok=True)
+W,D,H=1450,720,1450
+X,Y=725,300
+BOX=(300,250,200)
+COL=[275,1175];Z=[1160,740,320]; z0=740
+ROOF=1530;HANDOFF=1550
+slotW,slotH,slotR=46,14,3
+slotZ=145
+# Carton corrugated stock; fold trial before tooling
+t=3; a,b,h=[l-t for l in BOX];g=35; flap=123
+folds=[g,g+a,g+a+b,g+2*a+b,g+2*a+2*b]
+bottom=flap;top=flap+h
+netW=folds[-1];netH=top+flap
+def outline():
+ p=[(0,bottom+10),(g,bottom),(g,0)]
+ for e in folds[1:4]:
+  p+= [(e-2,0),(e-2,bottom),(e+2,bottom),(e+2,0)]
+ p += [(netW,0),(netW,netH)]
+ for e in reversed(folds[1:4]):
+  p+=[(e+2,netH),(e+2,top),(e-2,top),(e-2,netH)]
+ return p+[(g,netH),(g,top),(0,top-10)]
+slots=[((folds[i]+folds[i+1])/2,bottom+slotZ-t/2) for i in [1,3]]
+def creases():
+ return [(i,bottom,i,top) for i in folds[:-1]]+[(x1+(2 if j else 0),y,x2-(2 if j<3 else 0),y) for j,(x1,x2) in enumerate(zip(folds,folds[1:])) for y in [bottom,top]]
+def rectangle(w,h):return [(0,0),(w,0),(w,h),(0,h)]
+def grid(xs,ys,d):return [(x,y,d) for x in xs for y in ys]
+# units mm. Panel viewed from face, lower left datum
+parts={}
+def flat(code,title,w,h,th,qty,material,holes=[],windows=[],hold=''):
+ parts[code]=dict(id=code,title=title,w=w,h=h,th=th,qty=qty,material=material,holes=holes,windows=windows,hold=hold)
+flat('F10','Ốp hông',710,1440,1,2,'Thép sơn',grid([14,696],[20,300,580,860,1140,1420],5.5))
+flat('F11','Nắp lưng',720,1440,1,2,'Thép sơn',grid([10,710],[20,300,580,860,1140,1420],5.5),[], 'Cửa gió và lọc bụi theo quạt thực')
+flat('F12','Mặt điều khiển',470,1270,2,1,'Nhôm',grid([12,458],[20,325,635,945,1250],5.5)+[(235,645,22.5),(235,1170,22.5)],[(155,775,160,92)],'Kiểm mặt hiển thị, tai gá và độ sâu nút')
+flat('F13','Tấm gá điện',360,1050,2,2,'Thép sơn',grid([12,348],[15,355,695,1035],6.6),[], 'Chỉ có lỗ treo, lấy dấu thiết bị sau khi nhận')
+for i in [0,1]:
+ holes=grid([18 if i==0 else 388],[32,56,350,374],4.5)+grid([388 if i==0 else 18],[188,218],4.5)
+ flat(['L01','L02'][i],'Cánh '+['A','B'][i],406,406,1.5,3,'Thép sơn',holes,[], 'Kiểm mẫu bản lề và ngàm, gia cường mặt sau')
+flat('L03','Đáy phân tầng',360,276,1,6,'Thép sơn',grid([20,340],[12,264],4.5))
+flat('L04','Vách lưng các ngăn',360,1260,1,2,'Thép sơn',grid([20,340],[15,420,840,1245],4.5))
+flat('R01','Mặt bệ đáp',1450,1100,1,1,'Inox 304',grid([15,1435],[15,282.5,550,817.5,1085],6.6)+grid([299,583,867,1151],[15,1085],6.6),
+ [(525,380,400,340)]+[(u,v,148,12) for u in [261,1041] for v in [319,769]]+[(u,v,12,138) for u in [209,1229] for v in [169,793]],'Khe truyền động cần chắn, rà vị trí tay đẩy')
+flat('R02','Lá cửa nóc',212,360,2,2,'Inox 304',grid([30,182],[10,350],4.5),[], 'Kiểm gá trượt, gấp gân riêng nếu thử võng không đạt')
+flat('Z01','Bản lưng bàn nâng',500,160,8,1,'Al 6061',grid([27,53,447,473],[31,57,103,129],4.5),[],'Gá đai ốc giữa và gân theo gá thực')
+flat('X01','Bệ cố định A',540,323,6,1,'Al 6061',grid([257,283],[16,42,136,162],4.5),[],'Lỗ định vị con trượt, chưa khoan gá động cơ')
+flat('X02','Bàn trung gian B',540,148,6,1,'Al 6061',grid([30+60*i for i in range(9)],[14,134],3.3)+grid([257,283],[1,27,121,147],4.5),[],'Taro M4 ray. Xem phương án bệ giãn ở bản vẽ')
+flat('X03','Bàn cuối C',540,148,6,1,'Al 6061',grid([30+60*i for i in range(9)],[14,134],3.3),[],'Taro M4, lỗ đế cân theo cụm thật')
+flat('X04','Mặt khay cân',285,144,3,1,'Al 6061',[],[],'Lỗ gá theo đầu tự do load cell. Không siết xuống đế.')
+flat('Z02','Đế ren ray Z',40,1400,12,2,'Thép phay',grid([20],[10+60*i for i in range(24)],3.3),[], 'Taro M4, khoan sau phay chuẩn lắp')
+flat('X05','Tấm gá động cơ 42',50,48,4,2,'Al 6061',grid([9.5,40.5],[6.5,37.5],3.5)+[(25,22,23)],[],'Kiểm bích và trục trước khi khoan')
+flat('F14','Bản chân đế',80,80,6,4,'Thép',[(40,40,13.5)],[], 'Chưa xác định neo nền')
+# Correct edge distances for both moving blocks: rail groups on 108 mm centres.
+for k in ('X01','X02','X03'):
+ p=parts[k]
+ p['holes']=(grid([30+60*i for i in range(9)],[20,128],3.3) if k!='X01' else [])+(grid([257,283],[7,33,115,141] if k=='X02' else [22,48,130,156],4.5) if k!='X03' else [])
+
+
