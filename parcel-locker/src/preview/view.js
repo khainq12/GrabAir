@@ -18,12 +18,32 @@ function panel(w,h,t,holes=[],slots=[],rects=[]){
  let s=new T.Shape();s.moveTo(0,0);s.lineTo(w,0);s.lineTo(w,h);s.lineTo(0,h);s.closePath();
  for(const [x,y,d] of holes){const a=new T.Path();a.absarc(x,y,d/2,0,Math.PI*2,true);s.holes.push(a)}
  for (const [x,y,a,b] of rects){const v=new T.Path();v.moveTo(x,y);v.lineTo(x,y+b);v.lineTo(x+a,y+b);v.lineTo(x+a,y);v.closePath();s.holes.push(v)}
- for (const [x,y] of slots){let p=new T.Path();p.moveTo(x-20,y-7);p.lineTo(x+20,y-7);p.quadraticCurveTo(x+23,y-7,x+23,y-4);p.lineTo(x+23,y+4);p.quadraticCurveTo(x+23,y+7,x+20,y+7);p.lineTo(x-20,y+7);p.quadraticCurveTo(x-23,y+7,x-23,y+4);p.lineTo(x-23,y-4);p.quadraticCurveTo(x-23,y-7,x-20,y-7);p.closePath();s.holes.push(p)}
+ for (const [x,y] of slots){
+   const p=new T.Path();
+   for(const [dx,dy,i] of [[20,-4,-1],[20,4,0],[-20,4,1],[-20,-4,2]])
+     p.absarc(x+dx,y+dy,3,i*Math.PI/2,(i+1)*Math.PI/2,false);
+   p.closePath();s.holes.push(p)
+ }
  return new T.ExtrudeGeometry(s,{bevelEnabled:false,depth:t,curveSegments:10})
 }
 function plane(geo,pl,th){if(pl==='xz'){geo.rotateX(Math.PI/2);geo.translate(0,th,0)}if(pl==='yz'){geo.rotateX(Math.PI/2);geo.rotateZ(Math.PI/2)}return geo}
 function mesh(g,a,clr,off=[0,0,0]){
  let o=new T.Mesh(a,new T.MeshStandardMaterial({color:'#'+clr,roughness:.76,metalness:.17,side:T.DoubleSide}));
+ if(g.userData.kind==='carton'){
+   // Shade internal surfaces of the closed carton. Both cutouts stay open.
+   const p=a.getAttribute('position'), n=a.getAttribute('normal'), colors=[];
+   for(let i=0;i<p.count;i++){
+     const x=p.getX(i)+off[0],y=p.getY(i)+off[1],z=p.getZ(i)+off[2];
+     const inner=(x===3&&n.getX(i)>.9)||(x===297&&n.getX(i)<-.9)||
+       (y===3&&n.getY(i)>.9)||(y===247&&n.getY(i)<-.9)||
+       (z===197&&n.getZ(i)<-.9)||(z<17&&n.getZ(i)>.9);
+     const rim=y>=101.99&&y<=148.01&&z>=137.99&&z<=152.01&&Math.abs(n.getX(i))<.9;
+     const lum=inner ? 0.026 : rim ? 0.16 : 1;
+     colors.push(lum,lum,lum);
+   }
+   a.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+   o.material.vertexColors=true;
+ }
  o.position.set(...off);o.add(new T.LineSegments(new T.EdgesGeometry(a,29),new T.LineBasicMaterial({color:0x373634,transparent:true,opacity:.46})));g.add(o)
 }
 for(let m of model.items){
@@ -56,8 +76,16 @@ for(let m of model.items){
  }
  scene.add(g);objects.push(g)
 }
+const opposite=new T.OrthographicCamera();
+let panels=[];
 function fit(){
- let w=el('stage').clientWidth,h=el('stage').clientHeight||600;renderer.setSize(w,h);let v=span/2*Math.max(1,h/w);Object.assign(cam,{left:-v*w/h,right:v*w/h,top:v,bottom:-v});cam.updateProjectionMatrix()
+ let w=el('stage').clientWidth,h=el('stage').clientHeight||600;renderer.setSize(w,h);
+ panels=[[0,0,w,h]];
+ if(mode==='box'){
+   if(w>=h) {w=Math.floor(w/2);panels=[[0,0,w,h],[w,0,w,h]]}
+   else {h=Math.floor(h/2);panels=[[0,h,w,h],[0,0,w,h]]}
+ }
+ let v=span/2*Math.max(1,h/w);Object.assign(cam,{left:-v*w/h,right:v*w/h,top:v,bottom:-v});cam.updateProjectionMatrix()
 }
 const groups={cut:'FLZVBCKR TL TR XL XR YF YB'.split(' '),full:[],lift:['Z','V','B','C','K'],top:['R','TL','TR','XL','XR','YF','YB'],box:['K'],drive:['E','P']};
 let timeline=track(el('pose').value,el('flow').value),sec=0,running=false,lastFrame=0,frameId=0;
@@ -120,16 +148,31 @@ el('play').onclick=()=>{
 el('seek').oninput=()=>{pause();sec=Number(el('seek').value)/1000*timeline.duration;apply()};
 el('flow').onchange=el('pose').onchange=el('reset').onclick=restart;
 function view(k){mode=k;if(bolt){scene.remove(bolt);bolt=null}if(['box','drive'].includes(mode))pause();
- let [c,p,s]=({cut:[[725,310,995],[1220,-3300,1090],2490],full:[[725,310,995],[1600,-3450,1170],2490],top:[[725,300,1510],[20,-890,3300],1790],lift:[[725,365,1000],[-1800,-3300,1300],2390],box:[[725,300,840],[2250,-1940,1270],515],drive:[[725,580,735],[0,-3100,210],1630]})[k];
- cam.position.set(...p.map((v,i)=>v+c[i]));orbit.target.set(...c);span=s;cam.zoom=1;fit();orbit.update();el('info').textContent='Tối đa '+grossLimit+' / kiện cả bao bì';
+ let [c,p,s]=({cut:[[725,310,995],[-2220,-3300,1090],2490],full:[[725,310,995],[1600,-3450,1170],2490],top:[[725,300,1510],[20,-890,3300],1790],lift:[[725,365,1000],[-1800,-3300,1300],2390],box:[[725,300,840],[-2750,-1350,1040],474],drive:[[725,580,735],[0,-3100,210],1630]})[k];
+ cam.position.set(...p.map((v,i)=>v+c[i]));orbit.target.set(...c);span=s;cam.zoom=1;fit();orbit.update();
+ el('info').textContent=mode==='box'?'Hai mặt hông đối diện · Tâm khe cách đáy 145 mm':'Tối đa '+grossLimit+' / kiện cả bao bì';
  document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===mode));apply()}
-function draw(){renderer.render(scene,cam)}
+function draw(){
+ if(!panels.length)return;
+ if(mode==='box'){
+   opposite.copy(cam);
+   opposite.position.x=2*orbit.target.x-cam.position.x;
+   opposite.lookAt(orbit.target);
+ }
+ renderer.setScissorTest(true);
+ panels.forEach((r,i)=>{
+   renderer.setScissor(...r);renderer.setViewport(...r);
+   renderer.render(scene,i?opposite:cam);
+ });
+ renderer.setScissorTest(false);
+}
 for(let e of document.querySelectorAll('[data-v]'))e.onclick=()=>view(e.dataset.v)
 
 orbit.addEventListener('change',draw);window.onresize=()=>{fit();draw()};
 let down;
 renderer.domElement.onpointerdown=e=>down=[e.clientX,e.clientY];
 renderer.domElement.onpointerup=e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;let r=renderer.domElement.getBoundingClientRect();const ray=new T.Raycaster();ray.setFromCamera(new T.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height),cam);
+ if(mode==='box')return;
  let o=ray.intersectObjects(objects.filter(x=>x.visible),true).find(i=>i.object.isMesh)?.object;if(!o)return;
  while(!o.userData.id)o=o.parent;let m=o.userData;el('info').textContent=m.id+'   ·   '+(model.parts[m.id]?.title||tone[m.g])+'   ·   '+m.d.join(' × ')+' mm';if(bolt)scene.remove(bolt);bolt=new T.BoxHelper(o,0xe65c30);scene.add(bolt);draw()};
 el('fit').onclick=()=>view(mode);
