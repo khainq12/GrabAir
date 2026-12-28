@@ -84,7 +84,7 @@ flat('L04','Vách lưng các ngăn',360,1260,1,2,'Thép sơn',grid([20,340],[15,
 flat('R01','Mặt bệ đáp',1450,1100,1,1,'Inox 304',grid([15,1435],[15,282.5,550,817.5,1085],6.6)+grid([299,583,867,1151],[15,1085],6.6),
  [(525,380,400,340)]+[(u,v,148,12) for u in [261,1041] for v in [319,769]]+[(u,v,12,138) for u in [209,1229] for v in [169,793]],'Khe truyền động cần chắn, rà vị trí tay đẩy')
 flat('R02','Lá cửa nóc',212,360,2,2,'Inox 304',grid([30,182],[10,350],4.5),[], 'Kiểm gá trượt, gấp gân riêng nếu thử võng không đạt')
-flat('Z01','Bản lưng bàn nâng',500,160,8,1,'Al 6061',grid([27,53,447,473],[31,57,103,129],4.5),[],'Gá đai ốc giữa và gân theo gá thực')
+flat('Z01','Bản lưng bàn nâng',500,160,8,1,'Al 6061',grid([27,53,447,473],[21,47,93,119],4.5),[],'Gá đai ốc giữa và gân theo gá thực')
 flat('X01','Bệ cố định A',540,323,6,1,'Al 6061',grid([257,283],[16,42,136,162],4.5),[],'Lỗ định vị con trượt, chưa khoan gá động cơ')
 flat('X02','Bàn trung gian B',540,148,6,1,'Al 6061',grid([30+60*i for i in range(9)],[14,134],3.3)+grid([257,283],[1,27,121,147],4.5),[],'Taro M4 ray. Xem phương án bệ giãn ở bản vẽ')
 flat('X03','Bàn cuối C',540,148,6,1,'Al 6061',grid([30+60*i for i in range(9)],[14,134],3.3),[],'Taro M4, lỗ đế cân theo cụm thật')

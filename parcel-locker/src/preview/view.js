@@ -74,6 +74,15 @@ for(let m of model.items){
    const pin=new T.CylinderGeometry(top,3,len,28);
    pin.rotateX(Math.PI/2);mesh(g,pin,m.c,[3,3,z]);
   }
+ }else if(m.id==='Z07'){
+   for(const [r,h,z] of [[5,35,0],[8,c-35,35]]){
+    const shaft=new T.CylinderGeometry(r,r,h,32);shaft.rotateX(Math.PI/2)
+    mesh(g,shaft,m.c,[8,8,z+h/2])
+   }
+ }else if(m.id==='X06'){
+   const holes=[7,33].flatMap(x=>[4,30].map(y=>[x,y,4.5]))
+   mesh(g,panel(a,b,1.5,holes.concat([[20,17,6]])),m.c)
+   mesh(g,panel(a,b,c-1.5,holes),m.c,[0,0,1.5])
  }else if(m.kind==='plate'){
   let p=model.parts[m.id];mesh(g,plane(panel(p.w,p.h,p.th,p.holes,[],p.windows),m.plane,p.th),m.c)
  }else{

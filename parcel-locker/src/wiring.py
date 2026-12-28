@@ -135,6 +135,11 @@ def write():
   net('Z_'+pin+'_PLUS','Q10.5V','E15.OUT_'+pin+'+','common anode','Check module manual and current','HOLD')
  net('DRIVER_PERMIT','E40.isolated_permit','RUN_PERMIT_3V3','HOLD LOW on bench','nRESET and nSLEEP. Never use as a safety circuit.','HOLD')
  net('PERMIT_BIAS','RUN_PERMIT_3V3','GND_LOGIC via 4k7','default off')
+ # Contacts are requirements only. Existing MCP23017 banks have no spare I/O.
+ for slot in ports:
+  for side in ('L','R'):
+   net(slot+'_TRAY_'+side,'L23.'+slot+'.'+side,'UNASSIGNED','tray seat',
+       'Sensor, independent interlock and input module pending. Do not infer seating from E30.','HOLD')
  with Path('pins.csv').open('w',encoding='utf-8-sig',newline='') as f:
   out=csv.writer(f);out.writerow(['Header','Pin','Signal','Endpoint']);out.writerows(pins())
  Path('pins.py').write_text(make_header(),encoding='utf8')

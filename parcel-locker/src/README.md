@@ -7,6 +7,7 @@ python -m pip install -r requirements.txt
 python cad.py
 python dxf.py
 python test.py
+python check_lift.py
 python check_slots.py
 python coverage_check.py
 ```
@@ -21,7 +22,7 @@ node sweep.mjs
 node test-fold.mjs
 ```
 
-- `test.py` kiểm tra các tư thế rời rạc. `check_slots.py` đo hai khe trên STEP. `coverage_check.py` kiểm tra phần đáy sau khi gấp.
+- `test.py` kiểm tra các tư thế rời rạc. `check_lift.py` kiểm tra đầu vít, đệm, hành trình con trượt và đầu trục lắp puly. `check_slots.py` đo hai khe trên STEP. `coverage_check.py` kiểm tra phần đáy sau khi gấp.
 - `sweep.mjs` kiểm tra khoảng chuyển động tương đối của các khối bao ở sáu ngăn, cả hai chiều. Chốt và lỗ định vị, vít me và đai ốc, thanh răng và bánh răng là các cặp lắp ghép.
 - `test-fold.mjs` kiểm tra đường đi của lưỡi gài qua rãnh. Mô hình giả định nếp gấp lý tưởng, chưa tính biến dạng bìa, độ võng và sai số lắp.
 

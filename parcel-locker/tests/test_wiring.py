@@ -40,6 +40,11 @@ class WiringTest(unittest.TestCase):
         self.assertFalse(any(r['To']=='E05.PB2' for r in wire))
         self.assertEqual([r['To'] for r in wire if r['Signal']=='LAN'],['E11.RJ45'])
         self.assertEqual(len([r for r in wire if r['Interface']=='E14']),4)
+        contacts=[r for r in wire if r['From'].startswith('L23.')]
+        self.assertEqual(len(contacts),12)
+        self.assertEqual({r['From'] for r in contacts},
+                         {'L23.'+slot+'.'+side for slot in hw['SLOTS'] for side in ('L','R')})
+        self.assertTrue(all(r['Status']=='HOLD' and r['To']=='UNASSIGNED' for r in contacts))
 
 
 if __name__=='__main__':

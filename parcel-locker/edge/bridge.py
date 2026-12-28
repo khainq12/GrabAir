@@ -13,6 +13,8 @@ DIRECT = {'ping':'PING', 'status':'STATUS', 'weigh':'WEIGH', 'stop':'STOP', 'cen
 TARGETED = {'slot_status':'SLOT', 'reserve_inbound':'RESERVE', 'pickup_authorized':'PICKUP',
             'prepare_dispatch':'DISPATCH', 'prepare_receive':'RECEIVE'}
 SAFE_NAME = re.compile(r'[a-zA-Z0-9_-]{1,48}')
+ACK = {'PING':'PONG', 'STATUS':'STATUS', 'WEIGH':'WEIGHT', 'SLOT':'SLOT', 'STOP':'STOPPED'}
+PREFLIGHT = ('RESERVE','PICKUP','DISPATCH','RECEIVE','CENTER','CLEAR')
 ALLOWED = {'station_id','event_id','type','issued_at','expires_at','slot_id','order_id','transfer_id','drone_id'}
 
 
@@ -108,13 +110,17 @@ class Bridge:
             ack, status, code, payload = self.device.send(tag, op, arg)
             if ack != tag:
                 raise OSError('wrong id')
-            reply.update(status=status, code=code, data=payload)
-            if op in ('RESERVE','PICKUP','DISPATCH','RECEIVE','CENTER','CLEAR') and status=='OK' and code!='PREFLIGHT':
+            if status == 'ERR':
+                reply.update(status=status, code=code, data=payload)
+            elif status != 'OK':
                 reply.update(status='ERR',code='UNEXPECTED_REPLY')
-            elif code=='PREFLIGHT' and status=='OK':
-                reply.update(status='PREFLIGHT_ONLY')
-            elif status=='OK':
-                reply['executed'] = True
+            elif (op in PREFLIGHT and code == 'PREFLIGHT' and payload.get('requested') == op
+                    and payload.get('executed') is False):
+                reply.update(status='PREFLIGHT_ONLY',code=code,data=payload)
+            elif op in ACK and code == ACK[op]:
+                reply.update(status=status,code=code,data=payload,executed=True)
+            else:
+                reply.update(status='ERR',code='UNEXPECTED_REPLY')
         except OSError:
             reply.update(status='ERR',code='USB_UNCONFIRMED')
         with self.db:

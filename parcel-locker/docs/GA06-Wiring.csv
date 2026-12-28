@@ -406,3 +406,15 @@ W404,Z_DIR_PLUS,Q10.5V,E15.OUT_DIR+,common anode,HOLD,Check module manual and cu
 W405,Z_ENA_PLUS,Q10.5V,E15.OUT_ENA+,common anode,HOLD,Check module manual and current
 W406,DRIVER_PERMIT,E40.isolated_permit,RUN_PERMIT_3V3,HOLD LOW on bench,HOLD,nRESET and nSLEEP. Never use as a safety circuit.
 W407,PERMIT_BIAS,RUN_PERMIT_3V3,GND_LOGIC via 4k7,default off,DESIGN,
+W408,A1_TRAY_L,L23.A1.L,UNASSIGNED,tray seat,HOLD,"Sensor, independent interlock and input module pending. Do not infer seating from E30."
+W409,A1_TRAY_R,L23.A1.R,UNASSIGNED,tray seat,HOLD,"Sensor, independent interlock and input module pending. Do not infer seating from E30."
+W410,A2_TRAY_L,L23.A2.L,UNASSIGNED,tray seat,HOLD,"Sensor, independent interlock and input module pending. Do not infer seating from E30."
+W411,A2_TRAY_R,L23.A2.R,UNASSIGNED,tray seat,HOLD,"Sensor, independent interlock and input module pending. Do not infer seating from E30."
+W412,A3_TRAY_L,L23.A3.L,UNASSIGNED,tray seat,HOLD,"Sensor, independent interlock and input module pending. Do not infer seating from E30."
+W413,A3_TRAY_R,L23.A3.R,UNASSIGNED,tray seat,HOLD,"Sensor, independent interlock and input module pending. Do not infer seating from E30."
+W414,B1_TRAY_L,L23.B1.L,UNASSIGNED,tray seat,HOLD,"Sensor, independent interlock and input module pending. Do not infer seating from E30."
+W415,B1_TRAY_R,L23.B1.R,UNASSIGNED,tray seat,HOLD,"Sensor, independent interlock and input module pending. Do not infer seating from E30."
+W416,B2_TRAY_L,L23.B2.L,UNASSIGNED,tray seat,HOLD,"Sensor, independent interlock and input module pending. Do not infer seating from E30."
+W417,B2_TRAY_R,L23.B2.R,UNASSIGNED,tray seat,HOLD,"Sensor, independent interlock and input module pending. Do not infer seating from E30."
+W418,B3_TRAY_L,L23.B3.L,UNASSIGNED,tray seat,HOLD,"Sensor, independent interlock and input module pending. Do not infer seating from E30."
+W419,B3_TRAY_R,L23.B3.R,UNASSIGNED,tray seat,HOLD,"Sensor, independent interlock and input module pending. Do not infer seating from E30."

@@ -159,6 +159,21 @@ class BridgeTest(unittest.TestCase):
                 self.b.process(dict(job,**update))
         self.assertFalse(self.p.frames)
 
+    def test_wrong_reply_with_valid_id(self):
+        for i, (kind, code, data) in enumerate([
+            ('stop', 'PONG', {}), ('weigh', 'STATUS', {}),
+            ('status', 'PREFLIGHT', {}), ('center', 'PREFLIGHT', {}),
+            ('center', 'PREFLIGHT', {'requested': 'RECEIVE', 'executed': False}),
+            ('center', 'PREFLIGHT', {'requested': 'CENTER', 'executed': True}),
+        ]):
+            job = request(30+i, kind)
+            with patch.object(self.b.device, 'send', return_value=[job['event_id'], 'OK', code, data]) as send:
+                reply = self.b.process(job)
+                self.assertEqual((reply['status'], reply['code'], reply['executed']),
+                                 ('ERR', 'UNEXPECTED_REPLY', False))
+                self.assertEqual(self.b.process(job), reply)
+                send.assert_called_once()
+
     def test_unconfirmed(self):
         job=request(1,'stop')
         with patch.object(self.b.device,'send',side_effect=TimeoutError) as send:

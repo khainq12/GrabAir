@@ -59,11 +59,19 @@ def solid(m):
  if kind=='cylinder':
   i=m['axis'];p=[k/2 for k in d];p[i]=0
   r=d[(i+1)%3]/2
+  if id=='Z07':
+   # Layout assumption only: match the provisional 10 mm pulley bore below BK12.
+   from OCP.BRepAlgoAPI import BRepAlgoAPI_Fuse
+   return BRepAlgoAPI_Fuse(cyl3(2,p,5,35),cyl3(2,(8,8,35),8,d[2]-35)).Shape()
   obj=cyl3(i,p,r,d[i])
   if id in ['XP','Z13']:
    hole=2.5 if id=='XP' else (5 if m['p'][0]<800 else 4);p[i]=-1;obj=cut(obj,[cyl3(i,p,hole,d[i]+2)])
   return obj
  o=cube(d)
+ if id=='X06':
+  # The centre relief clears the end of the central M4 rail screw on X02.
+  return cut(o,[cyl3(2,(x,y,-1),2.25,d[2]+2) for x in (7,33) for y in (4,30)] +
+             [cyl3(2,(20,17,-1),3,2.5)])
  if kind=='plate':
   k=parts[id];axes={'xy':(0,1,2),'xz':(0,2,1),'yz':(1,2,0)}[m['plane']];i=axes[2]
   def loc(*uvw):

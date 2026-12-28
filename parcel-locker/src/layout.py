@@ -88,7 +88,7 @@ for x in [515,935]:
  bar('Z03','Z',(x-20,582,0),(40,40,1450),navy,3)
  plate('Z02','Z',(x-20,570,40),steel,'xz')
  add('Z04','Z',(x-7.5,555,40),(15,15,1400),alu)
- for q in (-36,36):block('Z05','V',x,548.5,z0-184+q-30.7,34,13,61.4,blue)
+ for q in (-36,36):block('Z05','V',x,548.5,z0-194+q-30.7,34,13,61.4,blue)
 for z in (0,1410):
  bar('Z06','Z',(535,597,z),(380,30,40),navy,2)
 cyl('Z07','Z',(725,574,10),16,1420)
@@ -103,7 +103,7 @@ for x in (725,875):cyl('Z13','Z',(x,574,17),32,17,'z',gold)
 for y in (557,589):add('Z14','Z',(725,y,18),(150,2,15),rubber)
 # The four anchor groups are envelope references. Rail pattern is in DXF.
 plate('X01','V',(455,211,z0-209),steel)
-for x in [535,915]:block('Z15','V',x,468,z0-259,8,132,50,navy)
+for x in [543,907]:block('Z15','V',x,468,z0-259,8,132,50,navy)
 for i,(z,g0,g1) in enumerate([(z0-203,'V','B'),(z0-149,'B','C')]):
  for y in (246,354):
   block('X06',g0,725,y,z,40,34,20,steel)
