@@ -16,13 +16,26 @@ slotZ=145
 # Carton corrugated stock; fold trial before tooling
 t=3; a,b,h=[l-t for l in BOX];g=35; flap=123
 folds=[g,g+a,g+a+b,g+2*a+b,g+2*a+2*b]
-bottom=flap;top=flap+h
+bottom=173;top=bottom+h
 netW=folds[-1];netH=top+flap
+# Manual 1-2-3 lock. Local x along the hinge, y measured out from it.
+# Recess width 96, tongue neck 86, tip 74. Validate on the actual stock.
+def floor_flaps():
+ front=[(0,0),(5,136),(21,156),(95,156),(100.5,104),(196.5,104),(202,156),(276,156),(290,136),(295,0)]
+ right=[(2,0),(9,64),(46,108),(107,108),(129,88),(215,88),(245,12),(245,0)]
+ rear=[(2,0),(8,89),(48,123),(105.5,143),(105.5,165),(111.5,173),(185.5,173),(191.5,165),(191.5,143),(249,123),(289,89),(295,0)]
+ left=[(b-u,v) for u,v in reversed(right)]
+ left[-1]=(b,0)
+ return front,right,rear,left
+def folded_floor():
+ # Idealised layers inside the wall. The blank remains authoritative for cutting.
+ maps=[lambda u,v:(u,v),lambda u,v:(a-v,u),lambda u,v:(a-u,b-v),lambda u,v:(v,b-u)]
+ return [(z,[(t+x*(BOX[0]-2*t)/a,t+y*(BOX[1]-2*t)/b) for x,y in [fn(u,v) for u,v in fl]]) for fn,fl,z in zip(maps,floor_flaps(),[6,3,0,3])]
 def outline():
- p=[(0,bottom+10),(g,bottom),(g,0)]
- for e in folds[1:4]:
-  p+= [(e-2,0),(e-2,bottom),(e+2,bottom),(e+2,0)]
- p += [(netW,0),(netW,netH)]
+ p=[(0,bottom+10)]
+ for off,fl in zip(folds,floor_flaps()):
+  p.extend((off+u,bottom-v) for u,v in fl)
+ p += [(netW,netH)]
  for e in reversed(folds[1:4]):
   p+=[(e+2,netH),(e+2,top),(e-2,top),(e-2,netH)]
  return p+[(g,netH),(g,top),(0,top-10)]

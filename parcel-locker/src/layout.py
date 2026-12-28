@@ -1,7 +1,7 @@
 from spec import *
 from collections import Counter
 G=[]
-navy='1A3546';steel='597383';white='DAE5EA';green='009A80';mint='86DBBC';blue='4079D5';red='E15639';gold='E9A14D';alu='ABBDC7';rubber='25313D'
+navy='343537';steel='777776';white='F5F2EA';green='A67137';mint='E3D7BF';blue='515E64';red='CD3726';gold='D59C59';alu='BDBDBA';rubber='1F2224'
 def add(id,group,pos,size,color,kind='box',**kw):
  assert all(s>0 for s in size)
  G.append(dict(id=id,g=group,p=pos,d=size,c=color,kind=kind,**kw))
@@ -35,7 +35,7 @@ for x in (32,1018):
  plate('F13','E',(x,662,175),alu,'xz')
  for xx in (x+12,x+348):bar('F06','F',(xx-10,664,36),(20,20,1384),steel,1.2)
 block('E20','P',725,1.75,909,190,2.5,120,rubber)
-block('E20a','P',725,0.25,925,155,.5,87,'37B09B')
+block('E20a','P',725,0.25,925,155,.5,87,'635A4C')
 for z,col in ((793,red),(1318,mint)):cyl('E21' if z==793 else 'E22','P',(725,0,z),38,3,'y',col)
 for x in [31,1402]:add('F07','S',(x,5,36),(17 if x!=1402 else 17,1,1384),steel)
 for x in (78,978):add('F08','S',(x,5,36),(394,1,124),navy)

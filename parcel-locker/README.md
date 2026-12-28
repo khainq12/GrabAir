@@ -2,6 +2,8 @@
 
 GrabAir · AvisX · PTIT | GA06 · R0 | Preliminary layout, dimensions in mm.
 
+![Assembled locker and cutaway](docs/GA06-Preview.png)
+
 ## What the locker does
 
 The locker lets a sender drop off a parcel before the drone arrives and lets the recipient collect it after the drone leaves. Each station has six individually locked compartments and a rooftop landing pad.
@@ -46,7 +48,7 @@ parcel-locker/
 ├── Parcel-Locker.html    Offline interactive 3D model
 ├── BOX/
 │   ├── CAD/              1:1 DXF and folded STEP
-│   └── IMG/              Dimensioned PNG
+│   └── IMG/              Blank and folded views
 ├── cad/
 │   ├── *.step            Cabinet and lift
 │   └── DXF/              Sheet parts and reference views
@@ -77,12 +79,16 @@ parcel-locker/
 | Compartments | A1–A3 and B1–B3, shelf surfaces at Z 1160, 740 and 320 |
 | Parcel | 300 × 250 × 200, **2.5 kg maximum including packaging** |
 | Weighing | One 5 kg load cell on the lift, including the tray and mounting hardware |
-| Carton | 3 mm board, two opposed 46 × 14 slots, R3 |
+| Carton | 3 mm board, two opposed 46 × 14 slots with 3 mm corner radius |
 | Mechanism | Vertical lift, two nested lateral stages, split hatch, two centering axes |
 
 ## BOX
 
+![Folded carton and bottom](BOX/IMG/Folded.png)
+
 [![BOX](BOX/IMG/BOX.png)](BOX/CAD/BOX.dxf)
+
+The [1–2–3 base](https://www.boxpackingsolution.com/Boxes-and-bags-style-reference.pdf#page=3) folds in the numbered order. Blank 493 × 1123 mm. The STEP shows the folded layers without paper deformation. Check closure on an actual scored sample before any load test.
 
 ## Models
 
@@ -109,4 +115,4 @@ The assembly includes 300 reference screws on defined hole patterns. Additional 
 
 [Drawings](docs/GA06-Drawings.pdf)
 
-![GA06 assembly](docs/GA06-Preview.png)
+![Front, landing pad and rear](docs/GA06-Views.png)

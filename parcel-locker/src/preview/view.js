@@ -8,9 +8,9 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,2));el('stage').appendChild(ren
 const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,1,13000);
 cam.up.set(0,0,1);
 const orbit=new OrbitControls(cam,renderer.domElement);
-scene.add(new T.HemisphereLight(0xf7ffff,0xdbe5f3,1.92));
+scene.add(new T.HemisphereLight(0xfffdf8,0xe5e4e1,1.92));
 for(const [x,y,z,c] of [[-1600,-2100,3500,2.1],[1000,1900,1900,1.2]]){const l=new T.DirectionalLight(0xffffff,c);l.position.set(x,y,z);scene.add(l)}
-const grid=new T.GridHelper(2600,26,0x90b2b6,0xd5e2e1);grid.rotation.x=Math.PI/2;grid.position.set(725,300,-3);scene.add(grid)
+const grid=new T.GridHelper(2600,26,0x97948D,0xdedbd6);grid.rotation.x=Math.PI/2;grid.position.set(725,300,-3);scene.add(grid)
 let objects=[],mode='cut',span=2100,shelf='Z',bolt;
 const tone={F:'Khung',S:'Vỏ',P:'Mặt điều khiển',D:'Cửa',L:'Ngăn',E:'Khoang điện',Z:'Dẫn hướng Z',V:'Bàn nâng',B:'Càng tầng 1',C:'Càng tầng 2',K:'Hộp carton',R:'Bệ đáp',TL:'Cửa nóc',TR:'Cửa nóc',XL:'Căn ngang',XR:'Căn ngang',YF:'Căn dọc',YB:'Căn dọc'};
 function panel(w,h,t,holes=[],slots=[],rects=[]){
@@ -23,7 +23,7 @@ function panel(w,h,t,holes=[],slots=[],rects=[]){
 function plane(geo,pl,th){if(pl==='xz'){geo.rotateX(Math.PI/2);geo.translate(0,th,0)}if(pl==='yz'){geo.rotateX(Math.PI/2);geo.rotateZ(Math.PI/2)}return geo}
 function mesh(g,a,clr,off=[0,0,0]){
  let o=new T.Mesh(a,new T.MeshStandardMaterial({color:'#'+clr,roughness:.76,metalness:.17,side:T.DoubleSide}));
- o.position.set(...off);o.add(new T.LineSegments(new T.EdgesGeometry(a,29),new T.LineBasicMaterial({color:0x163c50,transparent:true,opacity:.46})));g.add(o)
+ o.position.set(...off);o.add(new T.LineSegments(new T.EdgesGeometry(a,29),new T.LineBasicMaterial({color:0x373634,transparent:true,opacity:.46})));g.add(o)
 }
 for(let m of model.items){
  let g=new T.Group(),[a,b,c]=m.d;
@@ -35,7 +35,11 @@ for(let m of model.items){
  }else if(m.kind==='carton'){
   for(const x of [0,297])mesh(g,plane(panel(250,200,3,[],[[125,145]]),'yz',3),m.c,[x,0,0]);
   for(const y of [0,247])mesh(g,new T.BoxGeometry(294,3,200),'E1A258',[150,y+1.5,100]);
-  for(const z of [0,197])mesh(g,new T.BoxGeometry(294,244,3),'F6C57F',[150,125,z+1.5]);
+  mesh(g,new T.BoxGeometry(294,244,3),'E1B378',[150,125,198.5]);
+  for (const [z,points] of model.floor) {
+   const path=new T.Shape(points.map(([x,y])=>new T.Vector2(x,y)));
+   mesh(g,new T.ExtrudeGeometry(path,{depth:3,bevelEnabled:false}),['D59C59','B98045','EAB675'][z/3],[0,0,z]);
+  }
   mesh(g,new T.BoxGeometry(299,42,.4),'C68B46',[150,125,200.2]);
  }else if(m.kind==='plate'){
   let p=model.parts[m.id];mesh(g,plane(panel(p.w,p.h,p.th,p.holes,[],p.windows),m.plane,p.th),m.c)
@@ -46,7 +50,7 @@ for(let m of model.items){
  mesh(g,geo,m.c,[a/2,b/2,c/2]);
  }
  if(m.id==='L12'||m.id==='E20a'){
- const label=document.createElement('canvas');label.width=384;label.height=160;const ctx=label.getContext('2d');ctx.fillStyle=m.id==='L12'?'#006353':'#082f41';ctx.fillRect(0,0,384,160);ctx.fillStyle='white';ctx.textAlign='center';ctx.font=m.id==='L12'?'bold 112px Arial':'bold 71px Arial';ctx.fillText(m.id==='L12'?(m.p[0]<725?'A':'B')+(m.p[2]>1200?'1':m.p[2]>750?'2':'3'):'GrabAir',192,115);
+ const label=document.createElement('canvas');label.width=384;label.height=160;const ctx=label.getContext('2d');ctx.fillStyle=m.id==='L12'?'#383735':'#252524';ctx.fillRect(0,0,384,160);ctx.fillStyle='white';ctx.textAlign='center';ctx.font=m.id==='L12'?'bold 112px Arial':'bold 71px Arial';ctx.fillText(m.id==='L12'?(m.p[0]<725?'A':'B')+(m.p[2]>1200?'1':m.p[2]>750?'2':'3'):'GrabAir',192,115);
  let tx=new T.CanvasTexture(label);tx.colorSpace=T.SRGBColorSpace;let tag=new T.Mesh(new T.PlaneGeometry(a,c),new T.MeshBasicMaterial({map:tx}));tag.rotation.x=Math.PI/2;tag.position.set(a/2,-.2,c/2);g.add(tag)
  }
  scene.add(g);objects.push(g)
@@ -66,13 +70,13 @@ function apply(){
  if(clamp&&['YF','YB'].includes(g))o.position.y+=g==='YF'?105:-105;
  }
  grid.visible=['cut','full'].includes(mode);
- el('params').textContent=mode==='box'?'300 × 250 × 200 mm   ·   2 khe 46 × 14, R3':mode==='top'?'Bệ 1.450 × 1.100 mm   ·   Cửa 400 × 340':mode==='drive'?'Tấm gá 360 × 1.050 mm   ·   2 bên':'X = '+x+' mm   ·   Mặt khay Z = '+z+' mm';
+ el('params').textContent=mode==='box'?'300 × 250 × 200 mm   ·   2 khe 46 × 14 mm, bán kính góc 3 mm':mode==='top'?'Bệ 1.450 × 1.100 mm   ·   Cửa 400 × 340':mode==='drive'?'Tấm gá 360 × 1.050 mm   ·   2 bên':'X = '+x+' mm   ·   Mặt khay Z = '+z+' mm';
  if (['box','cut','full','lift'].includes(mode)) el('params').textContent+='   ·   Tối đa '+grossLimit+'/kiện cả bao bì';
  draw()
 }
 function view(k){mode=k;if(bolt)scene.remove(bolt);
  let [c,p,s]=({cut:[[725,310,805],[1220,-3300,1090],2180],full:[[725,310,805],[1600,-3450,1170],2150],top:[[725,300,1510],[20,-890,3300],1790],lift:[[725,365,735],[-1800,-3300,1300],1830],box:[[725,300,840],[2250,-1940,1270],515],drive:[[725,580,735],[0,-3100,210],1630]})[k];
- cam.position.set(...p.map((v,i)=>v+c[i]));orbit.target.set(...c);span=s;cam.zoom=1;fit();orbit.update();el('info').textContent='Chọn chi tiết trên mô hình để xem mã.';
+ cam.position.set(...p.map((v,i)=>v+c[i]));orbit.target.set(...c);span=s;cam.zoom=1;fit();orbit.update();el('info').textContent='';
  document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===mode));apply()}
 function draw(){renderer.render(scene,cam)}
 for(let e of document.querySelectorAll('[data-v]'))e.onclick=()=>view(e.dataset.v)

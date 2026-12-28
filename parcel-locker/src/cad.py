@@ -59,7 +59,17 @@ def solid(m):
  if kind=='tube':
   i=d.index(max(d));u=m['th'];return cut(o,[cube([d[j]+2 if i==j else d[j]-2*u for j in range(3)],[-1 if i==j else u for j in range(3)])])
  if kind=='carton':
-  o=cut(o,[cube([v-2*t for v in d],(t,t,t))]);y=d[1]/2-slotW/2;z=slotZ-slotH/2;r=slotR
+  from OCP.BRepBuilderAPI import BRepBuilderAPI_MakePolygon,BRepBuilderAPI_MakeFace
+  from OCP.BRepPrimAPI import BRepPrimAPI_MakePrism
+  from OCP.BRepAlgoAPI import BRepAlgoAPI_Fuse
+  o=cut(o,[cube([d[0]-2*t,d[1]-2*t,d[2]-t+1],(t,t,-1))])
+  for depth,points in folded_floor():
+   wire=BRepBuilderAPI_MakePolygon()
+   for px,py in points:wire.Add(gp_Pnt(px,py,depth))
+   wire.Close()
+   fl=BRepPrimAPI_MakePrism(BRepBuilderAPI_MakeFace(wire.Wire()).Face(),gp_Vec(0,0,t)).Shape()
+   o=BRepAlgoAPI_Fuse(o,fl).Shape()
+  y=d[1]/2-slotW/2;z=slotZ-slotH/2;r=slotR
   for p,q in [((-1,y+r,z),(d[0]+2,slotW-2*r,slotH)),((-1,y,z+r),(d[0]+2,slotW,slotH-2*r))]:o=cut(o,[cube(q,p)])
   for yy in (y+r,y+slotW-r):
    for zz in (z+r,z+slotH-r):o=cut(o,[cyl3(0,(-1,yy,zz),r,d[0]+2)])
@@ -89,5 +99,5 @@ if __name__=='__main__':
  bolts=screws(G);print('Fasteners',len(bolts),Counter(b['id'] for b in bolts))
  write(G+bolts,'GA06-Assembly')
  write([m for m in G if m['g'] in ['Z','V','B','C','K']],'GA06-Lift')
- (Path('model.json')).write_text(json.dumps(dict(parts=parts,items=G+bolts,maxParcelG=MAX_PARCEL_G),ensure_ascii=False),encoding='utf8')
+ (Path('model.json')).write_text(json.dumps(dict(parts=parts,items=G+bolts,maxParcelG=MAX_PARCEL_G,floor=folded_floor()),ensure_ascii=False),encoding='utf8')
 
