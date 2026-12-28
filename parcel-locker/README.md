@@ -4,7 +4,7 @@ GrabAir · AvisX · PTIT | GA06 · R0 | Preliminary layout, dimensions in mm.
 
 [Download the offline 3D viewer](./Parcel-Locker.html) and open the saved HTML file in a WebGL2 desktop browser. Select a compartment to inspect the lift, select the carton for the two hook slots, or inspect the electronics. All viewer code is embedded.
 
-[BOX · CAD](BOX/CAD) · [BOX · PNG](BOX/IMG/BOX.png) · [BOM](docs/GA06-BOM.xlsx) · [Interfaces](docs/interfaces.md)
+[BOX · CAD](BOX/CAD) · [BOX · PNG](BOX/IMG/BOX.png) · [BOM](docs/GA06-BOM.xlsx) · [Cabinet drawings](docs/GA06-Drawings.pdf) · [Wiring draft](docs/GA06-Wiring.csv) · [Interfaces](docs/interfaces.md)
 
 ## Demo
 
@@ -43,12 +43,15 @@ parcel-locker/
 ├── docs/
 │   ├── demo/             Five animated GIFs
 │   ├── GA06-BOM.xlsx     Parts and fasteners
+│   ├── GA06-Drawings.pdf A3 assembly and controls
+│   ├── GA06-Wiring.csv   Signal assignments under review
 │   └── interfaces.md     Drone and FMS handoff
 ├── src/
 │   ├── spec.py           Dimensions and hole patterns
 │   ├── layout.py         Assembly positions
 │   ├── hardware.py       Fasteners and joints
 │   ├── cad.py, dxf.py    CAD generators
+│   ├── wiring.py         Signal map generator
 │   ├── test.py           Sampled clearance checks
 │   └── preview/          Offline viewer build
 └── THREE-LICENSE.txt
@@ -81,8 +84,18 @@ R0 is a layout for review. Motor, electronics and motion hardware are simplified
 
 Use Python 3.11. In `src`, install `requirements.txt` in a virtual environment. Run `python cad.py`, `python dxf.py`, then `python test.py`. The last command checks bounding boxes at discrete poses and excludes listed mating pairs. It is not a continuous collision solver. In `src/preview`, use Node 22+, run `npm ci` and `node make.cjs`. The WebGL viewer uses Three.js under the included MIT license.
 
+## Electrical interfaces
+
+[Signal schedule](docs/GA06-Wiring.csv) · [STM32F411 alternate functions](https://www.st.com/resource/en/datasheet/stm32f411ce.pdf) · [MCP23017](https://www.microchip.com/en-us/product/mcp23017) · [DRV8825](https://www.pololu.com/product/2133)
+
+R0 is a proposed logical connection. HOLD requires hardware selection or verification. Rows may represent groups of signals. The schedule does not specify every conductor, terminal, fuse rating or safety circuit. Do not energize from this draft. Run `python wiring.py` in `src` to generate a local `wiring.csv` for review.
+
 ## Engineering review
 
 [Detailed BOM and screw schedule](docs/GA06-BOM.xlsx) · [Team interfaces](docs/interfaces.md)
 
 The assembly includes 300 reference screws on defined hole patterns. Additional mounts in the worksheet are provisional. These figures are not a procurement release.
+
+[Drawings](docs/GA06-Drawings.pdf)
+
+![GA06 assembly](docs/GA06-Preview.png)
