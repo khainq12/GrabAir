@@ -6,17 +6,19 @@ GrabAir · AvisX · PTIT | GA06 · R0 | Preliminary layout, dimensions in mm.
 
 ## Demo
 
+[Dispatch](#dispatch) · [Delivery](#delivery) · [Centering](#landing-gear-centering) · [Project structure](#project-structure)
+
 ### Dispatch
 
-| 1 · Sender loads A3 | 2 · Locker transfers the parcel to the drone |
-| :---: | :---: |
-| ![Sender places the parcel in A3 and closes the door](docs/demo/01-drop-off.gif) | ![The lift collects the parcel and raises it to the drone](docs/demo/02-locker-to-drone.gif) |
+![Sender places the parcel in A3 and closes the door](docs/demo/01-drop-off.gif)
+
+![The lift collects the parcel and raises it to the drone](docs/demo/02-locker-to-drone.gif)
 
 ### Delivery
 
-| 3 · Drone delivers to B2 | 4 · Recipient opens B2 |
-| :---: | :---: |
-| ![The tray supports the parcel as the drone releases it](docs/demo/03-drone-to-locker.gif) | ![The recipient collects the parcel and closes B2](docs/demo/04-pick-up.gif) |
+![The tray supports the parcel as the drone releases it](docs/demo/03-drone-to-locker.gif)
+
+![The recipient collects the parcel and closes B2](docs/demo/04-pick-up.gif)
 
 ### Landing gear centering
 
