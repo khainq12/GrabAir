@@ -15,7 +15,7 @@ def face(p):
 def openings(inset=0):
  c=t+inset
  out=face([(c,c),(300-c,c),(300-c,250-c),(c,250-c)])
- for _,p in folded_floor():out=BRepAlgoAPI_Cut(out,face(p)).Shape()
+ for _,p,_ in folded_floor():out=BRepAlgoAPI_Cut(out,face(p)).Shape()
  f=TopExp_Explorer(out,TopAbs_FACE);total=0
  while f.More():
   g=GProp_GProps();BRepGProp.SurfaceProperties_s(f.Current(),g);total+=g.Mass()
@@ -26,5 +26,35 @@ def openings(inset=0):
   f.Next()
  print('inset',inset,'gap area mm2',round(total,3))
  return total
-if __name__=='__main__':openings(0);openings(5)
+def verify_tuck():
+ from math import hypot,sin,cos,radians,isclose
+ front,right,rear,left=floor_flaps()
+ edge=b-front[4][1]
+ notch=front[5][0]-front[4][0]
+ width=tab_x[1]-tab_x[0]
+ assert len(creases())==14
+ assert floor_z==(2*t,t,0,t)
+ assert tab_x[0]>max(d for u,d in left) and a-tab_x[1]>max(d for u,d in right)
+ assert notch-width==10 and sum(tab_x)==a
+ assert all((x,knee) in rear for x in tab_x)
+ assert max(d for u,d in rear)==bottom
+ reach=hypot(knee,bottom-knee)
+ assert reach+t/2<edge
+ for i in range(901):
+  angle=radians(i/10)
+  # Tongue pre-bent by 90 degrees during the swing. Check both ends.
+  for l in (0,bottom-knee):
+   d=knee*sin(angle)+l*cos(angle)
+   z=-knee*cos(angle)+l*sin(angle)
+   assert isclose(hypot(d,z),hypot(knee,l))
+   assert d+t/2<edge
+  # Turn the tip inside only after the rear flap reaches horizontal.
+  assert knuckle-knee+(bottom-knuckle)*cos(angle)>=floor_z[0]+t
+ overlap=knee+(bottom-knuckle)-edge
+ assert overlap==19 and b-2*flap==1
+ print('Ideal hinge path: notch',notch,'tongue',width,'edge minus sweep',round(edge-reach,2),'overlap',overlap,'mm')
+
+if __name__=='__main__':
+ verify_tuck()
+ assert openings()<46
 

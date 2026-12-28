@@ -63,11 +63,11 @@ def solid(m):
   from OCP.BRepPrimAPI import BRepPrimAPI_MakePrism
   from OCP.BRepAlgoAPI import BRepAlgoAPI_Fuse
   o=cut(o,[cube([d[0]-2*t,d[1]-2*t,d[2]-t+1],(t,t,-1))])
-  for depth,points in folded_floor():
+  for depth,points,dz in folded_floor():
    wire=BRepBuilderAPI_MakePolygon()
    for px,py in points:wire.Add(gp_Pnt(px,py,depth))
    wire.Close()
-   fl=BRepPrimAPI_MakePrism(BRepBuilderAPI_MakeFace(wire.Wire()).Face(),gp_Vec(0,0,t)).Shape()
+   fl=BRepPrimAPI_MakePrism(BRepBuilderAPI_MakeFace(wire.Wire()).Face(),gp_Vec(0,0,dz)).Shape()
    o=BRepAlgoAPI_Fuse(o,fl).Shape()
   y=d[1]/2-slotW/2;z=slotZ-slotH/2;r=slotR
   for p,q in [((-1,y+r,z),(d[0]+2,slotW-2*r,slotH)),((-1,y,z+r),(d[0]+2,slotW,slotH-2*r))]:o=cut(o,[cube(q,p)])

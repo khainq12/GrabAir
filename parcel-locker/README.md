@@ -91,7 +91,9 @@ parcel-locker/
 
 ![Folded carton and bottom](BOX/IMG/Folded.png)
 
-The [1–2–3 base](https://www.boxpackingsolution.com/Boxes-and-bags-style-reference.pdf#page=3) folds in the numbered order. Blank 493 × 1123 mm. The STEP shows the folded layers without paper deformation. The 86 mm tongue enters a 96 mm notch. The projected flaps cover the floor except for three corner reliefs (12.3 mm² combined). The animation illustrates the tuck. It does not test the paper or simulate its flex. Run `python coverage_check.py` in `src` to repeat the planar coverage check. Cut and fold a sample before any load test.
+The blank is 493 × 1123 mm. Join the 35 mm tab, fold the notched flap first and both side flaps second. Bend the 86 mm tongue upright, rotate the last flap into the 96 mm notch, then reach through the open top and fold the tip over the first flap. The two scores are 13 mm apart. The nominal overlap is 19 mm.
+
+Run `python coverage_check.py` in `src` to check the ideal hinge path and projected floor. Three corner reliefs and two slits leave about 45.55 mm² uncovered in the STEP layout. The animation uses rigid panels with ideal hinges. Test a cut sample for bending, locking, slot tearing and load capacity before use.
 
 ## Models
 

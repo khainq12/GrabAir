@@ -37,9 +37,9 @@ for(let m of model.items){
   for(const x of [0,297])mesh(g,plane(panel(250,200,3,[],[[125,145]]),'yz',3),m.c,[x,0,0]);
   for(const y of [0,247])mesh(g,new T.BoxGeometry(294,3,200),'E1A258',[150,y+1.5,100]);
   mesh(g,new T.BoxGeometry(294,244,3),'E1B378',[150,125,198.5]);
-  for (const [z,points] of model.floor) {
+  for (const [z,points,dz] of model.floor) {
    const path=new T.Shape(points.map(([x,y])=>new T.Vector2(x,y)));
-   mesh(g,new T.ExtrudeGeometry(path,{depth:3,bevelEnabled:false}),['D59C59','B98045','EAB675'][z/3],[0,0,z]);
+   mesh(g,new T.ExtrudeGeometry(path,{depth:dz,bevelEnabled:false}),['D59C59','B98045','EAB675'][Math.min(2,z/3)],[0,0,z]);
   }
   mesh(g,new T.BoxGeometry(299,42,.4),'C68B46',[150,125,200.2]);
  }else if(m.kind==='plate'){
