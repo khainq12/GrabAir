@@ -11,6 +11,7 @@ ${license}
 <button data-v="full">Toàn tủ</button><button data-v="cut">Bên trong</button><button data-v="fork">Khe luồn càng</button><button data-v="lift">Thang & càng</button><button data-v="top">Bệ đáp</button><button data-v="box">Hộp hai khe</button><button data-v="fold">Gấp hộp</button><button data-v="drive">Điện</button>
 </nav></header>
 <div class="tools">
+<select id="foldStep" hidden aria-label="Bước gấp hộp"></select>
 <select id="flow" aria-label="Quy trình"><option value="dispatch">Tủ → Drone</option><option value="receive">Drone → Tủ</option><option value="center">Căn tâm</option></select>
 <select id="pose" aria-label="Ngăn"><option>A1</option><option>A2</option><option selected>A3</option><option>B1</option><option>B2</option><option>B3</option></select>
 <button id="play">Chạy</button><button id="reset">Từ đầu</button>

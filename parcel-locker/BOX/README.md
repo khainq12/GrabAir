@@ -1,6 +1,6 @@
 # Hộp carton hai khe
 
-[Phôi DXF 1:1](CAD/BOX.dxf) · [Hộp đã gấp STEP](CAD/BOX.step) · [Mô phỏng 3D](../Parcel-Locker.html)
+[Phôi DXF 1:1](CAD/BOX.dxf) · [Hộp đã gấp STEP](CAD/BOX.step) · [Mô phỏng 3D](../Parcel-Locker.html#fold)
 
 | Chi tiết | Kích thước (mm) |
 | --- | --- |
@@ -14,12 +14,16 @@
 
 ## Gấp đáy
 
-1. Dán hoặc ghim tai nối thân. Gập cánh có rãnh trước, tiếp theo là hai cánh bên.
-2. Gập lưỡi rộng 86 mm đến 105° để đưa qua rãnh 96 mm. Khép cánh cuối rồi đưa lưỡi về 90°.
-3. Từ miệng hộp, gập đầu lưỡi lên cánh đầu tiên. Hai nếp gấp cách nhau 10 mm, phần chồng mí dài 36 mm. Hai cánh bên vươn vào 105,5 mm, chạm mép lưỡi theo kích thước danh nghĩa. Bế thử để kiểm tra độ khít và độ nén bìa.
+1. Dựng thân, dán hoặc ghim tai nối 35 mm rồi lật đáy lên.
+2. Gập cánh có rãnh trước, tiếp theo là từng cánh bên.
+3. Bẻ lưỡi 86 mm đến 105°. Khép cánh cuối để luồn lưỡi qua rãnh 96 mm, sau đó đưa lưỡi về 90°.
+4. Lật miệng hộp lên. Từ bên trong, gập đầu lưỡi theo nếp thứ hai để chồng lên cánh có rãnh 36 mm.
+5. Sau khi đóng hàng, gập hai nắp ngắn trước, hai nắp dài sau rồi dán kín. Nếp nắp ngắn thấp hơn 3 mm.
 
 ![Trình tự gấp hộp](IMG/Fold.gif)
 
 ![Hai mặt hông và đáy hộp](IMG/Folded.png)
 
-Mở **Gấp hộp** trong mô hình 3D để xem từng nếp. Cần bế thử và kiểm tra khóa đáy, mép khe và mối nối trước khi treo tải. Giới hạn thiết kế của tủ là 2,5 kg cả hộp.
+Trong **Gấp hộp**, chọn **Luồn lưỡi qua rãnh** hoặc **Gài đầu lưỡi từ bên trong** để xem chậm bằng thanh thời gian.
+
+Khoảng giữa hai cánh bên đúng 86 mm, bằng bề rộng lưỡi. Cần bế thử để kiểm độ khít, nếp gập và khả năng chịu tải của đáy, tai nối và hai khe móc. Giới hạn thiết kế của tủ là 2,50 kg cả hộp.

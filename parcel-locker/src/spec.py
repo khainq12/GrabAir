@@ -24,7 +24,7 @@ tab_x=(105.5,191.5)
 knee=124
 knuckle=knee+3*t+1  # nominal 1 mm clearance over three layers
 def floor_flaps():
- front=[(0,0),(5,136),(21,156),(95,156),(100.5,120),(196.5,120),(202,156),(276,156),(290,136),(295,0)]
+ front=[(2,0),(5,136),(21,156),(95,156),(100.5,120),(196.5,120),(202,156),(276,156),(290,136),(295,0)]
  right=[(2,0),(2,10),(92,102),(100,105.5),(158,105.5),(183,91),(245,16),(245,0)]
  rear=[(2,0),(2,7),(87,110),(95,120),(99,123),(103,124),(105.5,124),(105.5,134),(105.5,165),(115.5,173),(181.5,173),(191.5,165),(191.5,134),(191.5,124),(194,124),(198,123),(202,120),(210,110),(295,7),(295,0)]
  left=[(b-u,v) for u,v in reversed(right)]
@@ -43,22 +43,28 @@ def folded_floor():
  layers.append((knuckle-knee,tail([(x0,knee-t)]+tip+[(x1,knee-t)]),t))
  return layers
 def outline():
- p=[(0,bottom+16)]
+ p=[(0,bottom+16),(g,bottom+10),(g,bottom+6)]
  for off,fl,z in zip(folds,floor_flaps(),floor_z):
   p.extend((off+u,bottom+z-v) for u,v in fl)
   if off!=folds[-2]:
    x=off+(a if off in (folds[0],folds[2]) else b)
    p.extend([(x-2,bottom+6),(x+2,bottom+6)])
  p=[v for i,v in enumerate(p) if not i or v!=p[i-1]]
- p += [(netW,netH)]
- for e in reversed(folds[1:4]):
-  p+=[(e+2,netH),(e+2,top),(e-2,top),(e-2,netH)]
- return p+[(g,netH),(g,top),(0,top-10)]
+ p.append((netW,top-t))
+ for x,y in reversed(list(zip(folds,folds[1:]))):
+  p.extend([(y-2,top-t),(y-2,netH),(x+2,netH),(x+2,top-t)])
+ return p+[(g,top-t),(g,top-7),(0,top-13)]
 slots=[((folds[i]+folds[i+1])/2,bottom+slotZ-t/2) for i in [1,3]]
 def creases():
- return ([(i,bottom+6,i,top) for i in folds[:-1]]+
-  [(x1+(2 if j else 0),y,x2-(2 if j<3 else 0),y) for j,(x1,x2) in enumerate(zip(folds,folds[1:])) for y in [bottom+floor_z[j],top]]+
-  [(folds[2]+tab_x[0],bottom-d,folds[2]+tab_x[1],bottom-d) for d in (knee,knuckle)])
+ # The glue joint stops short of the lids. On the short sides the scores
+ # sit one thickness lower so both lengths of lid close on parallel planes.
+ scores=[(g,bottom+10,g,top-7)]+[(x,bottom+6,x,top-t) for x in folds[1:-1]]
+ for i,(left,right) in enumerate(zip(folds,folds[1:])):
+  lo=bottom+floor_z[i]
+  hi=top-(t if i%2 else 0)
+  scores.append((left+2,lo,right if i==3 else right-2,lo))
+  scores.append((left+2,hi,right-2,hi))
+ return scores+[(folds[2]+tab_x[0],bottom-d,folds[2]+tab_x[1],bottom-d) for d in (knee,knuckle)]
 def blank():
  return dict(a=a,b=b,h=h,g=g,t=t,flap=flap,floor_z=floor_z,flaps=floor_flaps(),
              knee=knee,knuckle=knuckle,tab=tab_x,slot=[slotW,slotH,slotR,slotZ-t/2])

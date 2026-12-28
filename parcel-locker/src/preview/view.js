@@ -1,5 +1,5 @@
 import {track,coordinates} from './motion.js';
-import {poseBlank,foldSeconds} from './folding.js';
+import {poseBlank,foldSeconds,foldSteps} from './folding.js';
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import model from '../model.json';
@@ -103,11 +103,6 @@ scene.add(paper);
 function updatePaper(seconds){
  const state=poseBlank(model.blank,seconds);
  for(const o of panelsByName.values())o.visible=false;
- if(panelsByName.has('tape')&&seconds<=25){
-   const tape=panelsByName.get('tape');paper.remove(tape);
-   for(const o of tape.children)o.traverse(c=>{c.material?.dispose();c.geometry?.dispose()});
-   panelsByName.delete('tape');
- }
  for(const part of state.parts){
    const {name,color,origin,u,v,n,holes,th}=part;
    let o=panelsByName.get(name);
@@ -128,11 +123,18 @@ function updatePaper(seconds){
  }
  paper.position.set(0,0,0);paper.scale.setScalar(1);
  paper.rotation.set(-state.pitch,0,-state.az,'XYZ');
- const bounds=new T.Box3().setFromObject(paper,true);
+ // Compute the bounds only from parts present at this instant. Seeking
+ // backwards past the tape must give the same framing as playing forwards.
+ paper.updateMatrixWorld(true);
+ const bounds=new T.Box3();
+ for(const o of panelsByName.values())if(o.visible)bounds.expandByObject(o,true);
  const size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());
- const scale=Math.min((cam.right-cam.left)*.88/size.x,(cam.top-cam.bottom)*.78/size.z);
+ const frame=(width,height)=>Math.min((cam.right-cam.left)*.88/width,(cam.top-cam.bottom)*.78/height);
+ const scale=T.MathUtils.lerp(frame(size.x,size.z),frame(415,565),state.focus);
+ center.lerp(new T.Vector3(...state.target).applyEuler(paper.rotation),state.focus);
  paper.scale.setScalar(scale);paper.position.copy(center).multiplyScalar(-scale);
  el('params').textContent=state.label;
+ el('foldStep').value=String(state.stage);
 }
 let panels=[];
 function fit(){
@@ -213,10 +215,15 @@ el('play').onclick=()=>{
  running=true;lastFrame=performance.now();el('play').textContent='Dừng';frameId=requestAnimationFrame(tick)
 };
 el('seek').oninput=()=>{pause();const [start,end]=range();sec=start+Number(el('seek').value)/1000*(end-start);apply()};
+for(const [at,label] of foldSteps)el('foldStep').add(new Option(label,String(at)));
+el('foldStep').onchange=()=>{pause();sec=Number(el('foldStep').value);apply()};
 el('flow').onchange=el('pose').onchange=el('reset').onclick=restart;
 function view(k){
  if(k==='fold'||mode==='fold'){pause();if(k!==mode)sec=0}
  el('flow').disabled=k==='fold';
+ el('foldStep').hidden=k!=='fold';
+ el('params').hidden=k==='fold';
+ el('flow').hidden=el('pose').hidden=k==='fold';
  el('pose').disabled=k==='fold'||el('flow').value==='center';
  if(k==='fork'&&el('flow').value==='center'){
    el('flow').value='dispatch';el('pose').disabled=false;
@@ -256,4 +263,4 @@ renderer.domElement.onpointerup=e=>{if(!down||Math.hypot(e.clientX-down[0],e.cli
  let o=ray.intersectObjects(objects.filter(x=>x.visible),true).find(i=>i.object.isMesh)?.object;if(!o)return;
  while(!o.userData.id)o=o.parent;let m=o.userData;el('info').textContent=m.id+'   ·   '+(model.parts[m.id]?.title||tone[m.g])+'   ·   '+m.d.join(' × ')+' mm';if(bolt)scene.remove(bolt);bolt=new T.BoxHelper(o,0xe65c30);scene.add(bolt);draw()};
 el('fit').onclick=()=>view(mode);
-view('cut');
+view(location.hash==='#fold'?'fold':'cut');
