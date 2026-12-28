@@ -1,22 +1,22 @@
 ﻿ID,Signal,From,To,Interface,Status,Notes
-W001,Z_STEP,E05.PA1,E15.IN_STEP,3V3,R0,TIM2_CH2
-W002,Z_STEP+,E15.OUT_PUL+,D01.PUL+,opto,HOLD,"Confirm E15 topology, polarity and drive current"
-W003,Z_STEP-,E15.OUT_PUL-,D01.PUL-,opto,HOLD,"Confirm E15 topology, polarity and drive current"
-W004,Z_DIR,E05.PB12,E15.IN_DIR,3V3,R0,Check inactive state
-W005,Z_DIR+,E15.OUT_DIR+,D01.DIR+,opto,HOLD,"Confirm E15 topology, polarity and drive current"
-W006,Z_DIR-,E15.OUT_DIR-,D01.DIR-,opto,HOLD,"Confirm E15 topology, polarity and drive current"
-W007,Z_EN,E05.PA8,E15.IN_EN,3V3,R0,Check inactive state
-W008,Z_EN+,E15.OUT_ENA+,D01.ENA+,opto,HOLD,"Confirm E15 topology, polarity and drive current"
-W009,Z_EN-,E15.OUT_ENA-,D01.ENA-,opto,HOLD,"Confirm E15 topology, polarity and drive current"
+W001,Z_STEP,E05.PA1,E15.IN_STEP,3V3,DESIGN,TIM2_CH2
+W002,Z_STEP+,E15.OUT_PUL+,D01.PUL+,opto,HOLD,"5 V common anode, NPN sink. Confirm D01 EN polarity on bench."
+W003,Z_STEP-,E15.OUT_PUL-,D01.PUL-,opto,HOLD,"5 V common anode, NPN sink. Confirm D01 EN polarity on bench."
+W004,Z_DIR,E05.PB12,E15.IN_DIR,3V3,DESIGN,Check inactive state
+W005,Z_DIR+,E15.OUT_DIR+,D01.DIR+,opto,HOLD,"5 V common anode, NPN sink. Confirm D01 EN polarity on bench."
+W006,Z_DIR-,E15.OUT_DIR-,D01.DIR-,opto,HOLD,"5 V common anode, NPN sink. Confirm D01 EN polarity on bench."
+W007,Z_EN,E05.PA8,E15.IN_EN,3V3,DESIGN,Check inactive state
+W008,Z_EN+,E15.OUT_ENA+,D01.ENA+,opto,HOLD,"5 V common anode, NPN sink. Confirm D01 EN polarity on bench."
+W009,Z_EN-,E15.OUT_ENA-,D01.ENA-,opto,HOLD,"5 V common anode, NPN sink. Confirm D01 EN polarity on bench."
 W010,Z_COIL_1,D01.A+,MZ.A1,T07.1 / T09.1,HOLD,Identify phase pairs before terminating. No hot plug.
 W011,Z_COIL_2,D01.A-,MZ.A2,T07.1 / T09.1,HOLD,Identify phase pairs before terminating. No hot plug.
 W012,Z_COIL_3,D01.B+,MZ.B1,T07.1 / T09.1,HOLD,Identify phase pairs before terminating. No hot plug.
 W013,Z_COIL_4,D01.B-,MZ.B2,T07.1 / T09.1,HOLD,Identify phase pairs before terminating. No hot plug.
 W014,Z_SUPPLY,Q06.01,D01.DC,36 VDC,HOLD,Confirm supply type and branch ratings
 W015,Z_RETURN,D01.power_return,E02.0V,DC,HOLD,Check exact input labels
-W016,X1_STEP,E05.PA2,D02.1.STEP,3V3,R0,TIM2_CH3
-W017,X1_DIR,E05.PB13,D02.1.DIR,3V3,R0,Verify direction
-W018,X1_EN,E05.PA9,D02.1.nENBL,3V3,R0,"Active low, external inhibit at boot"
+W016,X1_STEP,E05.PA2,D02.1.STEP,3V3,DESIGN,TIM2_CH3
+W017,X1_DIR,E05.PB13,D02.1.DIR,3V3,DESIGN,Verify direction
+W018,X1_EN,E05.PA9,D02.1.nENBL,3V3,DESIGN,"Active low, external inhibit at boot"
 W019,X1_COIL_1,D02.1.A1,MX1.A1,T07.2 / T09.2,HOLD,Identify phase pairs before terminating. No hot plug.
 W020,X1_COIL_2,D02.1.A2,MX1.A2,T07.2 / T09.2,HOLD,Identify phase pairs before terminating. No hot plug.
 W021,X1_COIL_3,D02.1.B1,MX1.B1,T07.2 / T09.2,HOLD,Identify phase pairs before terminating. No hot plug.
@@ -30,11 +30,11 @@ W028,X1_MODE1,D02.1.MODE1,GND_LOGIC,logic,HOLD,"Review carrier bias, default off
 W029,X1_MODE2,D02.1.MODE2,GND_LOGIC,logic,HOLD,"Review carrier bias, default off, full-step baseline"
 W030,X1_nFAULT,D02.1.nFAULT,TP_X1,logic,HOLD,"Review carrier bias, default off, full-step baseline"
 W031,X1_logic_GND,D02.1.logic_GND,GND_LOGIC,logic,HOLD,"Review carrier bias, default off, full-step baseline"
-W032,X1_CAP+,D04.1.+,D02.1.VMOT,100uF 50V,R0,"Place at carrier, check D03 for existing capacitor"
-W033,X1_CAP-,D04.1.-,D02.1.power_return,100uF 50V,R0,"Place at carrier, check D03 for existing capacitor"
-W034,X2_STEP,E05.PA3,D02.2.STEP,3V3,R0,TIM2_CH4
-W035,X2_DIR,E05.PB14,D02.2.DIR,3V3,R0,Verify direction
-W036,X2_EN,E05.PA10,D02.2.nENBL,3V3,R0,"Active low, external inhibit at boot"
+W032,X1_CAP+,D04.1.+,D02.1.VMOT,100uF 50V,DESIGN,"Place at carrier, check D03 for existing capacitor"
+W033,X1_CAP-,D04.1.-,D02.1.power_return,100uF 50V,DESIGN,"Place at carrier, check D03 for existing capacitor"
+W034,X2_STEP,E05.PA3,D02.2.STEP,3V3,DESIGN,TIM2_CH4
+W035,X2_DIR,E05.PB14,D02.2.DIR,3V3,DESIGN,Verify direction
+W036,X2_EN,E05.PA10,D02.2.nENBL,3V3,DESIGN,"Active low, external inhibit at boot"
 W037,X2_COIL_1,D02.2.A1,MX2.A1,T07.3 / T09.3,HOLD,Identify phase pairs before terminating. No hot plug.
 W038,X2_COIL_2,D02.2.A2,MX2.A2,T07.3 / T09.3,HOLD,Identify phase pairs before terminating. No hot plug.
 W039,X2_COIL_3,D02.2.B1,MX2.B1,T07.3 / T09.3,HOLD,Identify phase pairs before terminating. No hot plug.
@@ -48,11 +48,11 @@ W046,X2_MODE1,D02.2.MODE1,GND_LOGIC,logic,HOLD,"Review carrier bias, default off
 W047,X2_MODE2,D02.2.MODE2,GND_LOGIC,logic,HOLD,"Review carrier bias, default off, full-step baseline"
 W048,X2_nFAULT,D02.2.nFAULT,TP_X2,logic,HOLD,"Review carrier bias, default off, full-step baseline"
 W049,X2_logic_GND,D02.2.logic_GND,GND_LOGIC,logic,HOLD,"Review carrier bias, default off, full-step baseline"
-W050,X2_CAP+,D04.2.+,D02.2.VMOT,100uF 50V,R0,"Place at carrier, check D03 for existing capacitor"
-W051,X2_CAP-,D04.2.-,D02.2.power_return,100uF 50V,R0,"Place at carrier, check D03 for existing capacitor"
-W052,D_STEP,E05.PA6,D02.3.STEP,3V3,R0,TIM3_CH1
-W053,D_DIR,E05.PB15,D02.3.DIR,3V3,R0,Verify direction
-W054,D_EN,E05.PB10,D02.3.nENBL,3V3,R0,"Active low, external inhibit at boot"
+W050,X2_CAP+,D04.2.+,D02.2.VMOT,100uF 50V,DESIGN,"Place at carrier, check D03 for existing capacitor"
+W051,X2_CAP-,D04.2.-,D02.2.power_return,100uF 50V,DESIGN,"Place at carrier, check D03 for existing capacitor"
+W052,D_STEP,E05.PA6,D02.3.STEP,3V3,DESIGN,TIM3_CH1
+W053,D_DIR,E05.PB15,D02.3.DIR,3V3,DESIGN,Verify direction
+W054,D_EN,E05.PB10,D02.3.nENBL,3V3,DESIGN,"Active low, external inhibit at boot"
 W055,D_COIL_1,D02.3.A1,MD.A1,T07.4 / T09.4,HOLD,Identify phase pairs before terminating. No hot plug.
 W056,D_COIL_2,D02.3.A2,MD.A2,T07.4 / T09.4,HOLD,Identify phase pairs before terminating. No hot plug.
 W057,D_COIL_3,D02.3.B1,MD.B1,T07.4 / T09.4,HOLD,Identify phase pairs before terminating. No hot plug.
@@ -66,11 +66,11 @@ W064,D_MODE1,D02.3.MODE1,GND_LOGIC,logic,HOLD,"Review carrier bias, default off,
 W065,D_MODE2,D02.3.MODE2,GND_LOGIC,logic,HOLD,"Review carrier bias, default off, full-step baseline"
 W066,D_nFAULT,D02.3.nFAULT,TP_D,logic,HOLD,"Review carrier bias, default off, full-step baseline"
 W067,D_logic_GND,D02.3.logic_GND,GND_LOGIC,logic,HOLD,"Review carrier bias, default off, full-step baseline"
-W068,D_CAP+,D04.3.+,D02.3.VMOT,100uF 50V,R0,"Place at carrier, check D03 for existing capacitor"
-W069,D_CAP-,D04.3.-,D02.3.power_return,100uF 50V,R0,"Place at carrier, check D03 for existing capacitor"
-W070,CX_STEP,E05.PA7,D02.4.STEP,3V3,R0,TIM3_CH2
-W071,CX_DIR,E05.PB0,D02.4.DIR,3V3,R0,Verify direction
-W072,CX_EN,E05.PB5,D02.4.nENBL,3V3,R0,"Active low, external inhibit at boot"
+W068,D_CAP+,D04.3.+,D02.3.VMOT,100uF 50V,DESIGN,"Place at carrier, check D03 for existing capacitor"
+W069,D_CAP-,D04.3.-,D02.3.power_return,100uF 50V,DESIGN,"Place at carrier, check D03 for existing capacitor"
+W070,CX_STEP,E05.PA7,D02.4.STEP,3V3,DESIGN,TIM3_CH2
+W071,CX_DIR,E05.PB0,D02.4.DIR,3V3,DESIGN,Verify direction
+W072,CX_EN,E05.PB5,D02.4.nENBL,3V3,DESIGN,"Active low, external inhibit at boot"
 W073,CX_COIL_1,D02.4.A1,MCX.A1,T07.5 / T09.5,HOLD,Identify phase pairs before terminating. No hot plug.
 W074,CX_COIL_2,D02.4.A2,MCX.A2,T07.5 / T09.5,HOLD,Identify phase pairs before terminating. No hot plug.
 W075,CX_COIL_3,D02.4.B1,MCX.B1,T07.5 / T09.5,HOLD,Identify phase pairs before terminating. No hot plug.
@@ -84,11 +84,11 @@ W082,CX_MODE1,D02.4.MODE1,GND_LOGIC,logic,HOLD,"Review carrier bias, default off
 W083,CX_MODE2,D02.4.MODE2,GND_LOGIC,logic,HOLD,"Review carrier bias, default off, full-step baseline"
 W084,CX_nFAULT,D02.4.nFAULT,TP_CX,logic,HOLD,"Review carrier bias, default off, full-step baseline"
 W085,CX_logic_GND,D02.4.logic_GND,GND_LOGIC,logic,HOLD,"Review carrier bias, default off, full-step baseline"
-W086,CX_CAP+,D04.4.+,D02.4.VMOT,100uF 50V,R0,"Place at carrier, check D03 for existing capacitor"
-W087,CX_CAP-,D04.4.-,D02.4.power_return,100uF 50V,R0,"Place at carrier, check D03 for existing capacitor"
-W088,CY_STEP,E05.PB6,D02.5.STEP,3V3,R0,TIM4_CH1
-W089,CY_DIR,E05.PB1,D02.5.DIR,3V3,R0,Verify direction
-W090,CY_EN,E05.PB7,D02.5.nENBL,3V3,R0,"Active low, external inhibit at boot"
+W086,CX_CAP+,D04.4.+,D02.4.VMOT,100uF 50V,DESIGN,"Place at carrier, check D03 for existing capacitor"
+W087,CX_CAP-,D04.4.-,D02.4.power_return,100uF 50V,DESIGN,"Place at carrier, check D03 for existing capacitor"
+W088,CY_STEP,E05.PB6,D02.5.STEP,3V3,DESIGN,TIM4_CH1
+W089,CY_DIR,E05.PB1,D02.5.DIR,3V3,DESIGN,Verify direction
+W090,CY_EN,E05.PB7,D02.5.nENBL,3V3,DESIGN,"Active low, external inhibit at boot"
 W091,CY_COIL_1,D02.5.A1,MCY.A1,T07.6 / T09.6,HOLD,Identify phase pairs before terminating. No hot plug.
 W092,CY_COIL_2,D02.5.A2,MCY.A2,T07.6 / T09.6,HOLD,Identify phase pairs before terminating. No hot plug.
 W093,CY_COIL_3,D02.5.B1,MCY.B1,T07.6 / T09.6,HOLD,Identify phase pairs before terminating. No hot plug.
@@ -102,188 +102,188 @@ W100,CY_MODE1,D02.5.MODE1,GND_LOGIC,logic,HOLD,"Review carrier bias, default off
 W101,CY_MODE2,D02.5.MODE2,GND_LOGIC,logic,HOLD,"Review carrier bias, default off, full-step baseline"
 W102,CY_nFAULT,D02.5.nFAULT,TP_CY,logic,HOLD,"Review carrier bias, default off, full-step baseline"
 W103,CY_logic_GND,D02.5.logic_GND,GND_LOGIC,logic,HOLD,"Review carrier bias, default off, full-step baseline"
-W104,CY_CAP+,D04.5.+,D02.5.VMOT,100uF 50V,R0,"Place at carrier, check D03 for existing capacitor"
-W105,CY_CAP-,D04.5.-,D02.5.power_return,100uF 50V,R0,"Place at carrier, check D03 for existing capacitor"
-W106,A1_BOX,E30.A1.OUT,E16.1.CH01.IN,T13.01 / T11.01,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W107,A1_BOX_ISO,E16.1.CH01.OUT,0x20.GPA0,3V3,R0,I2C polled
+W104,CY_CAP+,D04.5.+,D02.5.VMOT,100uF 50V,DESIGN,"Place at carrier, check D03 for existing capacitor"
+W105,CY_CAP-,D04.5.-,D02.5.power_return,100uF 50V,DESIGN,"Place at carrier, check D03 for existing capacitor"
+W106,A1_BOX,E30.A1.OUT,E16.1.CH01.IN,T13.01 / T11.01,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W107,A1_BOX_ISO,E16.1.CH01.OUT,0x20.GPA0,3V3,DESIGN,I2C polled
 W108,A1_BOX_SUPPLY,SENSOR_24V,E30.A1.V+,T13.01 / T11.01,HOLD,Optical
 W109,A1_BOX_RTN,E30.A1.0V,SENSOR_0V,T13.01 / T11.01,HOLD,Optical
-W110,A2_BOX,E30.A2.OUT,E16.1.CH02.IN,T13.02 / T11.02,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W111,A2_BOX_ISO,E16.1.CH02.OUT,0x20.GPA1,3V3,R0,I2C polled
+W110,A2_BOX,E30.A2.OUT,E16.1.CH02.IN,T13.02 / T11.02,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W111,A2_BOX_ISO,E16.1.CH02.OUT,0x20.GPA1,3V3,DESIGN,I2C polled
 W112,A2_BOX_SUPPLY,SENSOR_24V,E30.A2.V+,T13.02 / T11.02,HOLD,Optical
 W113,A2_BOX_RTN,E30.A2.0V,SENSOR_0V,T13.02 / T11.02,HOLD,Optical
-W114,A3_BOX,E30.A3.OUT,E16.1.CH03.IN,T13.03 / T11.03,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W115,A3_BOX_ISO,E16.1.CH03.OUT,0x20.GPA2,3V3,R0,I2C polled
+W114,A3_BOX,E30.A3.OUT,E16.1.CH03.IN,T13.03 / T11.03,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W115,A3_BOX_ISO,E16.1.CH03.OUT,0x20.GPA2,3V3,DESIGN,I2C polled
 W116,A3_BOX_SUPPLY,SENSOR_24V,E30.A3.V+,T13.03 / T11.03,HOLD,Optical
 W117,A3_BOX_RTN,E30.A3.0V,SENSOR_0V,T13.03 / T11.03,HOLD,Optical
-W118,B1_BOX,E30.B1.OUT,E16.1.CH04.IN,T13.04 / T11.04,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W119,B1_BOX_ISO,E16.1.CH04.OUT,0x20.GPA3,3V3,R0,I2C polled
+W118,B1_BOX,E30.B1.OUT,E16.1.CH04.IN,T13.04 / T11.04,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W119,B1_BOX_ISO,E16.1.CH04.OUT,0x20.GPA3,3V3,DESIGN,I2C polled
 W120,B1_BOX_SUPPLY,SENSOR_24V,E30.B1.V+,T13.04 / T11.04,HOLD,Optical
 W121,B1_BOX_RTN,E30.B1.0V,SENSOR_0V,T13.04 / T11.04,HOLD,Optical
-W122,B2_BOX,E30.B2.OUT,E16.1.CH05.IN,T13.05 / T11.05,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W123,B2_BOX_ISO,E16.1.CH05.OUT,0x20.GPA4,3V3,R0,I2C polled
+W122,B2_BOX,E30.B2.OUT,E16.1.CH05.IN,T13.05 / T11.05,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W123,B2_BOX_ISO,E16.1.CH05.OUT,0x20.GPA4,3V3,DESIGN,I2C polled
 W124,B2_BOX_SUPPLY,SENSOR_24V,E30.B2.V+,T13.05 / T11.05,HOLD,Optical
 W125,B2_BOX_RTN,E30.B2.0V,SENSOR_0V,T13.05 / T11.05,HOLD,Optical
-W126,B3_BOX,E30.B3.OUT,E16.1.CH06.IN,T13.06 / T11.06,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W127,B3_BOX_ISO,E16.1.CH06.OUT,0x20.GPA5,3V3,R0,I2C polled
+W126,B3_BOX,E30.B3.OUT,E16.1.CH06.IN,T13.06 / T11.06,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W127,B3_BOX_ISO,E16.1.CH06.OUT,0x20.GPA5,3V3,DESIGN,I2C polled
 W128,B3_BOX_SUPPLY,SENSOR_24V,E30.B3.V+,T13.06 / T11.06,HOLD,Optical
 W129,B3_BOX_RTN,E30.B3.0V,SENSOR_0V,T13.06 / T11.06,HOLD,Optical
-W130,A1_CLOSED,E31.A1.OUT,E16.1.CH07.IN,T13.07 / T11.07,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W131,A1_CLOSED_ISO,E16.1.CH07.OUT,0x20.GPA6,3V3,R0,I2C polled
-W132,A1_CLOSED_COM,SWITCH_EXCITATION,E31.A1.COM,T13.07 / T11.07,HOLD,"Dry contact, choose NO or NC and input mode"
-W133,A2_CLOSED,E31.A2.OUT,E16.1.CH08.IN,T13.08 / T11.08,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W134,A2_CLOSED_ISO,E16.1.CH08.OUT,0x20.GPB0,3V3,R0,I2C polled
-W135,A2_CLOSED_COM,SWITCH_EXCITATION,E31.A2.COM,T13.08 / T11.08,HOLD,"Dry contact, choose NO or NC and input mode"
-W136,A3_CLOSED,E31.A3.OUT,E16.1.CH09.IN,T13.09 / T11.09,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W137,A3_CLOSED_ISO,E16.1.CH09.OUT,0x20.GPB1,3V3,R0,I2C polled
-W138,A3_CLOSED_COM,SWITCH_EXCITATION,E31.A3.COM,T13.09 / T11.09,HOLD,"Dry contact, choose NO or NC and input mode"
-W139,B1_CLOSED,E31.B1.OUT,E16.1.CH10.IN,T13.10 / T11.10,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W140,B1_CLOSED_ISO,E16.1.CH10.OUT,0x20.GPB2,3V3,R0,I2C polled
-W141,B1_CLOSED_COM,SWITCH_EXCITATION,E31.B1.COM,T13.10 / T11.10,HOLD,"Dry contact, choose NO or NC and input mode"
-W142,B2_CLOSED,E31.B2.OUT,E16.1.CH11.IN,T13.11 / T11.11,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W143,B2_CLOSED_ISO,E16.1.CH11.OUT,0x20.GPB3,3V3,R0,I2C polled
-W144,B2_CLOSED_COM,SWITCH_EXCITATION,E31.B2.COM,T13.11 / T11.11,HOLD,"Dry contact, choose NO or NC and input mode"
-W145,B3_CLOSED,E31.B3.OUT,E16.1.CH12.IN,T13.12 / T11.12,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W146,B3_CLOSED_ISO,E16.1.CH12.OUT,0x20.GPB4,3V3,R0,I2C polled
-W147,B3_CLOSED_COM,SWITCH_EXCITATION,E31.B3.COM,T13.12 / T11.12,HOLD,"Dry contact, choose NO or NC and input mode"
-W148,A1_LOCKED,E32.A1.OUT,E16.1.CH13.IN,T13.13 / T11.13,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W149,A1_LOCKED_ISO,E16.1.CH13.OUT,0x20.GPB5,3V3,R0,I2C polled
-W150,A1_LOCKED_COM,SWITCH_EXCITATION,E32.A1.COM,T13.13 / T11.13,HOLD,"Dry contact, choose NO or NC and input mode"
-W151,A2_LOCKED,E32.A2.OUT,E16.1.CH14.IN,T13.14 / T11.14,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W152,A2_LOCKED_ISO,E16.1.CH14.OUT,0x20.GPB6,3V3,R0,I2C polled
-W153,A2_LOCKED_COM,SWITCH_EXCITATION,E32.A2.COM,T13.14 / T11.14,HOLD,"Dry contact, choose NO or NC and input mode"
-W154,A3_LOCKED,E32.A3.OUT,E16.1.CH15.IN,T13.15 / T11.15,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W155,A3_LOCKED_ISO,E16.1.CH15.OUT,0x21.GPA0,3V3,R0,I2C polled
-W156,A3_LOCKED_COM,SWITCH_EXCITATION,E32.A3.COM,T13.15 / T11.15,HOLD,"Dry contact, choose NO or NC and input mode"
-W157,B1_LOCKED,E32.B1.OUT,E16.1.CH16.IN,T13.16 / T11.16,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W158,B1_LOCKED_ISO,E16.1.CH16.OUT,0x21.GPA1,3V3,R0,I2C polled
-W159,B1_LOCKED_COM,SWITCH_EXCITATION,E32.B1.COM,T13.16 / T11.16,HOLD,"Dry contact, choose NO or NC and input mode"
-W160,B2_LOCKED,E32.B2.OUT,E16.2.CH01.IN,T13.17 / T11.17,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W161,B2_LOCKED_ISO,E16.2.CH01.OUT,0x21.GPA2,3V3,R0,I2C polled
-W162,B2_LOCKED_COM,SWITCH_EXCITATION,E32.B2.COM,T13.17 / T11.17,HOLD,"Dry contact, choose NO or NC and input mode"
-W163,B3_LOCKED,E32.B3.OUT,E16.2.CH02.IN,T13.18 / T11.18,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W164,B3_LOCKED_ISO,E16.2.CH02.OUT,0x21.GPA3,3V3,R0,I2C polled
-W165,B3_LOCKED_COM,SWITCH_EXCITATION,E32.B3.COM,T13.18 / T11.18,HOLD,"Dry contact, choose NO or NC and input mode"
-W166,TRAY_BOX,E35.OUT,E16.2.CH03.IN,T13.19 / T11.19,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W167,TRAY_BOX_ISO,E16.2.CH03.OUT,0x21.GPA4,3V3,R0,I2C polled
+W130,A1_CLOSED,E31.A1.OUT,E16.1.CH07.IN,T13.07 / T11.07,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W131,A1_CLOSED_ISO,E16.1.CH07.OUT,0x20.GPA6,3V3,DESIGN,I2C polled
+W132,A1_CLOSED_COM,SENSOR_24V,E31.A1.COM,T13.07 / T11.07,DESIGN,NO switch closes at target
+W133,A2_CLOSED,E31.A2.OUT,E16.1.CH08.IN,T13.08 / T11.08,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W134,A2_CLOSED_ISO,E16.1.CH08.OUT,0x20.GPB0,3V3,DESIGN,I2C polled
+W135,A2_CLOSED_COM,SENSOR_24V,E31.A2.COM,T13.08 / T11.08,DESIGN,NO switch closes at target
+W136,A3_CLOSED,E31.A3.OUT,E16.1.CH09.IN,T13.09 / T11.09,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W137,A3_CLOSED_ISO,E16.1.CH09.OUT,0x20.GPB1,3V3,DESIGN,I2C polled
+W138,A3_CLOSED_COM,SENSOR_24V,E31.A3.COM,T13.09 / T11.09,DESIGN,NO switch closes at target
+W139,B1_CLOSED,E31.B1.OUT,E16.1.CH10.IN,T13.10 / T11.10,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W140,B1_CLOSED_ISO,E16.1.CH10.OUT,0x20.GPB2,3V3,DESIGN,I2C polled
+W141,B1_CLOSED_COM,SENSOR_24V,E31.B1.COM,T13.10 / T11.10,DESIGN,NO switch closes at target
+W142,B2_CLOSED,E31.B2.OUT,E16.1.CH11.IN,T13.11 / T11.11,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W143,B2_CLOSED_ISO,E16.1.CH11.OUT,0x20.GPB3,3V3,DESIGN,I2C polled
+W144,B2_CLOSED_COM,SENSOR_24V,E31.B2.COM,T13.11 / T11.11,DESIGN,NO switch closes at target
+W145,B3_CLOSED,E31.B3.OUT,E16.1.CH12.IN,T13.12 / T11.12,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W146,B3_CLOSED_ISO,E16.1.CH12.OUT,0x20.GPB4,3V3,DESIGN,I2C polled
+W147,B3_CLOSED_COM,SENSOR_24V,E31.B3.COM,T13.12 / T11.12,DESIGN,NO switch closes at target
+W148,A1_LOCKED,E32.A1.OUT,E16.1.CH13.IN,T13.13 / T11.13,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W149,A1_LOCKED_ISO,E16.1.CH13.OUT,0x20.GPB5,3V3,DESIGN,I2C polled
+W150,A1_LOCKED_COM,SENSOR_24V,E32.A1.COM,T13.13 / T11.13,DESIGN,NO switch closes at target
+W151,A2_LOCKED,E32.A2.OUT,E16.1.CH14.IN,T13.14 / T11.14,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W152,A2_LOCKED_ISO,E16.1.CH14.OUT,0x20.GPB6,3V3,DESIGN,I2C polled
+W153,A2_LOCKED_COM,SENSOR_24V,E32.A2.COM,T13.14 / T11.14,DESIGN,NO switch closes at target
+W154,A3_LOCKED,E32.A3.OUT,E16.1.CH15.IN,T13.15 / T11.15,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W155,A3_LOCKED_ISO,E16.1.CH15.OUT,0x21.GPA0,3V3,DESIGN,I2C polled
+W156,A3_LOCKED_COM,SENSOR_24V,E32.A3.COM,T13.15 / T11.15,DESIGN,NO switch closes at target
+W157,B1_LOCKED,E32.B1.OUT,E16.1.CH16.IN,T13.16 / T11.16,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W158,B1_LOCKED_ISO,E16.1.CH16.OUT,0x21.GPA1,3V3,DESIGN,I2C polled
+W159,B1_LOCKED_COM,SENSOR_24V,E32.B1.COM,T13.16 / T11.16,DESIGN,NO switch closes at target
+W160,B2_LOCKED,E32.B2.OUT,E16.2.CH01.IN,T13.17 / T11.17,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W161,B2_LOCKED_ISO,E16.2.CH01.OUT,0x21.GPA2,3V3,DESIGN,I2C polled
+W162,B2_LOCKED_COM,SENSOR_24V,E32.B2.COM,T13.17 / T11.17,DESIGN,NO switch closes at target
+W163,B3_LOCKED,E32.B3.OUT,E16.2.CH02.IN,T13.18 / T11.18,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W164,B3_LOCKED_ISO,E16.2.CH02.OUT,0x21.GPA3,3V3,DESIGN,I2C polled
+W165,B3_LOCKED_COM,SENSOR_24V,E32.B3.COM,T13.18 / T11.18,DESIGN,NO switch closes at target
+W166,TRAY_BOX,E35.OUT,E16.2.CH03.IN,T13.19 / T11.19,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W167,TRAY_BOX_ISO,E16.2.CH03.OUT,0x21.GPA4,3V3,DESIGN,I2C polled
 W168,TRAY_BOX_SUPPLY,SENSOR_24V,E35.V+,T13.19 / T11.19,HOLD,Optical
 W169,TRAY_BOX_RTN,E35.0V,SENSOR_0V,T13.19 / T11.19,HOLD,Optical
-W170,Z_TOP_SHELF,E36b.1.OUT,E16.2.CH04.IN,T13.20 / T11.20,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W171,Z_TOP_SHELF_ISO,E16.2.CH04.OUT,0x21.GPA5,3V3,R0,I2C polled
-W172,Z_TOP_SHELF_COM,SWITCH_EXCITATION,E36b.1.COM,T13.20 / T11.20,HOLD,"Dry contact, choose NO or NC and input mode"
-W173,Z_MIDDLE,E36b.2.OUT,E16.2.CH05.IN,T13.21 / T11.21,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W174,Z_MIDDLE_ISO,E16.2.CH05.OUT,0x21.GPA6,3V3,R0,I2C polled
-W175,Z_MIDDLE_COM,SWITCH_EXCITATION,E36b.2.COM,T13.21 / T11.21,HOLD,"Dry contact, choose NO or NC and input mode"
-W176,Z_BOTTOM_SHELF,E36b.3.OUT,E16.2.CH06.IN,T13.22 / T11.22,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W177,Z_BOTTOM_SHELF_ISO,E16.2.CH06.OUT,0x21.GPB0,3V3,R0,I2C polled
-W178,Z_BOTTOM_SHELF_COM,SWITCH_EXCITATION,E36b.3.COM,T13.22 / T11.22,HOLD,"Dry contact, choose NO or NC and input mode"
-W179,Z_ROOF,E36b.4.OUT,E16.2.CH07.IN,T13.23 / T11.23,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W180,Z_ROOF_ISO,E16.2.CH07.OUT,0x21.GPB1,3V3,R0,I2C polled
-W181,Z_ROOF_COM,SWITCH_EXCITATION,E36b.4.COM,T13.23 / T11.23,HOLD,"Dry contact, choose NO or NC and input mode"
-W182,X1_LEFT,E36c.1.OUT,E16.2.CH08.IN,T13.24 / T11.24,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W183,X1_LEFT_ISO,E16.2.CH08.OUT,0x21.GPB2,3V3,R0,I2C polled
-W184,X1_LEFT_COM,SWITCH_EXCITATION,E36c.1.COM,T13.24 / T11.24,HOLD,"Dry contact, choose NO or NC and input mode"
-W185,X1_CENTER,E36c.2.OUT,E16.2.CH09.IN,T13.25 / T11.25,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W186,X1_CENTER_ISO,E16.2.CH09.OUT,0x21.GPB3,3V3,R0,I2C polled
-W187,X1_CENTER_COM,SWITCH_EXCITATION,E36c.2.COM,T13.25 / T11.25,HOLD,"Dry contact, choose NO or NC and input mode"
-W188,X1_RIGHT,E36c.3.OUT,E16.2.CH10.IN,T13.26 / T11.26,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W189,X1_RIGHT_ISO,E16.2.CH10.OUT,0x21.GPB4,3V3,R0,I2C polled
-W190,X1_RIGHT_COM,SWITCH_EXCITATION,E36c.3.COM,T13.26 / T11.26,HOLD,"Dry contact, choose NO or NC and input mode"
-W191,X2_LEFT,E36c.4.OUT,E16.2.CH11.IN,T13.27 / T11.27,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W192,X2_LEFT_ISO,E16.2.CH11.OUT,0x21.GPB5,3V3,R0,I2C polled
-W193,X2_LEFT_COM,SWITCH_EXCITATION,E36c.4.COM,T13.27 / T11.27,HOLD,"Dry contact, choose NO or NC and input mode"
-W194,X2_CENTER,E36c.5.OUT,E16.2.CH12.IN,T13.28 / T11.28,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W195,X2_CENTER_ISO,E16.2.CH12.OUT,0x21.GPB6,3V3,R0,I2C polled
-W196,X2_CENTER_COM,SWITCH_EXCITATION,E36c.5.COM,T13.28 / T11.28,HOLD,"Dry contact, choose NO or NC and input mode"
-W197,X2_RIGHT,E36c.6.OUT,E16.2.CH13.IN,T13.29 / T11.29,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W198,X2_RIGHT_ISO,E16.2.CH13.OUT,0x22.GPA0,3V3,R0,I2C polled
-W199,X2_RIGHT_COM,SWITCH_EXCITATION,E36c.6.COM,T13.29 / T11.29,HOLD,"Dry contact, choose NO or NC and input mode"
-W200,HATCH_L_SHUT,E36d.1.OUT,E16.2.CH14.IN,T13.30 / T11.30,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W201,HATCH_L_SHUT_ISO,E16.2.CH14.OUT,0x22.GPA1,3V3,R0,I2C polled
-W202,HATCH_L_SHUT_COM,SWITCH_EXCITATION,E36d.1.COM,T13.30 / T11.30,HOLD,"Dry contact, choose NO or NC and input mode"
-W203,HATCH_L_OPEN,E36d.2.OUT,E16.2.CH15.IN,T13.31 / T11.31,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W204,HATCH_L_OPEN_ISO,E16.2.CH15.OUT,0x22.GPA2,3V3,R0,I2C polled
-W205,HATCH_L_OPEN_COM,SWITCH_EXCITATION,E36d.2.COM,T13.31 / T11.31,HOLD,"Dry contact, choose NO or NC and input mode"
-W206,HATCH_R_SHUT,E36d.3.OUT,E16.2.CH16.IN,T13.32 / T11.32,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W207,HATCH_R_SHUT_ISO,E16.2.CH16.OUT,0x22.GPA3,3V3,R0,I2C polled
-W208,HATCH_R_SHUT_COM,SWITCH_EXCITATION,E36d.3.COM,T13.32 / T11.32,HOLD,"Dry contact, choose NO or NC and input mode"
-W209,HATCH_R_OPEN,E36d.4.OUT,E16.3.CH01.IN,T13.33 / T11.33,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W210,HATCH_R_OPEN_ISO,E16.3.CH01.OUT,0x22.GPA4,3V3,R0,I2C polled
-W211,HATCH_R_OPEN_COM,SWITCH_EXCITATION,E36d.4.COM,T13.33 / T11.33,HOLD,"Dry contact, choose NO or NC and input mode"
-W212,CX_L_HOME,E36e.1.OUT,E16.3.CH02.IN,T13.34 / T11.34,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W213,CX_L_HOME_ISO,E16.3.CH02.OUT,0x22.GPA5,3V3,R0,I2C polled
-W214,CX_L_HOME_COM,SWITCH_EXCITATION,E36e.1.COM,T13.34 / T11.34,HOLD,"Dry contact, choose NO or NC and input mode"
-W215,CX_L_IN,E36e.2.OUT,E16.3.CH03.IN,T13.35 / T11.35,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W216,CX_L_IN_ISO,E16.3.CH03.OUT,0x22.GPA6,3V3,R0,I2C polled
-W217,CX_L_IN_COM,SWITCH_EXCITATION,E36e.2.COM,T13.35 / T11.35,HOLD,"Dry contact, choose NO or NC and input mode"
-W218,CX_R_HOME,E36e.3.OUT,E16.3.CH04.IN,T13.36 / T11.36,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W219,CX_R_HOME_ISO,E16.3.CH04.OUT,0x22.GPB0,3V3,R0,I2C polled
-W220,CX_R_HOME_COM,SWITCH_EXCITATION,E36e.3.COM,T13.36 / T11.36,HOLD,"Dry contact, choose NO or NC and input mode"
-W221,CX_R_IN,E36e.4.OUT,E16.3.CH05.IN,T13.37 / T11.37,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W222,CX_R_IN_ISO,E16.3.CH05.OUT,0x22.GPB1,3V3,R0,I2C polled
-W223,CX_R_IN_COM,SWITCH_EXCITATION,E36e.4.COM,T13.37 / T11.37,HOLD,"Dry contact, choose NO or NC and input mode"
-W224,CY_FRONT_HOME,E36e.5.OUT,E16.3.CH06.IN,T13.38 / T11.38,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W225,CY_FRONT_HOME_ISO,E16.3.CH06.OUT,0x22.GPB2,3V3,R0,I2C polled
-W226,CY_FRONT_HOME_COM,SWITCH_EXCITATION,E36e.5.COM,T13.38 / T11.38,HOLD,"Dry contact, choose NO or NC and input mode"
-W227,CY_FRONT_IN,E36e.6.OUT,E16.3.CH07.IN,T13.39 / T11.39,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W228,CY_FRONT_IN_ISO,E16.3.CH07.OUT,0x22.GPB3,3V3,R0,I2C polled
-W229,CY_FRONT_IN_COM,SWITCH_EXCITATION,E36e.6.COM,T13.39 / T11.39,HOLD,"Dry contact, choose NO or NC and input mode"
-W230,CY_REAR_HOME,E36e.7.OUT,E16.3.CH08.IN,T13.40 / T11.40,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W231,CY_REAR_HOME_ISO,E16.3.CH08.OUT,0x22.GPB4,3V3,R0,I2C polled
-W232,CY_REAR_HOME_COM,SWITCH_EXCITATION,E36e.7.COM,T13.40 / T11.40,HOLD,"Dry contact, choose NO or NC and input mode"
-W233,CY_REAR_IN,E36e.8.OUT,E16.3.CH09.IN,T13.41 / T11.41,HOLD,"Verify PNP/NPN or dry contact, not a safety input"
-W234,CY_REAR_IN_ISO,E16.3.CH09.OUT,0x22.GPB5,3V3,R0,I2C polled
-W235,CY_REAR_IN_COM,SWITCH_EXCITATION,E36e.8.COM,T13.41 / T11.41,HOLD,"Dry contact, choose NO or NC and input mode"
-W236,UNLOCK_A1,0x20.GPA7,E17.IN1,3V3,R0,Require default off
+W170,Z_TOP_SHELF,E36b.1.OUT,E16.2.CH04.IN,T13.20 / T11.20,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W171,Z_TOP_SHELF_ISO,E16.2.CH04.OUT,0x21.GPA5,3V3,DESIGN,I2C polled
+W172,Z_TOP_SHELF_COM,SENSOR_24V,E36b.1.COM,T13.20 / T11.20,DESIGN,NO switch closes at target
+W173,Z_MIDDLE,E36b.2.OUT,E16.2.CH05.IN,T13.21 / T11.21,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W174,Z_MIDDLE_ISO,E16.2.CH05.OUT,0x21.GPA6,3V3,DESIGN,I2C polled
+W175,Z_MIDDLE_COM,SENSOR_24V,E36b.2.COM,T13.21 / T11.21,DESIGN,NO switch closes at target
+W176,Z_BOTTOM_SHELF,E36b.3.OUT,E16.2.CH06.IN,T13.22 / T11.22,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W177,Z_BOTTOM_SHELF_ISO,E16.2.CH06.OUT,0x21.GPB0,3V3,DESIGN,I2C polled
+W178,Z_BOTTOM_SHELF_COM,SENSOR_24V,E36b.3.COM,T13.22 / T11.22,DESIGN,NO switch closes at target
+W179,Z_ROOF,E36b.4.OUT,E16.2.CH07.IN,T13.23 / T11.23,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W180,Z_ROOF_ISO,E16.2.CH07.OUT,0x21.GPB1,3V3,DESIGN,I2C polled
+W181,Z_ROOF_COM,SENSOR_24V,E36b.4.COM,T13.23 / T11.23,DESIGN,NO switch closes at target
+W182,X1_LEFT,E36c.1.OUT,E16.2.CH08.IN,T13.24 / T11.24,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W183,X1_LEFT_ISO,E16.2.CH08.OUT,0x21.GPB2,3V3,DESIGN,I2C polled
+W184,X1_LEFT_COM,SENSOR_24V,E36c.1.COM,T13.24 / T11.24,DESIGN,NO switch closes at target
+W185,X1_CENTER,E36c.2.OUT,E16.2.CH09.IN,T13.25 / T11.25,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W186,X1_CENTER_ISO,E16.2.CH09.OUT,0x21.GPB3,3V3,DESIGN,I2C polled
+W187,X1_CENTER_COM,SENSOR_24V,E36c.2.COM,T13.25 / T11.25,DESIGN,NO switch closes at target
+W188,X1_RIGHT,E36c.3.OUT,E16.2.CH10.IN,T13.26 / T11.26,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W189,X1_RIGHT_ISO,E16.2.CH10.OUT,0x21.GPB4,3V3,DESIGN,I2C polled
+W190,X1_RIGHT_COM,SENSOR_24V,E36c.3.COM,T13.26 / T11.26,DESIGN,NO switch closes at target
+W191,X2_LEFT,E36c.4.OUT,E16.2.CH11.IN,T13.27 / T11.27,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W192,X2_LEFT_ISO,E16.2.CH11.OUT,0x21.GPB5,3V3,DESIGN,I2C polled
+W193,X2_LEFT_COM,SENSOR_24V,E36c.4.COM,T13.27 / T11.27,DESIGN,NO switch closes at target
+W194,X2_CENTER,E36c.5.OUT,E16.2.CH12.IN,T13.28 / T11.28,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W195,X2_CENTER_ISO,E16.2.CH12.OUT,0x21.GPB6,3V3,DESIGN,I2C polled
+W196,X2_CENTER_COM,SENSOR_24V,E36c.5.COM,T13.28 / T11.28,DESIGN,NO switch closes at target
+W197,X2_RIGHT,E36c.6.OUT,E16.2.CH13.IN,T13.29 / T11.29,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W198,X2_RIGHT_ISO,E16.2.CH13.OUT,0x22.GPA0,3V3,DESIGN,I2C polled
+W199,X2_RIGHT_COM,SENSOR_24V,E36c.6.COM,T13.29 / T11.29,DESIGN,NO switch closes at target
+W200,HATCH_L_SHUT,E36d.1.OUT,E16.2.CH14.IN,T13.30 / T11.30,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W201,HATCH_L_SHUT_ISO,E16.2.CH14.OUT,0x22.GPA1,3V3,DESIGN,I2C polled
+W202,HATCH_L_SHUT_COM,SENSOR_24V,E36d.1.COM,T13.30 / T11.30,DESIGN,NO switch closes at target
+W203,HATCH_L_OPEN,E36d.2.OUT,E16.2.CH15.IN,T13.31 / T11.31,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W204,HATCH_L_OPEN_ISO,E16.2.CH15.OUT,0x22.GPA2,3V3,DESIGN,I2C polled
+W205,HATCH_L_OPEN_COM,SENSOR_24V,E36d.2.COM,T13.31 / T11.31,DESIGN,NO switch closes at target
+W206,HATCH_R_SHUT,E36d.3.OUT,E16.2.CH16.IN,T13.32 / T11.32,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W207,HATCH_R_SHUT_ISO,E16.2.CH16.OUT,0x22.GPA3,3V3,DESIGN,I2C polled
+W208,HATCH_R_SHUT_COM,SENSOR_24V,E36d.3.COM,T13.32 / T11.32,DESIGN,NO switch closes at target
+W209,HATCH_R_OPEN,E36d.4.OUT,E16.3.CH01.IN,T13.33 / T11.33,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W210,HATCH_R_OPEN_ISO,E16.3.CH01.OUT,0x22.GPA4,3V3,DESIGN,I2C polled
+W211,HATCH_R_OPEN_COM,SENSOR_24V,E36d.4.COM,T13.33 / T11.33,DESIGN,NO switch closes at target
+W212,CX_L_HOME,E36e.1.OUT,E16.3.CH02.IN,T13.34 / T11.34,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W213,CX_L_HOME_ISO,E16.3.CH02.OUT,0x22.GPA5,3V3,DESIGN,I2C polled
+W214,CX_L_HOME_COM,SENSOR_24V,E36e.1.COM,T13.34 / T11.34,DESIGN,NO switch closes at target
+W215,CX_L_IN,E36e.2.OUT,E16.3.CH03.IN,T13.35 / T11.35,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W216,CX_L_IN_ISO,E16.3.CH03.OUT,0x22.GPA6,3V3,DESIGN,I2C polled
+W217,CX_L_IN_COM,SENSOR_24V,E36e.2.COM,T13.35 / T11.35,DESIGN,NO switch closes at target
+W218,CX_R_HOME,E36e.3.OUT,E16.3.CH04.IN,T13.36 / T11.36,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W219,CX_R_HOME_ISO,E16.3.CH04.OUT,0x22.GPB0,3V3,DESIGN,I2C polled
+W220,CX_R_HOME_COM,SENSOR_24V,E36e.3.COM,T13.36 / T11.36,DESIGN,NO switch closes at target
+W221,CX_R_IN,E36e.4.OUT,E16.3.CH05.IN,T13.37 / T11.37,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W222,CX_R_IN_ISO,E16.3.CH05.OUT,0x22.GPB1,3V3,DESIGN,I2C polled
+W223,CX_R_IN_COM,SENSOR_24V,E36e.4.COM,T13.37 / T11.37,DESIGN,NO switch closes at target
+W224,CY_FRONT_HOME,E36e.5.OUT,E16.3.CH06.IN,T13.38 / T11.38,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W225,CY_FRONT_HOME_ISO,E16.3.CH06.OUT,0x22.GPB2,3V3,DESIGN,I2C polled
+W226,CY_FRONT_HOME_COM,SENSOR_24V,E36e.5.COM,T13.38 / T11.38,DESIGN,NO switch closes at target
+W227,CY_FRONT_IN,E36e.6.OUT,E16.3.CH07.IN,T13.39 / T11.39,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W228,CY_FRONT_IN_ISO,E16.3.CH07.OUT,0x22.GPB3,3V3,DESIGN,I2C polled
+W229,CY_FRONT_IN_COM,SENSOR_24V,E36e.6.COM,T13.39 / T11.39,DESIGN,NO switch closes at target
+W230,CY_REAR_HOME,E36e.7.OUT,E16.3.CH08.IN,T13.40 / T11.40,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W231,CY_REAR_HOME_ISO,E16.3.CH08.OUT,0x22.GPB4,3V3,DESIGN,I2C polled
+W232,CY_REAR_HOME_COM,SENSOR_24V,E36e.7.COM,T13.40 / T11.40,DESIGN,NO switch closes at target
+W233,CY_REAR_IN,E36e.8.OUT,E16.3.CH09.IN,T13.41 / T11.41,DESIGN,"PNP 24 V or switched +24 V, isolated active-low logic"
+W234,CY_REAR_IN_ISO,E16.3.CH09.OUT,0x22.GPB5,3V3,DESIGN,I2C polled
+W235,CY_REAR_IN_COM,SENSOR_24V,E36e.8.COM,T13.41 / T11.41,DESIGN,NO switch closes at target
+W236,UNLOCK_A1,0x20.GPA7,E17.IN1,3V3,DESIGN,Require default off
 W237,LOCK_A1_FEED,Q06.08,L10.A1.V+,T20 / T10,HOLD,E18.A1 suppression per lock
 W238,LOCK_A1_SW,L10.A1.RETURN,E17.OUT1,T20 / T10,HOLD,Confirm coil and driver current
-W239,UNLOCK_A2,0x20.GPB7,E17.IN2,3V3,R0,Require default off
+W239,UNLOCK_A2,0x20.GPB7,E17.IN2,3V3,DESIGN,Require default off
 W240,LOCK_A2_FEED,Q06.08,L10.A2.V+,T20 / T10,HOLD,E18.A2 suppression per lock
 W241,LOCK_A2_SW,L10.A2.RETURN,E17.OUT2,T20 / T10,HOLD,Confirm coil and driver current
-W242,UNLOCK_A3,0x21.GPA7,E17.IN3,3V3,R0,Require default off
+W242,UNLOCK_A3,0x21.GPA7,E17.IN3,3V3,DESIGN,Require default off
 W243,LOCK_A3_FEED,Q06.08,L10.A3.V+,T20 / T10,HOLD,E18.A3 suppression per lock
 W244,LOCK_A3_SW,L10.A3.RETURN,E17.OUT3,T20 / T10,HOLD,Confirm coil and driver current
-W245,UNLOCK_B1,0x21.GPB7,E17.IN4,3V3,R0,Require default off
+W245,UNLOCK_B1,0x21.GPB7,E17.IN4,3V3,DESIGN,Require default off
 W246,LOCK_B1_FEED,Q06.08,L10.B1.V+,T20 / T10,HOLD,E18.B1 suppression per lock
 W247,LOCK_B1_SW,L10.B1.RETURN,E17.OUT4,T20 / T10,HOLD,Confirm coil and driver current
-W248,UNLOCK_B2,0x22.GPA7,E17.IN5,3V3,R0,Require default off
+W248,UNLOCK_B2,0x22.GPA7,E17.IN5,3V3,DESIGN,Require default off
 W249,LOCK_B2_FEED,Q06.08,L10.B2.V+,T20 / T10,HOLD,E18.B2 suppression per lock
 W250,LOCK_B2_SW,L10.B2.RETURN,E17.OUT5,T20 / T10,HOLD,Confirm coil and driver current
-W251,UNLOCK_B3,0x22.GPB7,E17.IN6,3V3,R0,Require default off
+W251,UNLOCK_B3,0x22.GPB7,E17.IN6,3V3,DESIGN,Require default off
 W252,LOCK_B3_FEED,Q06.08,L10.B3.V+,T20 / T10,HOLD,E18.B3 suppression per lock
 W253,LOCK_B3_SW,L10.B3.RETURN,E17.OUT6,T20 / T10,HOLD,Confirm coil and driver current
-W254,I2C1_SCL,E05.PB8,E06.1.SCL,3V3,R0,Single shared pull-up network
-W255,I2C1_SDA,E05.PB9,E06.1.SDA,3V3,R0,Single shared pull-up network
-W256,MCP1_VDD,E06.1.VDD,3V3,logic,R0,Check strap on module
-W257,MCP1_VSS,E06.1.VSS,GND_LOGIC,logic,R0,Check strap on module
-W258,MCP1_nRESET,E06.1.nRESET,POR_3V3,logic,R0,Check strap on module
-W259,MCP1_A0,E06.1.A0,GND_LOGIC,logic,R0,Check strap on module
-W260,MCP1_A1,E06.1.A1,GND_LOGIC,logic,R0,Check strap on module
-W261,MCP1_A2,E06.1.A2,GND_LOGIC,logic,R0,Check strap on module
-W262,I2C1_SCL,E05.PB8,E06.2.SCL,3V3,R0,Single shared pull-up network
-W263,I2C1_SDA,E05.PB9,E06.2.SDA,3V3,R0,Single shared pull-up network
-W264,MCP2_VDD,E06.2.VDD,3V3,logic,R0,Check strap on module
-W265,MCP2_VSS,E06.2.VSS,GND_LOGIC,logic,R0,Check strap on module
-W266,MCP2_nRESET,E06.2.nRESET,POR_3V3,logic,R0,Check strap on module
-W267,MCP2_A0,E06.2.A0,3V3,logic,R0,Check strap on module
-W268,MCP2_A1,E06.2.A1,GND_LOGIC,logic,R0,Check strap on module
-W269,MCP2_A2,E06.2.A2,GND_LOGIC,logic,R0,Check strap on module
-W270,I2C1_SCL,E05.PB8,E06.3.SCL,3V3,R0,Single shared pull-up network
-W271,I2C1_SDA,E05.PB9,E06.3.SDA,3V3,R0,Single shared pull-up network
-W272,MCP3_VDD,E06.3.VDD,3V3,logic,R0,Check strap on module
-W273,MCP3_VSS,E06.3.VSS,GND_LOGIC,logic,R0,Check strap on module
-W274,MCP3_nRESET,E06.3.nRESET,POR_3V3,logic,R0,Check strap on module
-W275,MCP3_A0,E06.3.A0,GND_LOGIC,logic,R0,Check strap on module
-W276,MCP3_A1,E06.3.A1,3V3,logic,R0,Check strap on module
-W277,MCP3_A2,E06.3.A2,GND_LOGIC,logic,R0,Check strap on module
-W278,SKID_LF,E37.1,E16.3.CH10.IN,field,HOLD,Interface and connector missing from T11
-W279,SKID_LF_FB,E16.3.CH10.OUT,E05.PB3,3V3,HOLD,"Verify SWD only, PB2 boot strap must be isolated at reset"
-W280,SKID_LR,E37.2,E16.3.CH11.IN,field,HOLD,Interface and connector missing from T11
-W281,SKID_LR_FB,E16.3.CH11.OUT,E05.PB4,3V3,HOLD,"Verify SWD only, PB2 boot strap must be isolated at reset"
-W282,SKID_RF,E37.3,E16.3.CH12.IN,field,HOLD,Interface and connector missing from T11
-W283,SKID_RF_FB,E16.3.CH12.OUT,E05.PA15,3V3,HOLD,"Verify SWD only, PB2 boot strap must be isolated at reset"
-W284,SKID_RR,E37.4,E16.3.CH13.IN,field,HOLD,Interface and connector missing from T11
-W285,SKID_RR_FB,E16.3.CH13.OUT,E05.PB2,3V3,HOLD,"Verify SWD only, PB2 boot strap must be isolated at reset"
+W254,I2C1_SCL,E05.PB8,E06.1.SCL,3V3,DESIGN,Single shared pull-up network
+W255,I2C1_SDA,E05.PB9,E06.1.SDA,3V3,DESIGN,Single shared pull-up network
+W256,MCP1_VDD,E06.1.VDD,3V3,logic,DESIGN,Check strap on module
+W257,MCP1_VSS,E06.1.VSS,GND_LOGIC,logic,DESIGN,Check strap on module
+W258,MCP1_nRESET,E06.1.nRESET,POR_3V3,logic,DESIGN,Check strap on module
+W259,MCP1_A0,E06.1.A0,GND_LOGIC,logic,DESIGN,Check strap on module
+W260,MCP1_A1,E06.1.A1,GND_LOGIC,logic,DESIGN,Check strap on module
+W261,MCP1_A2,E06.1.A2,GND_LOGIC,logic,DESIGN,Check strap on module
+W262,I2C1_SCL,E05.PB8,E06.2.SCL,3V3,DESIGN,Single shared pull-up network
+W263,I2C1_SDA,E05.PB9,E06.2.SDA,3V3,DESIGN,Single shared pull-up network
+W264,MCP2_VDD,E06.2.VDD,3V3,logic,DESIGN,Check strap on module
+W265,MCP2_VSS,E06.2.VSS,GND_LOGIC,logic,DESIGN,Check strap on module
+W266,MCP2_nRESET,E06.2.nRESET,POR_3V3,logic,DESIGN,Check strap on module
+W267,MCP2_A0,E06.2.A0,3V3,logic,DESIGN,Check strap on module
+W268,MCP2_A1,E06.2.A1,GND_LOGIC,logic,DESIGN,Check strap on module
+W269,MCP2_A2,E06.2.A2,GND_LOGIC,logic,DESIGN,Check strap on module
+W270,I2C1_SCL,E05.PB8,E06.3.SCL,3V3,DESIGN,Single shared pull-up network
+W271,I2C1_SDA,E05.PB9,E06.3.SDA,3V3,DESIGN,Single shared pull-up network
+W272,MCP3_VDD,E06.3.VDD,3V3,logic,DESIGN,Check strap on module
+W273,MCP3_VSS,E06.3.VSS,GND_LOGIC,logic,DESIGN,Check strap on module
+W274,MCP3_nRESET,E06.3.nRESET,POR_3V3,logic,DESIGN,Check strap on module
+W275,MCP3_A0,E06.3.A0,GND_LOGIC,logic,DESIGN,Check strap on module
+W276,MCP3_A1,E06.3.A1,3V3,logic,DESIGN,Check strap on module
+W277,MCP3_A2,E06.3.A2,GND_LOGIC,logic,DESIGN,Check strap on module
+W278,SKID_LF,E37.1,E16.3.CH10.IN,field,DESIGN,T22.1 PNP 24 V isolated
+W279,SKID_LF_FB,E16.3.CH10.OUT,E05.PB3,3V3,DESIGN,Active low after isolation. PB2 reserved for BOOT1.
+W280,SKID_LR,E37.2,E16.3.CH11.IN,field,DESIGN,T22.2 PNP 24 V isolated
+W281,SKID_LR_FB,E16.3.CH11.OUT,E05.PB4,3V3,DESIGN,Active low after isolation. PB2 reserved for BOOT1.
+W282,SKID_RF,E37.3,E16.3.CH12.IN,field,DESIGN,T22.3 PNP 24 V isolated
+W283,SKID_RF_FB,E16.3.CH12.OUT,E05.PA15,3V3,DESIGN,Active low after isolation. PB2 reserved for BOOT1.
+W284,SKID_RR,E37.4,E16.3.CH13.IN,field,DESIGN,T22.4 PNP 24 V isolated
+W285,SKID_RR_FB,E16.3.CH13.OUT,0x22.GPB6,3V3,DESIGN,Active low after isolation. PB2 reserved for BOOT1.
 W286,SCALE_E+,E33.E+,E34.E+,T12,HOLD,Confirm wire colours with cell documentation
 W287,SCALE_E-,E33.E-,E34.E-,T12,HOLD,Confirm wire colours with cell documentation
 W288,SCALE_A+,E33.A+,E34.A+,T12,HOLD,Confirm wire colours with cell documentation
@@ -308,18 +308,80 @@ W306,LAN,E09.LAN,E11.RJ45,E26,HOLD,"Functional group only. Verify selected hardw
 W307,WAN,Site,E09.WAN,E25,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
 W308,UI,E11.DSI,E20.DSI,E23,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
 W309,UI_POWER,E11,E20,E24,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
-W310,USB,E11.USB,E05.PA11/PA12,E14,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
-W311,CONTROL,Q09,Q06.09,aux,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
-W312,F411,Q10,E05.supply,5 V candidate,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
-W313,ADC,3V3,E34.logic,3V3,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
-W314,COIL_CONTROL,E07,Q03.1/2,safety,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
-W315,FEEDBACK,Q03.1/2,E07.EDM,safety,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
-W316,GUARD_A1,E39.A1,E40.A1,safety,HOLD,"Independent from E31, channels pending risk assessment"
-W317,GUARD_A2,E39.A2,E40.A2,safety,HOLD,"Independent from E31, channels pending risk assessment"
-W318,GUARD_A3,E39.A3,E40.A3,safety,HOLD,"Independent from E31, channels pending risk assessment"
-W319,GUARD_B1,E39.B1,E40.B1,safety,HOLD,"Independent from E31, channels pending risk assessment"
-W320,GUARD_B2,E39.B2,E40.B2,safety,HOLD,"Independent from E31, channels pending risk assessment"
-W321,GUARD_B3,E39.B3,E40.B3,safety,HOLD,"Independent from E31, channels pending risk assessment"
-W322,GUARD_SERVICE,E39.SERVICE,E40.SERVICE,safety,HOLD,"Independent from E31, channels pending risk assessment"
-W323,FORCE_X,E38.X,E40.X,limit,HOLD,Select independent limiter and test fixture
-W324,FORCE_Y,E38.Y,E40.Y,limit,HOLD,Select independent limiter and test fixture
+W310,CONTROL,Q09,Q06.09,aux,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
+W311,ADC,3V3,E34.logic,3V3,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
+W312,COIL_CONTROL,E07,Q03.1/2,safety,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
+W313,FEEDBACK,Q03.1/2,E07.EDM,safety,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
+W314,GUARD_A1,E39.A1,E40.A1,safety,HOLD,"Independent from E31, channels pending risk assessment"
+W315,GUARD_A2,E39.A2,E40.A2,safety,HOLD,"Independent from E31, channels pending risk assessment"
+W316,GUARD_A3,E39.A3,E40.A3,safety,HOLD,"Independent from E31, channels pending risk assessment"
+W317,GUARD_B1,E39.B1,E40.B1,safety,HOLD,"Independent from E31, channels pending risk assessment"
+W318,GUARD_B2,E39.B2,E40.B2,safety,HOLD,"Independent from E31, channels pending risk assessment"
+W319,GUARD_B3,E39.B3,E40.B3,safety,HOLD,"Independent from E31, channels pending risk assessment"
+W320,GUARD_SERVICE,E39.SERVICE,E40.SERVICE,safety,HOLD,"Independent from E31, channels pending risk assessment"
+W321,FORCE_X,E38.X,E40.X,limit,HOLD,Select independent limiter and test fixture
+W322,FORCE_Y,E38.Y,E40.Y,limit,HOLD,Select independent limiter and test fixture
+W323,USB_VBUS,E11.USB-A.VBUS,E05.J1.5V,E14,DESIGN,USB-A to USB-C data cable. No second 5 V supply.
+W324,USB_D-,E11.USB-A.D-,E05.J1.PA11,E14,DESIGN,USB-A to USB-C data cable. No second 5 V supply.
+W325,USB_D+,E11.USB-A.D+,E05.J1.PA12,E14,DESIGN,USB-A to USB-C data cable. No second 5 V supply.
+W326,USB_GND,E11.USB-A.GND,E05.J1.GND,E14,DESIGN,USB-A to USB-C data cable. No second 5 V supply.
+W327,FOOT_SUPPLY_1,SENSOR_24V,E37.1.V+,T22.1,DESIGN,
+W328,FOOT_RETURN_1,E37.1.0V,SENSOR_0V,T22.1,DESIGN,
+W329,FOOT_SUPPLY_2,SENSOR_24V,E37.2.V+,T22.2,DESIGN,
+W330,FOOT_RETURN_2,E37.2.0V,SENSOR_0V,T22.2,DESIGN,
+W331,FOOT_SUPPLY_3,SENSOR_24V,E37.3.V+,T22.3,DESIGN,
+W332,FOOT_RETURN_3,E37.3.0V,SENSOR_0V,T22.3,DESIGN,
+W333,FOOT_SUPPLY_4,SENSOR_24V,E37.4.V+,T22.4,DESIGN,
+W334,FOOT_RETURN_4,E37.4.0V,SENSOR_0V,T22.4,DESIGN,
+W335,ISO_BANK_1_COM_FIELD,E16.1.COM_FIELD,SENSOR_0V,isolated,DESIGN,Separate 24 V input common from logic return
+W336,ISO_BANK_1_GND,E16.1.GND,GND_LOGIC,isolated,DESIGN,Separate 24 V input common from logic return
+W337,ISO_BANK_1_VCC,E16.1.VCC,3V3,isolated,DESIGN,Separate 24 V input common from logic return
+W338,ISO_BANK_2_COM_FIELD,E16.2.COM_FIELD,SENSOR_0V,isolated,DESIGN,Separate 24 V input common from logic return
+W339,ISO_BANK_2_GND,E16.2.GND,GND_LOGIC,isolated,DESIGN,Separate 24 V input common from logic return
+W340,ISO_BANK_2_VCC,E16.2.VCC,3V3,isolated,DESIGN,Separate 24 V input common from logic return
+W341,ISO_BANK_3_COM_FIELD,E16.3.COM_FIELD,SENSOR_0V,isolated,DESIGN,Separate 24 V input common from logic return
+W342,ISO_BANK_3_GND,E16.3.GND,GND_LOGIC,isolated,DESIGN,Separate 24 V input common from logic return
+W343,ISO_BANK_3_VCC,E16.3.VCC,3V3,isolated,DESIGN,Separate 24 V input common from logic return
+W344,LOGIC_3V3,3V3,E05.P1.20,reference,DESIGN,Verify logic current budget and carrier pull-ups
+W345,LOGIC_GND_LOGIC,GND_LOGIC,E05.P1.19,reference,DESIGN,Verify logic current budget and carrier pull-ups
+W346,LOGIC_E34.GND,E34.GND,E05.P2.02,reference,DESIGN,Verify logic current budget and carrier pull-ups
+W347,LOGIC_E34.VCC,E34.VCC,3V3,reference,DESIGN,Verify logic current budget and carrier pull-ups
+W348,LOGIC_E15.COM,E15.COM,GND_LOGIC,reference,DESIGN,Verify logic current budget and carrier pull-ups
+W349,LOGIC_E15.VOPTO,E15.VOPTO,Q10.5V,reference,DESIGN,Verify logic current budget and carrier pull-ups
+W350,LOGIC_Q10.0V,Q10.0V,GND_LOGIC,reference,DESIGN,Verify logic current budget and carrier pull-ups
+W351,LOGIC_E17.GND,E17.GND,GND_LOGIC,reference,DESIGN,Verify logic current budget and carrier pull-ups
+W352,LOGIC_E17.COM,E17.COM,LOCK_0V,reference,DESIGN,Verify logic current budget and carrier pull-ups
+W353,LOGIC_E17.VLOGIC,E17.VLOGIC,3V3,reference,DESIGN,Verify logic current budget and carrier pull-ups
+W354,LOGIC_E01.0V,E01.0V,GND_LOGIC,reference,DESIGN,Verify logic current budget and carrier pull-ups
+W355,LOGIC_LOCK_0V,LOCK_0V,E01.0V,reference,DESIGN,Verify logic current budget and carrier pull-ups
+W356,LOGIC_POR_3V3,POR_3V3,3V3 via 10k,reference,DESIGN,Verify logic current budget and carrier pull-ups
+W357,LOGIC_I2C1_SDA,I2C1_SDA,3V3 via 4k7,reference,DESIGN,Verify logic current budget and carrier pull-ups
+W358,LOGIC_I2C1_SCL,I2C1_SCL,3V3 via 4k7,reference,DESIGN,Verify logic current budget and carrier pull-ups
+W359,EN_BIAS_1,D02.1.nENBL,3V3 via 4k7,default disable,DESIGN,
+W360,EN_BIAS_2,D02.2.nENBL,3V3 via 4k7,default disable,DESIGN,
+W361,EN_BIAS_3,D02.3.nENBL,3V3 via 4k7,default disable,DESIGN,
+W362,EN_BIAS_4,D02.4.nENBL,3V3 via 4k7,default disable,DESIGN,
+W363,EN_BIAS_5,D02.5.nENBL,3V3 via 4k7,default disable,DESIGN,
+W364,FLYBACK_A1,E18.A1.K,L10.A1.V+,coil,HOLD,Verify lock has no integrated diode
+W365,ANODE_A1,E18.A1.A,E17.OUT1,coil,HOLD,Check release time
+W366,LOCK_BIAS_A1,E17.IN1,GND_LOGIC via 10k,default off,DESIGN,
+W367,FLYBACK_A2,E18.A2.K,L10.A2.V+,coil,HOLD,Verify lock has no integrated diode
+W368,ANODE_A2,E18.A2.A,E17.OUT2,coil,HOLD,Check release time
+W369,LOCK_BIAS_A2,E17.IN2,GND_LOGIC via 10k,default off,DESIGN,
+W370,FLYBACK_A3,E18.A3.K,L10.A3.V+,coil,HOLD,Verify lock has no integrated diode
+W371,ANODE_A3,E18.A3.A,E17.OUT3,coil,HOLD,Check release time
+W372,LOCK_BIAS_A3,E17.IN3,GND_LOGIC via 10k,default off,DESIGN,
+W373,FLYBACK_B1,E18.B1.K,L10.B1.V+,coil,HOLD,Verify lock has no integrated diode
+W374,ANODE_B1,E18.B1.A,E17.OUT4,coil,HOLD,Check release time
+W375,LOCK_BIAS_B1,E17.IN4,GND_LOGIC via 10k,default off,DESIGN,
+W376,FLYBACK_B2,E18.B2.K,L10.B2.V+,coil,HOLD,Verify lock has no integrated diode
+W377,ANODE_B2,E18.B2.A,E17.OUT5,coil,HOLD,Check release time
+W378,LOCK_BIAS_B2,E17.IN5,GND_LOGIC via 10k,default off,DESIGN,
+W379,FLYBACK_B3,E18.B3.K,L10.B3.V+,coil,HOLD,Verify lock has no integrated diode
+W380,ANODE_B3,E18.B3.A,E17.OUT6,coil,HOLD,Check release time
+W381,LOCK_BIAS_B3,E17.IN6,GND_LOGIC via 10k,default off,DESIGN,
+W382,Z_PUL_PLUS,Q10.5V,E15.OUT_PUL+,common anode,HOLD,Check module manual and current
+W383,Z_DIR_PLUS,Q10.5V,E15.OUT_DIR+,common anode,HOLD,Check module manual and current
+W384,Z_ENA_PLUS,Q10.5V,E15.OUT_ENA+,common anode,HOLD,Check module manual and current
+W385,DRIVER_PERMIT,E40.isolated_permit,RUN_PERMIT_3V3,HOLD LOW on bench,HOLD,nRESET and nSLEEP. Never use as a safety circuit.
+W386,PERMIT_BIAS,RUN_PERMIT_3V3,GND_LOGIC via 4k7,default off,DESIGN,

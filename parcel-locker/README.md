@@ -14,7 +14,7 @@ The locker lets a sender drop off a parcel before the drone arrives and lets the
 
 The design limit is **2.5 kg per parcel, including packaging**. The locker reports compartment and transfer status to the fleet management system (FMS). The drone's payload limit must be verified separately.
 
-[Download the offline 3D viewer](./Parcel-Locker.html) and open the saved HTML file in a WebGL2 desktop browser. Select a compartment to inspect the lift, select the carton for the two hook slots, or inspect the electronics. All viewer code is embedded.
+[Download the offline 3D viewer](./Parcel-Locker.html) and open the saved HTML file in a WebGL2 desktop browser. Select a transfer direction and compartment, then press **Chạy**. Drag the timeline or orbit the assembly to inspect the fork, hatch and centering rails. The two skids represent the landing gear. Times are illustrative.
 
 [BOX · CAD](BOX/CAD) · [BOX · PNG](BOX/IMG/BOX.png) · [BOM](docs/GA06-BOM.xlsx) · [Cabinet drawings](docs/GA06-Drawings.pdf) · [Wiring draft](docs/GA06-Wiring.csv) · [Interfaces](docs/interfaces.md)
 
@@ -84,11 +84,14 @@ parcel-locker/
 
 ## BOX
 
-![Folded carton and bottom](BOX/IMG/Folded.png)
 
 [![BOX](BOX/IMG/BOX.png)](BOX/CAD/BOX.dxf)
 
-The [1–2–3 base](https://www.boxpackingsolution.com/Boxes-and-bags-style-reference.pdf#page=3) folds in the numbered order. Blank 493 × 1123 mm. The STEP shows the folded layers without paper deformation. Check closure on an actual scored sample before any load test.
+![Folding the carton from the flat pattern](BOX/IMG/Fold.gif)
+
+![Folded carton and bottom](BOX/IMG/Folded.png)
+
+The [1–2–3 base](https://www.boxpackingsolution.com/Boxes-and-bags-style-reference.pdf#page=3) folds in the numbered order. Blank 493 × 1123 mm. The STEP shows the folded layers without paper deformation. The 86 mm tongue enters a 96 mm notch. The projected flaps cover the floor except for three corner reliefs (12.3 mm² combined). The animation illustrates the tuck. It does not test the paper or simulate its flex. Run `python coverage_check.py` in `src` to repeat the planar coverage check. Cut and fold a sample before any load test.
 
 ## Models
 
@@ -99,7 +102,7 @@ R0 is a layout for review. Motor, electronics and motion hardware are simplified
 
 ## Rebuild
 
-Use Python 3.11. In `src`, install `requirements.txt` in a virtual environment. Run `python cad.py`, `python dxf.py`, then `python test.py`. The last command checks bounding boxes at discrete poses and excludes listed mating pairs. It is not a continuous collision solver. In `src/preview`, use Node 22+, run `npm ci` and `node make.cjs`. The WebGL viewer uses Three.js under the included MIT license.
+Use Python 3.11. In `src`, install `requirements.txt` in a virtual environment. Run `python cad.py`, `python dxf.py`, then `python test.py`. The last command checks bounding boxes at discrete poses and excludes listed mating pairs. It is not a continuous collision solver. In `src/preview`, use Node 22+, run `npm ci` and `node make.cjs`. Run `node test-motion.mjs` to verify the trajectories. The WebGL viewer uses Three.js under the included MIT license.
 
 ## Electrical interfaces
 

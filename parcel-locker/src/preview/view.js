@@ -1,3 +1,4 @@
+import {track} from './motion.js';
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import model from '../model.json';
@@ -59,28 +60,63 @@ function fit(){
  let w=el('stage').clientWidth,h=el('stage').clientHeight||600;renderer.setSize(w,h);let v=span/2*Math.max(1,h/w);Object.assign(cam,{left:-v*w/h,right:v*w/h,top:v,bottom:-v});cam.updateProjectionMatrix()
 }
 const groups={cut:'FLZVBCKR TL TR XL XR YF YB'.split(' '),full:[],lift:['Z','V','B','C','K'],top:['R','TL','TR','XL','XR','YF','YB'],box:['K'],drive:['E','P']};
+let timeline=track(el('pose').value,el('flow').value),sec=0,running=false,lastFrame=0,frameId=0;
+const skids=new T.Group();
+for(const sign of [-1,1]){
+ mesh(skids,new T.BoxGeometry(25,500,25),'252525',[sign*310,0,12.5]);
+ for(const y of [-165,165])mesh(skids,new T.BoxGeometry(16,16,166),'4a4946',[sign*310,y,108]);
+}
+scene.add(skids);
 function apply(){
- let pose=el('pose').value;const [x,z]=pose==='roof'?[0,1550]:pose==='Z'?[0,740]:[pose[0]==='A'?-450:450,[0,1160,740,320][+pose[1]]+8];
- let lift=['V','B','C','K'],open=pose==='roof'||mode==='top'&&el('hatch').checked,clamp=el('clamp').checked;
- for(let o of objects){let m=o.userData,g=m.g;o.visible=mode==='full'||(mode==='cut'?!['D','S','P'].includes(g):groups[mode].includes(g));o.position.set(...m.p);
- if(mode==='box')continue;
- if(lift.includes(g)){o.position.z+=z-740;o.position.x+=g==='B'?x/2:g==='V'?0:x}
- if(open&&['TL','TR'].includes(g))o.position.x+=g==='TL'?-220:220;
- if(clamp&&['XL','XR'].includes(g))o.position.x+=g==='XL'?115:-115;
- if(clamp&&['YF','YB'].includes(g))o.position.y+=g==='YF'?105:-105;
+ const v=timeline.sample(sec);
+ skids.visible=['cut','top','full'].includes(mode);
+ skids.position.set(725+v.dx,300+v.dy,1530+v.alt);
+ for(let o of objects){
+  const m=o.userData,g=m.g;
+  o.visible=mode==='full'||(mode==='cut'?!['D','S','P'].includes(g):groups[mode].includes(g));
+  o.position.set(...m.p);
+  if(mode==='box')continue;
+  if(g==='K'){
+    o.visible=o.visible&&!v.align;
+    o.position.x+=v.bx;o.position.y+=v.by;o.position.z+=v.bz-740;
+  }else if(['V','B','C'].includes(g)){
+    o.position.z+=v.z-740;o.position.x+=g==='B'?v.x/2:g==='C'?v.x:0;
+  }else if(['TL','TR'].includes(g))o.position.x+=(g==='TL'?-220:220)*v.door;
+  else if(['XL','XR'].includes(g))o.position.x+=(g==='XL'?115:-115)*v.cx;
+  else if(['YF','YB'].includes(g))o.position.y+=(g==='YF'?105:-105)*v.cy;
  }
  grid.visible=['cut','full'].includes(mode);
- el('params').textContent=mode==='box'?'300 × 250 × 200 mm   ·   2 khe 46 × 14 mm, bán kính góc 3 mm':mode==='top'?'Bệ 1.450 × 1.100 mm   ·   Cửa 400 × 340':mode==='drive'?'Tấm gá 360 × 1.050 mm   ·   2 bên':'X = '+x+' mm   ·   Mặt khay Z = '+z+' mm';
- if (['box','cut','full','lift'].includes(mode)) el('params').textContent+='   ·   Tối đa '+grossLimit+'/kiện cả bao bì';
- draw()
+ el('params').textContent=mode==='box'?'300 × 250 × 200 mm · 2 khe 46 × 14 mm · Bán kính góc 3 mm':mode==='drive'?'Tấm gá 360 × 1.050 mm':v.label;
+ el('clock').textContent=Math.floor(sec)+' / '+timeline.duration+' s';
+ el('seek').value=Math.round(sec/timeline.duration*1000);
+ if(bolt)bolt.update();draw()
 }
-function view(k){mode=k;if(bolt)scene.remove(bolt);
- let [c,p,s]=({cut:[[725,310,805],[1220,-3300,1090],2180],full:[[725,310,805],[1600,-3450,1170],2150],top:[[725,300,1510],[20,-890,3300],1790],lift:[[725,365,735],[-1800,-3300,1300],1830],box:[[725,300,840],[2250,-1940,1270],515],drive:[[725,580,735],[0,-3100,210],1630]})[k];
- cam.position.set(...p.map((v,i)=>v+c[i]));orbit.target.set(...c);span=s;cam.zoom=1;fit();orbit.update();el('info').textContent='';
+function pause(){running=false;cancelAnimationFrame(frameId);el('play').textContent='Chạy'}
+function tick(now){
+ if(!running)return;
+ sec=Math.min(timeline.duration,sec+Math.min(150,now-lastFrame)/1000);
+ lastFrame=now;apply();if(sec>=timeline.duration)pause();else frameId=requestAnimationFrame(tick);
+}
+function restart(){
+ pause();sec=0;timeline=track(el('pose').value,el('flow').value);
+ el('pose').disabled=el('flow').value==='center';
+ view(el('flow').value==='center'?'top':'cut');
+}
+el('play').onclick=()=>{
+ if(running)return pause();
+ if(['box','drive'].includes(mode))view('cut');
+ if(sec>=timeline.duration)sec=0;
+ running=true;lastFrame=performance.now();el('play').textContent='Dừng';frameId=requestAnimationFrame(tick)
+};
+el('seek').oninput=()=>{pause();sec=Number(el('seek').value)/1000*timeline.duration;apply()};
+el('flow').onchange=el('pose').onchange=el('reset').onclick=restart;
+function view(k){mode=k;if(bolt){scene.remove(bolt);bolt=null}if(['box','drive'].includes(mode))pause();
+ let [c,p,s]=({cut:[[725,310,995],[1220,-3300,1090],2490],full:[[725,310,995],[1600,-3450,1170],2490],top:[[725,300,1510],[20,-890,3300],1790],lift:[[725,365,1000],[-1800,-3300,1300],2390],box:[[725,300,840],[2250,-1940,1270],515],drive:[[725,580,735],[0,-3100,210],1630]})[k];
+ cam.position.set(...p.map((v,i)=>v+c[i]));orbit.target.set(...c);span=s;cam.zoom=1;fit();orbit.update();el('info').textContent='Tối đa '+grossLimit+' / kiện cả bao bì';
  document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===mode));apply()}
 function draw(){renderer.render(scene,cam)}
 for(let e of document.querySelectorAll('[data-v]'))e.onclick=()=>view(e.dataset.v)
-for(let e of document.querySelectorAll('input,select'))e.onchange=apply
+
 orbit.addEventListener('change',draw);window.onresize=()=>{fit();draw()};
 let down;
 renderer.domElement.onpointerdown=e=>down=[e.clientX,e.clientY];
