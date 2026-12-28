@@ -117,7 +117,7 @@ for x in (499,925):bar('R06','R',(x,112,1509),(26,376,20),steel,2)
 for y in [110,470]:bar('R07','R',(525,y,1509),(400,20,20),steel,2)
 for j,x in enumerate([618,832]):
  plate('R02','TL' if not j else 'TR',(x-106,120,1486),steel)
- for y in [130,470]:block('R08','TL' if not j else 'TR',x,y,1471,120,21,15,blue)
+ for y in [130,470]:block('R08','TL' if not j else 'TR',x,y,1471,180,21,15,blue)
 for y in [130,470]:block('R09','R',725,y,1459,950,15,12,alu)
 for x in [242,1208]:cyl('R10','R',(x,161,1460),16,12,'z',gold)
 for y in [154,168]:block('R11','R',725,y,1461,966,1.5,9,rubber)
@@ -163,4 +163,5 @@ for x in (60,1045):
 block('E11','P',725,44,937,86,46,57,green)
 for id,p in parts.items():assert sum(1 for d in G if d['id']==id)==p['qty'],id
 if __name__=='__main__':print('solids',len(G))
+
 

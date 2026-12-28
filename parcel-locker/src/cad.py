@@ -1,4 +1,5 @@
 from layout import *
+from hardware import screws
 import os
 from OCP.gp import gp_Pnt,gp_Dir,gp_Ax2,gp_Vec,gp_Trsf
 from OCP.TopoDS import TopoDS_Compound
@@ -26,6 +27,20 @@ def cut(o,tools):
  q=BRepAlgoAPI_Cut(o,s);assert q.IsDone();return q.Shape()
 def solid(m):
  d=m['d'];id=m['id'];kind=m['kind']
+ if kind=='bolt':
+  from OCP.BRepAlgoAPI import BRepAlgoAPI_Fuse
+  from OCP.BRepBuilderAPI import BRepBuilderAPI_MakePolygon, BRepBuilderAPI_MakeFace
+  from OCP.BRepPrimAPI import BRepPrimAPI_MakePrism
+  ax=m['axis'];t0=m['size'];sg=m['sign'];rad=d[(ax+1)%3]/2;L=d[ax]-t0;v=[rad]*3;v[ax]=t0 if sg==1 else 0
+  stem=cyl3(ax,v,t0/2,L);v[ax]=0 if sg==1 else L
+  h=cyl3(ax,v,rad,t0);o=BRepAlgoAPI_Fuse(stem,h).Shape()
+  poly=BRepBuilderAPI_MakePolygon()
+  for step in range(6):
+   pt=list(v);pt[ax]=-1 if sg==1 else L+t0+1
+   for j in [1,2]:pt[(ax+j)%3]+=({3:2.5,4:3,5:4,6:5}[t0]/math.sqrt(3))*math.cos(step*math.pi/3+(j-1)*math.pi/2)
+   poly.Add(gp_Pnt(*pt))
+  poly.Close();u=[0]*3;u[ax]=sg*(1+t0*.5)
+  return cut(o,[BRepPrimAPI_MakePrism(BRepBuilderAPI_MakeFace(poly.Wire()).Face(),gp_Vec(*u)).Shape()])
  if kind=='cylinder':
   i=m['axis'];p=[k/2 for k in d];p[i]=0
   r=d[(i+1)%3]/2
@@ -56,7 +71,7 @@ def write(objs,name,single=False):
  doc=TDocStd_Document(S('BinXCAF')); st=T.ShapeTool_s(doc.Main()); ct=T.ColorTool_s(doc.Main()); root=st.NewShape()
  N.Set_s(root,S(name));labels={};nums=Counter()
  for m in objs:
-  id=m['id'];k=(id,tuple(m['d']),m['c'],m.get('axis'),m['kind'],m['p'][0] if id=='Z13' else 0)
+  id=m['id'];k=(id,tuple(m['d']),m['c'],m.get('axis'),m.get('sign'),m['kind'],m['p'][0] if id=='Z13' else 0)
   if k not in labels:
    o=solid(m);assert BRepCheck_Analyzer(o).IsValid(),id
    l=st.AddShape(o,False);labels[k]=l
@@ -71,7 +86,8 @@ def write(objs,name,single=False):
  print(name,len(objs),len(labels),flush=True)
 if __name__=='__main__':
  write([m for m in G if m['id']=='BX1'],'BX1-Carton',True)
- write(G,'GA06-Assembly')
+ bolts=screws(G);print('Fasteners',len(bolts),Counter(b['id'] for b in bolts))
+ write(G+bolts,'GA06-Assembly')
  write([m for m in G if m['g'] in ['Z','V','B','C','K']],'GA06-Lift')
- (Path('model.json')).write_text(json.dumps(dict(parts=parts,items=G),ensure_ascii=False),encoding='utf8')
+ (Path('model.json')).write_text(json.dumps(dict(parts=parts,items=G+bolts),ensure_ascii=False),encoding='utf8')
 

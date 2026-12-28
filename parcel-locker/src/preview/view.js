@@ -27,7 +27,11 @@ function mesh(g,a,clr,off=[0,0,0]){
 for(let m of model.items){
  let g=new T.Group(),[a,b,c]=m.d;
  g.position.set(...m.p);g.userData=m;
- if(m.kind==='carton'){
+ if(m.kind==='bolt'){
+   for(const head of [true,false]){let r=head?m.d[(m.axis+1)%3]/2:m.size/2,h=head?m.size:m.d[m.axis]-m.size;
+   let geo=new T.CylinderGeometry(r,r,h,10);if(m.axis===0)geo.rotateZ(Math.PI/2);if(m.axis===2)geo.rotateX(Math.PI/2);
+   let center=m.d.map(v=>v/2);center[m.axis]=(m.sign===1)===head?h/2:m.d[m.axis]-h/2;mesh(g,geo,m.c,center)}
+ }else if(m.kind==='carton'){
   for(const x of [0,297])mesh(g,plane(panel(250,200,3,[],[[125,145]]),'yz',3),m.c,[x,0,0]);
   for(const y of [0,247])mesh(g,new T.BoxGeometry(294,3,200),'E1A258',[150,y+1.5,100]);
   for(const z of [0,197])mesh(g,new T.BoxGeometry(294,244,3),'F6C57F',[150,125,z+1.5]);
@@ -64,7 +68,7 @@ function apply(){
  el('params').textContent=mode==='box'?'300 × 250 × 200 mm   ·   2 khe 46 × 14, R3':mode==='top'?'Bệ 1.450 × 1.100 mm   ·   Cửa 400 × 340':mode==='drive'?'Tấm gá 360 × 1.050 mm   ·   2 bên':'X = '+x+' mm   ·   Mặt khay Z = '+z+' mm';
  draw()
 }
-function view(k){mode=k;
+function view(k){mode=k;if(bolt)scene.remove(bolt);
  let [c,p,s]=({cut:[[725,310,805],[1220,-3300,1090],2180],full:[[725,310,805],[1600,-3450,1170],2150],top:[[725,300,1510],[20,-890,3300],1790],lift:[[725,365,735],[-1800,-3300,1300],1830],box:[[725,300,840],[2250,-1940,1270],515],drive:[[725,580,735],[0,-3100,210],1630]})[k];
  cam.position.set(...p.map((v,i)=>v+c[i]));orbit.target.set(...c);span=s;cam.zoom=1;fit();orbit.update();el('info').textContent='Chọn chi tiết trên mô hình để xem mã.';
  document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===mode));apply()}

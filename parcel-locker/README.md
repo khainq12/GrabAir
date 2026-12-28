@@ -23,3 +23,9 @@ R0 is a layout for review. Motor, electronics and motion hardware are simplified
 ## Rebuild
 
 Use Python 3.11. In `src`, install `requirements.txt` in a virtual environment. Run `python cad.py`, `python dxf.py`, then `python test.py`. The last command checks bounding boxes at discrete poses and excludes listed mating pairs. It is not a continuous collision solver. In `src/preview`, use Node 22+, run `npm ci` and `node make.cjs`. The WebGL viewer uses Three.js under the included MIT license.
+
+## Engineering review
+
+[Detailed BOM and screw schedule](docs/GA06-BOM.xlsx) · [Team interfaces](docs/interfaces.md)
+
+The assembly includes 300 reference screws on defined hole patterns. Additional mounts in the worksheet are provisional. These figures are not a procurement release.
