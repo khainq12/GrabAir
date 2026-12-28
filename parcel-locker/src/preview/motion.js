@@ -58,6 +58,7 @@ export function track(slot, mode) {
 
 export function coordinates(m,v,slot){
  const [x,y,z]=m.p,g=m.g;
+ if(m.owner===slot && !v.align)return [725+v.px+m.rel[0],300+m.rel[1],v.pz+m.rel[2]];
  if(g==='T' && !v.align && m.slot===slot)return [570+v.px,170,v.pz];
  if(g==='K')return [575+v.bx,175+v.by,v.bz];
  if(g==='B'||g==='C'||g==='V')return [x+(g==='B'?v.x/2:g==='C'?v.x:0),y,z+v.z-740];

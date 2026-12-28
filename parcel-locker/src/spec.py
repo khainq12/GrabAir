@@ -76,7 +76,10 @@ for i in [0,1]:
  holes=grid([18 if i==0 else 388],[32,56,350,374],4.5)+grid([388 if i==0 else 18],[188,218],4.5)
  flat(['L01','L02'][i],'Cánh '+['A','B'][i],406,406,1.5,3,'Thép sơn',holes,[], 'Kiểm mẫu bản lề và ngàm, gia cường mặt sau')
 flat('L03','Đáy phân tầng',360,276,1,6,'Thép sơn',grid([20,340],[12,264],4.5))
-flat('L17','Khay rời',310,260,3,6,'Nhôm',hold='Mỗi ngăn một khay. Kiểm giữ khay, tải lệch và bì thực tế.')
+flat('L17','Khay rời',310,260,3,6,'Nhôm',[(55,u,6.6) for u in (8,130)],
+ [(250.7,u-3.3,8.6,6.6) for u in (8,130)],
+ 'Hai cặp lỗ tròn và rãnh. Hàng Y8 ăn chốt ngăn, Y130 ăn chốt càng. Kiểm sai số tâm và bì thực tế.')
+flat('L18','Tấm đỡ từ cửa tới khay',310,158,3,6,'Thép sơn',hold='Hàn cạnh vào hai trụ trước L05. Mép trong cách khay 4 mm. Bo tù cạnh sau cắt.')
 flat('L04','Vách lưng các ngăn',360,1260,1,2,'Thép sơn',grid([20,340],[15,420,840,1245],4.5))
 flat('R01','Mặt bệ đáp',1450,1100,1,1,'Inox 304',grid([15,1435],[15,282.5,550,817.5,1085],6.6)+grid([299,583,867,1151],[15,1085],6.6),
  [(525,380,400,340)]+[(u,v,148,12) for u in [261,1041] for v in [319,769]]+[(u,v,12,138) for u in [209,1229] for v in [169,793]],'Khe truyền động cần chắn, rà vị trí tay đẩy')
@@ -85,7 +88,7 @@ flat('Z01','Bản lưng bàn nâng',500,160,8,1,'Al 6061',grid([27,53,447,473],[
 flat('X01','Bệ cố định A',540,323,6,1,'Al 6061',grid([257,283],[16,42,136,162],4.5),[],'Lỗ định vị con trượt, chưa khoan gá động cơ')
 flat('X02','Bàn trung gian B',540,148,6,1,'Al 6061',grid([30+60*i for i in range(9)],[14,134],3.3)+grid([257,283],[1,27,121,147],4.5),[],'Taro M4 ray. Xem phương án bệ giãn ở bản vẽ')
 flat('X03','Bàn cuối C',540,148,6,1,'Al 6061',grid([30+60*i for i in range(9)],[14,134],3.3),[],'Taro M4, lỗ đế cân theo cụm thật')
-flat('X04','Mặt khay cân',285,144,3,1,'Al 6061',[],[],'Lỗ gá theo đầu tự do load cell. Không siết xuống đế.')
+flat('X04','Mặt càng nâng và cân',300,204,3,1,'Al 6061',[],[],'Đỡ dưới khay L17. Phủ 81,6% đáy hộp khi đúng tâm. Lỗ gá theo đầu tự do load cell.')
 flat('Z02','Đế ren ray Z',40,1400,12,2,'Thép phay',grid([20],[10+60*i for i in range(24)],3.3),[], 'Taro M4, khoan sau phay chuẩn lắp')
 flat('X05','Tấm gá động cơ 42',50,48,4,2,'Al 6061',grid([9.5,40.5],[6.5,37.5],3.5)+[(25,22,23)],[],'Kiểm bích và trục trước khi khoan')
 flat('F14','Bản chân đế',80,80,6,4,'Thép',[(40,40,13.5)],[], 'Chưa xác định neo nền')

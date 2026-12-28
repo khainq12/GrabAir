@@ -21,6 +21,10 @@ class IO:
             'CX_L_HOME','CX_R_HOME','CY_FRONT_HOME','CY_REAR_HOME','HATCH_L_SHUT','HATCH_R_SHUT','SKID_RR'}
         self.feet = '1111'
         self.stops = 0
+        self.trays = {slot: (True, True) for slot in pins.SLOTS}
+
+    def tray_contacts(self, slot):
+        return self.trays.get(slot)
 
     def inputs(self):
         return ''.join('1' if name in self.on else '0' for name in pins.INPUTS), self.feet
@@ -96,6 +100,28 @@ class BridgeTest(unittest.TestCase):
         self.assertEqual(self.b.process(request(6,'center'))['code'],'SKIDS_MISSING')
         self.io.on.remove('A2_LOCKED')
         self.assertEqual(self.b.process(request(7,'center'))['code'],'DOOR_UNSECURED')
+
+    def test_missing_tray_or_fork_away(self):
+        i = 0
+        opts = dict(order_id='O1', drone_id='D1', transfer_id='T1')
+        for slot in pins.SLOTS:
+            for kind in ('reserve_inbound', 'prepare_receive', 'pickup_authorized', 'prepare_dispatch'):
+                if kind in ('pickup_authorized', 'prepare_dispatch'):
+                    self.io.on.add(slot+'_BOX')
+                for bad in (None, (True,), (True, False), (False, True), (False, False), (1, 1)):
+                    self.io.trays[slot] = bad
+                    i += 1
+                    reply = self.b.process(request(i, kind, slot_id=slot, **opts))
+                    self.assertEqual(reply['code'], 'TRAY_UNVERIFIED')
+                    self.assertFalse(reply['executed'])
+                self.io.trays[slot] = (True, True)
+                for axis in ('X1_CENTER', 'X2_CENTER'):
+                    self.io.on.remove(axis)
+                    i += 1
+                    reply = self.b.process(request(i, kind, slot_id=slot, **opts))
+                    self.assertEqual(reply['code'], 'FORK_NOT_HOME')
+                    self.assertFalse(reply['executed'])
+                    self.io.on.add(axis)
 
     def test_interlocks(self):
         self.assertEqual(self.b.process(request(1,'check_deck'))['status'],'PREFLIGHT_ONLY')

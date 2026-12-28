@@ -16,6 +16,19 @@ def cyl(id,group,start,d,L,axis='z',c=alu):
   if k!=i:p[k]-=d/2
  add(id,group,p,ds,c,'cylinder',axis=i)
 def block(id,group,x,y,z,w,l,h,c=alu):add(id,group,(x-w/2,y-l/2,z),(w,l,h),c)
+def keys(id,group,x,y,z):
+ for off in [-100,100]:
+  add(id,group,(x+off-3,y-3,z),(6,6,2.5),'98562B','locator')
+def cradle(slot,x,z):
+ # TPU pads in the nominal seated condition. Inner taper leads the carton in.
+ def pad(id,dx,dy,sx,sy,ht,axis,sign):
+  rel=(dx,dy,3)
+  add(id,'T',(x+dx,300+dy,z+3),(sx,sy,ht),'355C68','pad',owner=slot,rel=rel,axis=axis,sign=sign)
+ for u in (-95,55):
+  pad('L19',-155,u,5,40,12,0,1)
+  pad('L19',150,u,5,40,12,0,-1)
+  pad('L19',u,125,40,5,12,1,-1)
+  pad('L20',u,-130,40,5,6,1,1)
 # Steel frame. Datum Z0 at bottom of recessed foot plates.
 for x in (1,1419):
  for y in (6,684):
@@ -51,9 +64,12 @@ for j,x in enumerate(COL):
   plate('L03','L',(x-180,162,z-192),alu)
   plate('L17','T',(x-155,170,z),'D1C8B5')
   G[-1]['slot']='AB'[j]+str(k+1)
-  for y in [180,390]:
-   bar('L07','L',(x-175,y,z-30),(350,30,30),'777976',1.4)
-   for xx in [x-175,x+155]:add('L08','L',(xx,162 if y==180 else 420,z-25),(20,18,20),steel)
+  cradle(G[-1]['slot'],x,z)
+  plate('L18','L',(x-155,8,z+6),'B2B5B5')
+  keys('L21','L',x,178,z)
+  for y in [168,412]:
+   bar('L07','L',(x-175,y,z-30),(350,20,30),'777976',1.4)
+   for xx in [x-175,x+155]:add('L08','L',(xx,162 if y==168 else 432,z-25),(20,6,20),steel)
   plate('L01' if j==0 else 'L02','D',(x-203,1.5,z-157),white,'xz')
   hx=x+(-197 if not j else 197)
   for z1 in (z-113,z+205):block('L09','D',hx,.75,z1-20,40,1.5,40,steel)
@@ -104,7 +120,8 @@ for i,(z,g0,g1) in enumerate([(z0-203,'V','B'),(z0-149,'B','C')]):
 block('X10','C',698,300,z0-95,26,52,59,steel)
 block('E33','C',725,300,z0-36,80,13,13,alu)
 block('X11','C',752,300,z0-23,26,48,20,green)
-plate('X04','C',(582.5,228,z0-3),mint)
+plate('X04','C',(X-parts['X04']['w']/2,Y-parts['X04']['h']/2,z0-parts['X04']['th']),mint)
+keys('X14','C',X,Y,z0)
 for x in [616,834]:
  for y in [250,350]:cyl('X12','C',(x,y,z0-95),10,91,'z',steel)
 block('E34','C',800,300,z0-95,40,30,13,green)

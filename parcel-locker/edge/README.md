@@ -1,6 +1,6 @@
 # Pi 4 và Black Pill F411
 
-[Bản đấu nối](../docs/GA06-Wiring.pdf) · [44 vị trí chân](../docs/F411-Pins.csv) · [Đường dây](../docs/GA06-Wiring.csv) · [Firmware](../controller/) · [Giao diện nhóm](../docs/interfaces.md)
+[Kiến trúc và xử lý lệnh](../docs/README.md) · [F411](../controller/) · [Giao tiếp với FMS](../docs/interfaces.md)
 
 Pi 4 cắm LAN vào router E09. FMS gửi lệnh qua broker MQTT. Pi kiểm tra mã trạm, hạn dùng và ID, chuyển một dòng qua USB CDC đến F411, rồi gửi phản hồi cùng ID cho FMS. Đây là giao thức đề xuất để thử trên bàn. Các kết nối ghi HOLD chưa chốt được đầu cọc, thiết bị hoặc bảo vệ.
 
@@ -69,6 +69,8 @@ Chỉ dùng A1–A3, B1–B3. Pi lưu ID trong SQLite 7 ngày. Yêu cầu trùng
 
 **Giới hạn thử nghiệm** — PREFLIGHT_ONLY luôn đi cùng executed=false. Firmware chưa chạy trục, cấp ngăn, nhả chốt hay xác nhận chuyển kiện qua FMS. STOP là lệnh phần mềm. Dừng khẩn, phanh, chống rơi và chống kẹt cần phần cứng độc lập. ALLOW_PIN_TEST mặc định tắt. Không cho phép điều khiển chân qua MQTT.
 
+Nếu chưa xác nhận hai điểm tựa khay L23, F411 trả `TRAY_UNVERIFIED`. Khi một trong hai tầng càng chưa về giữa, F411 trả `FORK_NOT_HOME`. R0 chưa đấu L23 nên chỉ bộ thử mô phỏng được phép trả đủ hai tín hiệu.
+
 ## Kiểm tra trên máy phát triển
 
 Trong `parcel-locker`, dùng một venv Python 3.11. Bài MQTT tùy chọn chỉ chạy ở địa chỉ loopback, mô phỏng USB và không thử chứng chỉ thật.
@@ -79,4 +81,3 @@ python -m unittest discover -s tests -v
 python -m pip install amqtt==0.11.3
 python tests/local_mqtt.py
 ```
-

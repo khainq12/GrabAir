@@ -37,6 +37,10 @@ class Hardware:
             except OSError:
                 pass
 
+    def tray_contacts(self, slot):
+        # L23 is not wired on R0. Occupancy alone cannot confirm a seated tray.
+        return None
+
     def inputs(self):
         banks = []
         for addr in self.banks:

@@ -63,6 +63,17 @@ for(let m of model.items){
    mesh(g,new T.ExtrudeGeometry(path,{depth:dz,bevelEnabled:false}),['D59C59','B98045','EAB675'][Math.min(2,z/3)],[0,0,z]);
   }
   mesh(g,new T.BoxGeometry(299,42,.4),'C68B46',[150,125,200.2]);
+ }else if(m.kind==='pad'){
+  const shape=new T.Shape([[0,0],[5,0],[5,c-4],[1,c],[0,c]].map(([q,z])=>new T.Vector2(m.sign>0?q:5-q,z)));
+  const geo=new T.ExtrudeGeometry(shape,{depth:40,bevelEnabled:false});
+  geo.rotateX(Math.PI/2);geo.translate(0,40,0);
+  if(m.axis===1){geo.rotateZ(Math.PI/2);geo.translate(40,0,0)}
+  mesh(g,geo,m.c);
+ }else if(m.kind==='locator'){
+  for(const [top,len,z] of [[3,1,.5],[1.5,1.5,1.75]]){
+   const pin=new T.CylinderGeometry(top,3,len,28);
+   pin.rotateX(Math.PI/2);mesh(g,pin,m.c,[3,3,z]);
+  }
  }else if(m.kind==='plate'){
   let p=model.parts[m.id];mesh(g,plane(panel(p.w,p.h,p.th,p.holes,[],p.windows),m.plane,p.th),m.c)
  }else{
@@ -146,7 +157,9 @@ function apply(){
   if(m.id==='L07'||m.id==='X04')o.children[0].material.color.set(mode==='fork'?(m.id==='L07'?0x466d84:0xfa8932):'#'+m.c);
   if(mode==='fork'){
     const ledge=['L07','L08'].includes(m.id)&&Math.abs(m.p[0]-center)<181&&Math.abs(m.p[2]+30-level)<8;
-    o.visible=ledge||g==='B'||g==='C'||g==='K'||m.slot===slot||
+    const pin=m.id==='L21' && m.p[2]===level && Math.abs(m.p[0]-center)<150;
+    const bridge=m.id==='L18' && m.p[2]===level+6 && m.p[0]===center-155;
+    o.visible=ledge||pin||bridge||g==='B'||g==='C'||g==='K'||m.slot===slot||m.owner===slot||
       (g==='V'&&['X01','X06','X07','X05','MX1','XP','MS'].includes(m.id));
     continue;
   }
@@ -155,7 +168,7 @@ function apply(){
     continue;
   }
   if(g==='T'){
-    const active=!v.align && m.slot===slot;
+    const active=!v.align && (m.slot===slot||m.owner===slot);
     if(mode==='lift')o.visible=active;
     continue;
   }
@@ -207,7 +220,7 @@ function view(k){
  let [c,p,s]=({fold:[[0,0,0],[0,-2800,0],740],fork:[[left?495:955,316,level-8],[left?2020:-2020,-2700,-1280],Math.max(730,1100*Math.min(1,el('stage').clientHeight/el('stage').clientWidth))],cut:[[725,310,995],[-2220,-3300,1090],2490],full:[[725,310,995],[1600,-3450,1170],2490],top:[[725,300,1510],[20,-890,3300],1790],lift:[[725,365,1000],[-1800,-3300,1300],2390],box:[[725,300,840],[-2750,-1350,1270],474],drive:[[725,580,735],[0,-3100,210],1630]})[k];
  cam.position.set(...p.map((v,i)=>v+c[i]));orbit.target.set(...c);span=s;cam.zoom=1;fit();orbit.update();
  el('info').textContent=mode==='box'?'Hai mặt hông đối diện · Tâm khe cách đáy 145 mm':'Tối đa '+grossLimit+' / kiện cả bao bì';
- if(k==='fork')el('info').textContent='Khe 180 mm · Tầng trượt 148 mm · Hở 16 mm mỗi bên';
+ if(k==='fork')el('info').textContent='X04 · 300 × 204 mm';
  if(k==='fold')el('info').textContent='Bìa 3 mm · Lưỡi 86 mm · Rãnh 96 mm · Chồng mí 22 mm';
  document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===mode));apply()}
 function draw(){

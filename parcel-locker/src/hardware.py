@@ -48,7 +48,7 @@ j('D03 · Đế cắm driver phụ','M3×8',5,4,0,note='Trụ đồng ren trong.
 j('E05/06/34 · Bo điều khiển','M3×8',5,4,0)
 j('E11 · Pi 4','M2.5×6',1,4,0)
 j('E20 · Màn hình vào gá','M3×8',1,4,1)
-j('E01/02/03 · Bộ nguồn','M4×10',3,4,1,note='Kiểm chiều sâu ren cho phép của từng bộ nguồn.')
+j('E01/02/27 · Bộ nguồn','M4×10',3,4,1,note='Kiểm chiều sâu ren cho phép của từng bộ nguồn.')
 j('E10 · Ray DIN','M5×12',4,2,1,'Hãm')
 j('Tấm chặn UPS và bộ phát','M5×16',2,4,1,'Hãm')
 j('Quạt và lưới','M4×35',2,4,2,'Hãm')

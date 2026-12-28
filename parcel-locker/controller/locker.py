@@ -107,6 +107,13 @@ class Controller:
         for s in ('CX_L','CX_R','CY_FRONT','CY_REAR'):
             if v[s+'_HOME'] and v[s+'_IN']:
                 return 'CONFLICTING_INPUTS', {}
+        if op in ('RESERVE', 'PICKUP', 'DISPATCH', 'RECEIVE'):
+            if not (v['X1_CENTER'] and v['X2_CENTER']):
+                return 'FORK_NOT_HOME', {}
+            contacts = self.io.tray_contacts(arg)
+            if (not isinstance(contacts, tuple) or len(contacts) != 2
+                    or contacts[0] is not True or contacts[1] is not True):
+                return 'TRAY_UNVERIFIED', {}
         # A preflight is deliberately distinct from physical completion.
         return 'PREFLIGHT', {'requested': op, 'executed': False}
 

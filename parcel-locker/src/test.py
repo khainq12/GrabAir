@@ -9,11 +9,12 @@ def check(z=740,x=0,opened=0,clamp=0):
   g=item['g'];p=list(item['p']);s=item['d'];id=item['id']
   if g in ['V','B','C']:p[2]+=z-740
   if g=='C':p[0]+=x
-  if item.get('slot')==active or g=='K':
+  if item.get('slot')==active or item.get('owner')==active or g=='K':
    # When the fork is lower than a shelf, the plate stays on its ledges.
    on_shelf=z<level and abs(z-level)<=8
-   p[0]=X+((-450 if x<=0 else 450) if on_shelf else x)-s[0]/2
-   p[2]=(level if on_shelf else z)+(parts['L17']['th'] if g=='K' else 0)
+   rel=item.get('rel',(-s[0]/2,0,parts['L17']['th'] if g=='K' else 0))
+   p[0]=X+((-450 if x<=0 else 450) if on_shelf else x)+rel[0]
+   p[2]=(level if on_shelf else z)+rel[2]
    g='K'
   if g=='B':p[0]+=x/2
   if g in ['TL','TR']:p[0]+=(-1 if g=='TL' else 1)*220*opened
@@ -25,6 +26,11 @@ def check(z=740,x=0,opened=0,clamp=0):
   if not(g in ['C','K','B','V','TL','TR','XL','XR','YF','YB'] or h in ['C','K','B','V','TL','TR','XL','XR','YF','YB']) and z!=740:continue
   if p[0]>=n[0] or q[0]>=m[0] or p[1]>=n[1] or q[1]>=m[1] or p[2]>=n[2] or q[2]>=m[2]:continue
   if tuple(sorted([a,b])) in expected:continue
+  if 'L17' in (a,b) and ('L21' in (a,b) or 'X14' in (a,b)):
+   plate,pin=(p,q) if a=='L17' else (q,p)
+   assert (pin[0]+3-plate[0],pin[1]+3-plate[1]) in [(u,v) for u in (55,255) for v in (8,130)]
+   assert pin[2]+2.5<=plate[2]+3
+   continue
   if 'R01' in (a,b) and (g in ['K','C'] or h in ['K','C']):
    r,t=(p,m) if a!='R01' else (q,n)
    if r[0]>=525 and t[0]<=925 and r[1]>=130 and t[1]<=470:continue

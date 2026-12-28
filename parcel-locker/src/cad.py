@@ -27,6 +27,21 @@ def cut(o,tools):
  q=BRepAlgoAPI_Cut(o,s);assert q.IsDone();return q.Shape()
 def solid(m):
  d=m['d'];id=m['id'];kind=m['kind']
+ if kind=='locator':
+  from OCP.BRepPrimAPI import BRepPrimAPI_MakeCone
+  from OCP.BRepAlgoAPI import BRepAlgoAPI_Fuse
+  lead=BRepPrimAPI_MakeCone(gp_Ax2(gp_Pnt(3,3,1),dr(2)),3,1.5,1.5).Shape()
+  return BRepAlgoAPI_Fuse(cyl3(2,(3,3,0),3,1),lead).Shape()
+ if kind=='pad':
+  from OCP.BRepBuilderAPI import BRepBuilderAPI_MakePolygon,BRepBuilderAPI_MakeFace
+  from OCP.BRepPrimAPI import BRepPrimAPI_MakePrism
+  axis=m['axis'];height=d[2]
+  wire=BRepBuilderAPI_MakePolygon()
+  for w,z in [(0,0),(5,0),(5,height-4),(1,height),(0,height)]:
+   pt=[0,0,z];pt[axis]=w if m['sign']==1 else 5-w
+   wire.Add(gp_Pnt(*pt))
+  wire.Close();step=[0,0,0];step[1-axis]=40
+  return BRepPrimAPI_MakePrism(BRepBuilderAPI_MakeFace(wire.Wire()).Face(),gp_Vec(*step)).Shape()
  if kind=='bolt':
   from OCP.BRepAlgoAPI import BRepAlgoAPI_Fuse
   from OCP.BRepBuilderAPI import BRepBuilderAPI_MakePolygon, BRepBuilderAPI_MakeFace
@@ -99,7 +114,7 @@ if __name__=='__main__':
  bolts=screws(G);print('Fasteners',len(bolts),Counter(b['id'] for b in bolts))
  write(G+bolts,'GA06-Assembly')
  load=[dict(m,p=(m['p'][0]+X-COL[0],*m['p'][1:])) for m in G
-       if m['g']=='K' or m.get('slot')=='A2']
+       if m['g']=='K' or m.get('slot')=='A2' or m.get('owner')=='A2']
  write([m for m in G if m['g'] in ['Z','V','B','C']]+load,'GA06-Lift')
  (Path('model.json')).write_text(json.dumps(dict(parts=parts,items=G+bolts,maxParcelG=MAX_PARCEL_G,floor=folded_floor(),blank=blank()),ensure_ascii=False),encoding='utf8')
 
