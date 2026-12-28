@@ -4,6 +4,52 @@ GrabAir · AvisX · PTIT | GA06 · R0 | Preliminary layout, dimensions in mm.
 
 [Download the offline 3D viewer](./Parcel-Locker.html) and open the saved HTML file in a WebGL2 desktop browser. Select a compartment to inspect the lift, select the carton for the two hook slots, or inspect the electronics. All viewer code is embedded.
 
+## Demo
+
+### Dispatch
+
+| 1 · Sender loads A3 | 2 · Locker transfers the parcel to the drone |
+| :---: | :---: |
+| ![Sender places the parcel in A3 and closes the door](docs/demo/01-drop-off.gif) | ![The lift collects the parcel and raises it to the drone](docs/demo/02-locker-to-drone.gif) |
+
+### Delivery
+
+| 3 · Drone delivers to B2 | 4 · Recipient opens B2 |
+| :---: | :---: |
+| ![The tray supports the parcel as the drone releases it](docs/demo/03-drone-to-locker.gif) | ![The recipient collects the parcel and closes B2](docs/demo/04-pick-up.gif) |
+
+### Landing gear centering
+
+![Opposing bars align the landing gear along X and Y](docs/demo/05-centering.gif)
+
+The animations show the intended sequence at reduced speed. They illustrate the mechanism and do not represent measured cycle times.
+
+## Project structure
+
+```text
+parcel-locker/
+├── README.md             Overview and motion demos
+├── Parcel-Locker.html    Offline interactive 3D model
+├── cad/
+│   ├── *.step            Cabinet, lift and carton
+│   └── DXF/              Sheet parts and carton net
+├── docs/
+│   ├── demo/             Five animated GIFs
+│   ├── GA06-BOM.xlsx     Parts and fasteners
+│   └── interfaces.md     Drone and FMS handoff
+├── src/
+│   ├── spec.py           Dimensions and hole patterns
+│   ├── layout.py         Assembly positions
+│   ├── hardware.py       Fasteners and joints
+│   ├── cad.py, dxf.py    CAD generators
+│   ├── test.py           Sampled clearance checks
+│   └── preview/          Offline viewer build
+└── THREE-LICENSE.txt
+```
+
+## Dimensions
+
+
 | Item | R0 design basis |
 | --- | --- |
 | Cabinet body | 1450 W × 720 D × 1450 H |
