@@ -1,0 +1,23 @@
+[Unit]
+Description=GrabAir locker USB bridge
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=grabair
+SupplementaryGroups=dialout
+StateDirectory=grabair
+StateDirectoryMode=0700
+EnvironmentFile=/etc/grabair/locker.env
+ExecStart=/opt/grabair/.venv/bin/python /opt/grabair/bridge.py
+Restart=on-failure
+RestartSec=4
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
