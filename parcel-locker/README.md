@@ -4,6 +4,8 @@ GrabAir · AvisX · PTIT | GA06 · R0 | Preliminary layout, dimensions in mm.
 
 [Download the offline 3D viewer](./Parcel-Locker.html) and open the saved HTML file in a WebGL2 desktop browser. Select a compartment to inspect the lift, select the carton for the two hook slots, or inspect the electronics. All viewer code is embedded.
 
+[Carton drawings](docs/carton) · [Flat DXF](cad/DXF/BX1-Net.dxf) · [BOM](docs/GA06-BOM.xlsx) · [Team interfaces](docs/interfaces.md)
+
 ## Demo
 
 [Dispatch](#dispatch) · [Delivery](#delivery) · [Centering](#landing-gear-centering) · [Project structure](#project-structure)
@@ -36,6 +38,7 @@ parcel-locker/
 │   ├── *.step            Cabinet, lift and carton
 │   └── DXF/              Sheet parts and carton net
 ├── docs/
+│   ├── carton/           Flat pattern and seam details
 │   ├── demo/             Five animated GIFs
 │   ├── GA06-BOM.xlsx     Parts and fasteners
 │   └── interfaces.md     Drone and FMS handoff
@@ -60,6 +63,14 @@ parcel-locker/
 | Parcel | 300 × 250 × 200, **4 kg gross target** |
 | Carton | 3 mm board, two opposed 46 × 14 slots, R3 |
 | Mechanism | Vertical lift, two nested lateral stages, split hatch, two centering axes |
+
+## Carton · BX1
+
+Blank W × L **443 × 1123 mm** · Folded W × L × H **250 × 300 × 200 mm** · 35 mm glue or stitch tab.
+
+[![Carton net with two slots and side joint](docs/carton/BX1-Net.png)](docs/carton/)
+
+[Vector PDF](docs/carton/BX1-Dieline.pdf) · [1:1 print](docs/BX1-Print-1to1.pdf) · [SVG](cad/BX1-Net.svg) · [Slot and joint dimensions](docs/carton/BX1-Details.png)
 
 ## Models
 
