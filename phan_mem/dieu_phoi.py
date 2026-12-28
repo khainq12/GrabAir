@@ -5,6 +5,7 @@ import drone_ao
 import nhan_don
 import qua_han
 import su_co
+import tham_so as ts
 
 
 def xet_don(kg, nguoi_gui, nguoi_nhan):
@@ -21,6 +22,9 @@ def xet_don(kg, nguoi_gui, nguoi_nhan):
         kq["nhan"] = kq["drone"] is not None
         kq["dieu_kien"].append({"ten": "Có drone rảnh và đủ pin", "dat": kq["nhan"],
                                 "chi_tiet": f"chọn {kq['drone']['ten']}" if kq["nhan"] else "chưa có chiếc nào đi được"})
+    if kq["nhan"] and kq["drone"]["km_toi"]:                # drone ở nơi khác bay tới: tới sau shipper thì hàng phải chờ
+        phut_toi = kq["drone"]["km_toi"] * 1000 / ts.TOC_DO_M_GIAY / 60 + ts.PHUT_LEN_XUONG
+        kq["phut_tong"] = round(kq["phut_tong"] + max(0, phut_toi - kq["phut_shipper"]), 1)
     return kq
 
 
@@ -37,9 +41,9 @@ def huy(so_don):
     if drone is None:                   # không còn drone nào chở: hàng ở tủ thì thu hồi, còn lại thì muộn rồi
         return qua_han.huy_o_tu(so_don)
     chang = drone["chang"][0]
-    if chang["ten"] != "Tới lấy hàng" and chang["cho_giay"] <= 0:
+    if drone["don"]["cho_hang"] <= 0 and chang["cho_giay"] <= 0:       # hàng đã lên drone và drone đã cất cánh
         return "Drone đang chở hàng trên đường, chờ hàng tới tủ rồi mới huỷ được"
     csdl.huy_mot_don(so_don, "đối tác huỷ")
     drone["don"]["xong"] = True
-    su_co.doi_ke_hoach(drone, drone["don"], "đối tác huỷ")     # còn dưới đất thì thôi, đang bay thì về trạm
+    su_co.doi_ke_hoach(drone, drone["don"], "đối tác huỷ")     # còn dưới đất thì thôi, đang bay thì về trung tâm
     return None

@@ -1,6 +1,6 @@
 """PHẦN 5D. HÀNG KHÔNG AI LẤY: nhắc trước, hết giờ thì cử nhân viên tới tủ thu hồi.
 
-Tới tủ -> còn 30 phút thì nhắc -> hết giờ thì "Chờ thu hồi" -> nhân viên quét QR lấy về trạm.
+Tới tủ -> còn 30 phút thì nhắc -> hết giờ thì "Chờ thu hồi" -> nhân viên quét QR lấy về trung tâm.
 Trước khi nhân viên lấy đi, khách vẫn cứu được: gia hạn một lần, hoặc nhờ giao tận nhà.
 Không tự nhắn cho khách: chỉ ghi nhật ký, cổng đối tác thấy dòng mới thì báo, ứng dụng của họ nhắn khách.
 """
@@ -30,7 +30,7 @@ def xem_mot_luot(bay_gio=None):
 
 
 def cu_nhan_vien(kn, so_don, vi_sao):
-    """Cấp QR cho nhân viên tới tủ lấy hàng về trạm."""
+    """Cấp QR cho nhân viên tới tủ lấy hàng về trung tâm."""
     nhan_vien = kn.execute("SELECT MIN(id) FROM nguoi_dung WHERE vai_tro = 'nhan_vien'").fetchone()[0]
     csdl.cap_qr(kn, so_don, nhan_vien)
     csdl.ghi_nhat_ky(kn, so_don, f"{vi_sao}, nhân viên sẽ tới tủ thu hồi hàng")

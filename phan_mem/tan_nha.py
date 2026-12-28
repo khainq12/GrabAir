@@ -4,13 +4,13 @@ import qua_han
 
 
 def dat(so_don):
-    """Khách đặt thêm dịch vụ. Đặt được khi drone đang bay hoặc hàng còn trong tủ. Trả về câu lỗi, None là được."""
+    """Khách đặt thêm dịch vụ. Đặt được khi hàng đang trên đường tới tủ hoặc hàng còn trong tủ. Trả về câu lỗi, None là được."""
     with csdl.mo_csdl() as kn:
         # UPDLOCK: giữ đơn này lại, trong lúc đang đặt thì không ai quét lấy hàng được
         don = kn.execute("""SELECT d.trang_thai, d.han_lay, n.dia_chi FROM don_hang d WITH (UPDLOCK)
                             JOIN nguoi_dung n ON n.id = d.nguoi_nhan WHERE d.so = ?""", so_don).fetchone()
         o_tu = don is not None and don.trang_thai in ("Chờ lấy", "Chờ thu hồi") and don.han_lay is not None     # hạn trống là đơn đã huỷ
-        if don is None or not (o_tu or don.trang_thai == "Đang đi giao"):
+        if don is None or not (o_tu or don.trang_thai in ("Shipper đang lấy hàng", "Đang đi giao")):
             return "Đơn này không đặt giao tận nhà được nữa"
         if kn.execute("SELECT 1 FROM giao_tan_nha WHERE so_don = ?", so_don).fetchone():
             return "Đơn này đã đặt giao tận nhà rồi"

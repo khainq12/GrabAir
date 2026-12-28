@@ -16,7 +16,7 @@ import drone_ao
 import duong_bay
 import may_chu
 import tham_so as ts
-from nhan_don import DIEM, khoang_cach_m
+from nhan_don import DIEM, TRUNG_TAM, TU, khoang_cach_m
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "mau"))
 import may_drone  # noqa: E402
@@ -68,9 +68,9 @@ def test_gui_lai_cung_mot_don_thi_khong_tao_them():
 
 
 def test_don_khong_giao_duoc_thi_noi_ro_ly_do():
-    r = goi("POST", "/don", don_mau(can_nang_kg=2.5))
+    r = goi("POST", "/don", don_mau(can_nang_kg=3))
     assert r.status_code == 409 and r.json["ly_do"] and not csdl.don_gan_day(1)
-    hoi = goi("POST", "/hoi-thu", don_mau(can_nang_kg=2.5)).json
+    hoi = goi("POST", "/hoi-thu", don_mau(can_nang_kg=3)).json
     assert hoi["giao_duoc"] is False and hoi["ly_do"] == r.json["ly_do"]
     assert not csdl.don_gan_day(1)
 
@@ -98,7 +98,8 @@ def test_doi_tac_khac_khong_xem_duoc_don():
 def test_don_di_het_quy_trinh_va_bao_lai_cho_doi_tac():
     goi("POST", "/don", don_mau())
     xem = goi("GET", "/don/A1").json
-    assert xem["trang_thai"] == "Đang đi giao" and xem["phut_con_lai"] > 0 and xem["vi_tri_drone"]
+    assert xem["trang_thai"] == "Shipper đang lấy hàng" and xem["phut_con_lai"] > xem["phut_shipper"] > 0 and xem["vi_tri_drone"]
+    assert xem["trung_tam"] == "Trung tâm PTIT"
     drone = next(m for m in chon_drone.DRONE if m["don"])
     while drone["chang"]:
         drone_ao.nhich(drone, 5)
@@ -175,7 +176,7 @@ def test_drone_that_giao_mot_don_tu_dau_toi_cuoi():
         if not n.drone["chang"]:
             break
     assert csdl.don_gan_day(1)[0]["trang_thai"] == "Chờ lấy"
-    assert n.drone["dang_o"] == chon_drone.TRAM["ma"] and not n.drone["ban"] and not n.may.dang_bay
+    assert n.drone["dang_o"] in chon_drone.MA_TRUNG_TAM and not n.drone["ban"] and not n.may.dang_bay
 
 
 def test_mat_song_lau_thi_drone_tu_ve_va_hang_chuyen_shipper():
@@ -189,7 +190,7 @@ def test_mat_song_lau_thi_drone_tu_ve_va_hang_chuyen_shipper():
     n.co_song = False
     for _ in range(600):
         n.nhip()
-    assert not n.may.dang_bay and khoang_cach_m(n.may.vi_tri, chon_drone.TRAM["vi_tri"]) < 1    # tự về, không ai bảo
+    assert not n.may.dang_bay and min(khoang_cach_m(n.may.vi_tri, t["vi_tri"]) for t in TRUNG_TAM) < 1    # tự về, không ai bảo
     assert csdl.don_gan_day(1)[0]["trang_thai"] == "Chuyển cho shipper"
     n.co_song = True
     for _ in range(5):
@@ -216,7 +217,7 @@ def test_may_chu_khoi_dong_lai_khi_drone_dang_bay_thi_goi_ve():
         n.nhip()
         if not n.drone["chang"]:
             break
-    assert n.drone["dang_o"] == chon_drone.TRAM["ma"] and not n.may.dang_bay
+    assert n.drone["dang_o"] in chon_drone.MA_TRUNG_TAM and not n.may.dang_bay
 
 
 def test_160_chuyen_drone_that_mat_song_them_vung_cam_khong_vao_vung_cam():
@@ -232,8 +233,8 @@ def test_160_chuyen_drone_that_mat_song_them_vung_cam_khong_vao_vung_cam():
         n.nhip()
         for m in chon_drone.DRONE:
             m["ban"] = m["ma"] != "D1"
-        gui, nhan = rd.sample(DIEM, 2)
-        r = goi("POST", "/don", don_mau(f"R{luot}", noi_gui=gui["vi_tri"], noi_nhan=nhan["vi_tri"], can_nang_kg=rd.choice([.3, 1.5])))
+        gui, nhan = rd.choice(TRUNG_TAM), rd.choice(TU)
+        r = goi("POST", "/don", don_mau(f"R{luot}", noi_gui=gui["vi_tri"], noi_nhan=nhan["vi_tri"], can_nang_kg=rd.choice([.3, 2.5])))
         if r.status_code != 201:
             ly_do = "không nhận: " + r.json["ly_do"].split(":")[0]
             ket_cuc[ly_do] = ket_cuc.get(ly_do, 0) + 1

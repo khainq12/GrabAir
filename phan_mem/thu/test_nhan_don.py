@@ -5,7 +5,7 @@ import may_chu
 import tham_so as ts
 from nhan_don import DIEM, khoang_cach_m, kiem_tra_don
 
-PTIT, BENH_VIEN, AEON, YEN_NGHIA = (d["vi_tri"] for d in DIEM)
+PTIT, BENH_VIEN, AEON, YEN_NGHIA = (d["vi_tri"] for d in DIEM[:4])
 
 
 def rot(kq):
@@ -16,18 +16,18 @@ def test_don_binh_thuong_thi_nhan():
     assert kiem_tra_don(0.5, PTIT, BENH_VIEN)["nhan"]
 
 
-@pytest.mark.parametrize("kg, nhan", [(1.5, True), (1.51, False), (0, False), (-1, False)])
+@pytest.mark.parametrize("kg, nhan", [(2.5, True), (2.51, False), (0, False), (-1, False)])
 def test_can_nang(kg, nhan):
     assert kiem_tra_don(kg, PTIT, BENH_VIEN)["nhan"] is nhan
 
 
 def test_nguoi_nhan_qua_xa_tu():
     xa = [BENH_VIEN[0] - 0.006, BENH_VIEN[1]]   # khoảng 670 m về phía nam
-    assert rot(kiem_tra_don(0.5, PTIT, xa)) == ["Người nhận ở gần trạm hoặc tủ"]
+    assert rot(kiem_tra_don(0.5, PTIT, xa)) == ["Người nhận ở gần một tủ"]
 
 
-def test_hai_dau_cung_mot_diem():
-    assert rot(kiem_tra_don(0.5, PTIT, PTIT)) == ["Hai đầu là hai điểm khác nhau"]
+def test_khong_nhan_hang_o_trung_tam():
+    assert rot(kiem_tra_don(0.5, PTIT, PTIT)) == ["Người nhận ở gần một tủ"]
 
 
 def test_bay_qua_xa():

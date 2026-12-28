@@ -1,13 +1,16 @@
 // BÀN ĐIỀU PHỐI. Trang này chỉ vẽ và gửi yêu cầu, mọi tính toán nằm ở máy chủ.
 const $ = id => document.getElementById(id), SVG = 'http://www.w3.org/2000/svg';
 const MAU = {xanh: '#00784A', bay: '#1B5AA6', muc: '#16261F', cam_bay: '#A3216B', canh_bao: '#B4480A'};
-const don = {can_nang_kg: 0.5, nguoi_gui: [20.9800, 105.7850], nguoi_nhan: [20.9725, 105.7760]};
+const PTIT = [20.9735, 105.7895], VAN_PHU = [20.9600, 105.7640], BENH_VIEN = [20.9725, 105.7760], AEON = [20.9880, 105.7520], YEN_NGHIA = [20.9515, 105.7480];
+const don = {can_nang_kg: 0.5, nguoi_gui: PTIT, nguoi_nhan: AEON};       // nguoi_gui là cửa hàng có hàng
 const VI_DU = [
-  ['Thuốc 0,5 kg', 0.5, [20.9800, 105.7850], [20.9725, 105.7760]],
-  ['Phải bay vòng tránh vùng cấm', 0.5, [20.9800, 105.7850], [20.9880, 105.7520]],
-  ['Hàng 2,5 kg, quá nặng', 2.5, [20.9800, 105.7850], [20.9725, 105.7760]],
-  ['Người nhận ở xa tủ', 0.5, [20.9800, 105.7850], [20.9640, 105.7850]],
-  ['Bay quá xa', 0.5, [20.9800, 105.7850], [20.9515, 105.7480]]];
+  ['Thuốc 0,5 kg, đi trung tâm PTIT', 0.5, PTIT, AEON],
+  ['Cửa hàng khác, đi trung tâm Văn Phú', 0.5, VAN_PHU, AEON],
+  ['Khách ở gần cửa hàng, xe máy nhanh hơn', 0.5, PTIT, BENH_VIEN],
+  ['Hàng 3 kg, quá nặng', 3, PTIT, BENH_VIEN],
+  ['Người nhận ở xa tủ', 0.5, PTIT, [20.9640, 105.7850]],
+  ['Cửa hàng xa mọi trung tâm', 0.5, [20.9480, 105.7950], BENH_VIEN],
+  ['Bay quá xa', 0.5, PTIT, YEN_NGHIA]];
 let khung, cach_cam = 0, diem = {}, tt = {drone: [], don: [], o_tu: []};     // tt: trạng thái mới nhất từ máy chủ
 let dat_gi = null, luot = 0, don_mo = null, drone_mo = 'D1', o_mo = '';
 
@@ -41,21 +44,21 @@ async function mo_ban_do() {
   $('bd').querySelector('defs').innerHTML = `<pattern id="gach" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="${MAU.cam_bay}" fill-opacity=".1"/><path d="M0 0V12" stroke="${MAU.cam_bay}" stroke-width="3" stroke-opacity=".55"/></pattern>`;
   for (const loai of ['nuoc', 'song', 'nho', 'lon']) for (const [k, net] of d.nen.net) if (k === loai)
     $('bd').append(ve('polyline', {points: noi(net), fill: KIEU[k][0], stroke: KIEU[k][1], 'stroke-width': KIEU[k][2]}));
-  for (const id of ['cam', 'du_kien', 'duong_bay', 'cac_diem', 'may']) $('bd').append(ve('g', {id, 'pointer-events': 'none'}));
+  for (const id of ['cam', 'du_kien', 'duong_bay', 'cac_diem', 'shipper', 'may']) $('bd').append(ve('g', {id, 'pointer-events': 'none'}));
   for (const t of d.diem) ve_diem(t, d.ban_kinh_m);
   ve_cam(d.vung_cam);
   $('khach').replaceChildren(...d.khach.map(k => new Option(`${k.ho_ten}, số đuôi ${k.duoi_sdt}`, k.id)));
-  $('tu').replaceChildren(...d.diem.map(t => new Option(t.ten, t.ma))); $('tu').value = 'T1';
+  $('tu').replaceChildren(...d.diem.filter(t => t.loai === 'tu').map(t => new Option(t.ten, t.ma))); $('tu').value = 'T1';
   $('vd').replaceChildren(...VI_DU.map((v, i) => new Option(v[0], i)));
   $('nhanh').textContent = `Thời gian chạy nhanh gấp ${d.nhanh_gap} lần.`;
   xet(); theo_doi();
 }
-// Mỗi tủ là một ô vuông chia bốn ngăn. Ngăn tô đặc là có hàng, viền xanh dương là đang giữ chỗ
+// Trung tâm là hình tròn chữ T. Mỗi tủ là một ô vuông chia bốn ngăn. Ngăn tô đặc là có hàng, viền xanh dương là đang giữ chỗ
 function ve_diem(t, ban_kinh) {
-  const cx = x(t.vi_tri), cy = y(t.vi_tri), r = diem_anh(ban_kinh), g = ve('g', {}), phai = cx > 700, tren = cy - r > 40;
-  g.append(ve('circle', {cx, cy, r, fill: MAU.xanh, 'fill-opacity': .07, stroke: MAU.xanh, 'stroke-opacity': .55, 'stroke-width': 2, 'stroke-dasharray': '3 6'}));
-  g.append(ve('rect', {x: cx - 18, y: cy - 18, width: 36, height: 36, fill: '#fff', stroke: MAU.xanh, 'stroke-width': 4, rx: t.loai === 'tram' ? 18 : 2}));
-  if (t.loai === 'tram') g.append(ve('text', {x: cx, y: cy + 8, 'text-anchor': 'middle', 'font-size': 23, 'font-weight': 700, fill: MAU.xanh}, 'P'));
+  const cx = x(t.vi_tri), cy = y(t.vi_tri), r = t.loai === 'tram' ? 20 : diem_anh(ban_kinh), g = ve('g', {}), phai = cx > 700, tren = t.loai === 'tram' ? phai : cy - r > 40;
+  if (t.loai === 'tu') g.append(ve('circle', {cx, cy, r, fill: MAU.xanh, 'fill-opacity': .07, stroke: MAU.xanh, 'stroke-opacity': .55, 'stroke-width': 2, 'stroke-dasharray': '3 6'}));
+  g.append(ve('rect', {x: cx - 18, y: cy - 18, width: 36, height: 36, fill: t.loai === 'tram' ? MAU.xanh : '#fff', stroke: MAU.xanh, 'stroke-width': 4, rx: t.loai === 'tram' ? 18 : 2}));
+  if (t.loai === 'tram') g.append(ve('text', {x: cx, y: cy + 8, 'text-anchor': 'middle', 'font-size': 23, 'font-weight': 700, fill: '#fff'}, 'T'));
   else for (let i = 0; i < 4; i++) g.append(ve('rect', {id: `ngan_${t.ma}_${i + 1}`, x: cx - 12 + i % 2 * 13, y: cy - 12 + (i >> 1) * 13, width: 11, height: 11, fill: '#DDE4E0'}));
   g.append(ve('text', {x: phai ? cx + 60 : cx, y: tren ? cy - r - 12 : cy + r + 28, 'text-anchor': phai ? 'end' : 'middle', 'font-size': 23, 'font-weight': 600, fill: MAU.muc, ...chu_vien}, t.ten));
   $('cac_diem').append(g);
@@ -80,9 +83,9 @@ function ve_may_bay() {
         ve('text', {class: 'c1', 'font-size': 20, 'font-weight': 700, fill: '#fff'}), ve('text', {class: 'c2', 'font-size': 19, fill: '#fff'}));
       $('duong_bay').append(dg); $('may').append(g);
     }
-    g.style.display = d.viec || d.hong ? '' : 'none';       // đang đỗ thì xem ở dải đội drone, khỏi vẽ
+    const thay = (d.viec && !d.cho_hang) || d.hong; g.style.display = thay ? '' : 'none';       // đang đỗ thì xem ở dải đội drone, khỏi vẽ
     dg.setAttribute('points', noi(d.duong));
-    if (!d.viec && !d.hong) continue;
+    if (!thay) continue;
     const c1 = g.querySelector('.c1'), c2 = g.querySelector('.c2'), nhan = g.querySelector('.nhan');
     c1.textContent = d.ten;
     c2.textContent = d.hong ? 'cần người tới lấy' : d.mat_song ? 'mất sóng' : `pin ${Math.round(d.pin)}%` + (d.phut_con ? `, còn ${so(d.phut_con)} phút` : '');
@@ -92,6 +95,16 @@ function ve_may_bay() {
     g.querySelector('.day').setAttribute('d', `M0 0L${trai ? -34 : 34} ${cao < 0 ? -40 : 40}`);
     g.style.transform = `translate(${x(d.vi_tri)}px, ${y(d.vi_tri)}px)`;
   }
+}
+// Shipper đang chạy từ cửa hàng tới trung tâm
+function ve_shipper() {
+  $('shipper').replaceChildren(...tt.drone.filter(d => d.shipper).flatMap(d => {
+    const s = d.shipper, cx = x(s.vi_tri), cy = y(s.vi_tri);
+    return [ve('line', {x1: x(s.cua_hang), y1: y(s.cua_hang), x2: x(s.trung_tam), y2: y(s.trung_tam), stroke: MAU.canh_bao, 'stroke-width': 4, 'stroke-dasharray': '10 7'}),
+      ve('circle', {cx: x(s.cua_hang), cy: y(s.cua_hang), r: 8, fill: '#fff', stroke: MAU.canh_bao, 'stroke-width': 4}),
+      ve('circle', {cx, cy, r: 13, fill: MAU.canh_bao, stroke: '#fff', 'stroke-width': 3}),
+      ve('text', {x: cx + 22, y: cy + 7, 'text-anchor': 'start', 'font-size': 19, 'font-weight': 700, fill: MAU.canh_bao, ...chu_vien}, `Shipper, ${so(s.phut)} phút`)];
+  }));
 }
 $('bd').onclick = async e => {
   if (!dat_gi) return;
@@ -118,23 +131,23 @@ async function xet() {
   if (lan !== luot) return;                                // đã có lần bấm mới hơn, bỏ kết quả cũ
   const g = $('du_kien'), A = k.noi_gui.vi_tri, B = k.noi_nhan.vi_tri, mau = k.nhan ? MAU.xanh : MAU.canh_bao;
   const vong = k.duong && k.bay_km > k.bay_thang_km;
-  g.replaceChildren();
+  g.replaceChildren(ve('line', {x1: x(don.nguoi_gui), y1: y(don.nguoi_gui), x2: x(A), y2: y(A), stroke: MAU.canh_bao, 'stroke-width': 5, 'stroke-dasharray': '10 7'}));
   if (vong || !k.duong) g.append(ve('line', {x1: x(A), y1: y(A), x2: x(B), y2: y(B), stroke: '#7A8A81', 'stroke-width': 3, 'stroke-dasharray': '4 8'}));
   if (k.duong) g.append(ve('polyline', {points: noi(k.duong), fill: 'none', stroke: mau, 'stroke-width': 5, 'stroke-linejoin': 'round', 'stroke-dasharray': k.nhan ? '' : '12 10'}));
-  for (const [p, chu] of [[don.nguoi_gui, 'Gửi'], [don.nguoi_nhan, 'Nhận']])
-    g.append(ve('path', {d: `M${x(p)} ${y(p)}l-10-20a11.5 11.5 0 1 1 20 0z`, fill: MAU.muc, stroke: '#fff', 'stroke-width': 2}), ve('text', {x: x(p) + (chu === 'Gửi' ? -16 : 16), y: y(p) - 14, 'text-anchor': chu === 'Gửi' ? 'end' : 'start', 'font-size': 21, 'font-weight': 700, fill: MAU.muc, ...chu_vien}, chu));
+  for (const [p, chu] of [[don.nguoi_gui, 'Cửa hàng'], [don.nguoi_nhan, 'Nhận']])
+    g.append(ve('path', {d: `M${x(p)} ${y(p)}l-10-20a11.5 11.5 0 1 1 20 0z`, fill: MAU.muc, stroke: '#fff', 'stroke-width': 2}), ve('text', {x: x(p) + (chu === 'Cửa hàng' ? -16 : 16), y: y(p) - 14, 'text-anchor': chu === 'Cửa hàng' ? 'end' : 'start', 'font-size': 21, 'font-weight': 700, fill: MAU.muc, ...chu_vien}, chu));
   const het_drone = k.xet_drone.length > 0;
-  $('kq').textContent = k.nhan ? 'Giao được bằng drone' : het_drone ? 'Chưa có drone đi được' : 'Không giao bằng drone, chuyển cho shipper';
+  $('kq').textContent = k.nhan ? 'Giao được bằng drone' : het_drone ? 'Chưa có drone đi được' : 'Không giao bằng drone, để shipper giao thẳng';
   $('kq').className = k.nhan ? 'dat' : 'hong';
-  $('tom').textContent = k.nhan ? `${k.drone.ten} đi, ${k.drone.km_toi ? `bay ${so(k.drone.km_toi)} km tới lấy hàng trước` : 'đang ở sẵn chỗ lấy hàng'}. Chặng giao ${so(k.bay_km)} km, khoảng ${so(k.phut_bay)} phút.` + (vong ? ` Bay thẳng ${so(k.bay_thang_km)} km nhưng vướng vùng cấm.` : '')
-    : het_drone ? 'Chờ drone về hoặc sạc thêm, gấp thì chuyển cho shipper.' : 'Lý do là dòng có dấu ✗ bên dưới.';
+  $('tom').textContent = k.nhan ? `Shipper lấy hàng đưa tới ${k.noi_gui.ten}: ${so(k.km_shipper)} km, ${so(k.phut_shipper)} phút. ${k.drone.ten} ${k.drone.km_toi ? `bay ${so(k.drone.km_toi)} km về đó chờ, rồi` : 'đang ở sẵn đó,'} bay tới tủ: ${so(k.bay_km)} km, ${so(k.phut_bay)} phút. Tính từ lúc shipper cầm hàng, cả đơn khoảng ${so(k.phut_tong)} phút. Shipper chạy thẳng tới khách mất khoảng ${so(k.phut_xe_may)} phút.` + (k.phut_xe_may <= k.phut_tong ? ' Đơn này để xe máy giao thì nhanh hơn.' : '') + (vong ? ` Bay thẳng ${so(k.bay_thang_km)} km nhưng vướng vùng cấm.` : '')
+    : het_drone ? 'Chờ drone về hoặc sạc thêm, gấp thì để shipper giao thẳng.' : 'Lý do là dòng có dấu ✗ bên dưới.';
   $('giao').disabled = !k.nhan;
   const dong = (dat, ten, ct) => { const e = the('div', '', 'dong'); e.append(the('b', dat ? '✓' : '✗', dat ? 'dat' : 'hong'), the('b', ten), the('span', ct)); return e; };
   $('dk').replaceChildren(...k.dieu_kien.map(d => dong(d.dat, d.ten, d.chi_tiet)));
   $('xet').hidden = !het_drone;
   $('ds_xet').replaceChildren(...k.xet_drone.map(r => {
     const chon = k.drone && k.drone.ma === r.ma, ten = tt.drone.find(d => d.ma === r.ma)?.ten || r.ma;
-    const ct = r.pin_can == null ? '' : `Cả chuyến cần ${Math.round(r.pin_can)}% pin, ` + (r.pin_con >= 0 ? `về trạm còn ${Math.round(r.pin_con)}%` : 'hết pin giữa đường');
+    const ct = r.pin_can == null ? '' : `Cả chuyến cần ${Math.round(r.pin_can)}% pin, ` + (r.pin_con >= 0 ? `về trung tâm còn ${Math.round(r.pin_con)}%` : 'hết pin giữa đường');
     return dong(!r.ly_do, ten + (chon ? ', được chọn' : r.ly_do ? `, ${r.ly_do}` : ', đi được nhưng xa hơn hoặc ít pin hơn'), ct);
   }));
 }
@@ -146,9 +159,9 @@ $('giao').onclick = async () => {
 };
 
 // ---- Danh sách đơn ----
-const TT = {'Đang đi giao': ['Drone đang giao', 'bay', 1], 'Chờ lấy': ['Chờ khách lấy', 'cho', 2], 'Đã lấy': ['Khách đã lấy', '', 4], 'Shipper đang giao': ['Shipper đang mang tới nhà', 'bay', 3],
-  'Đã giao tận nhà': ['Đã giao tận nhà', '', 4], 'Chuyển cho shipper': ['Chuyển cho shipper', 'nho_shipper', 0], 'Đã huỷ': ['Đã huỷ', '', 0],
-  'Chờ thu hồi': ['Chờ nhân viên thu hồi', 'nho_shipper', 0], 'Đã thu hồi': ['Đã thu hồi về trạm', '', 0]};
+const TT = {'Shipper đang lấy hàng': ['Shipper đang lấy hàng', 'bay', 1], 'Đang đi giao': ['Drone đang giao', 'bay', 2], 'Chờ lấy': ['Chờ khách lấy', 'cho', 3], 'Đã lấy': ['Khách đã lấy', '', 5], 'Shipper đang giao': ['Shipper đang mang tới nhà', 'bay', 4],
+  'Đã giao tận nhà': ['Đã giao tận nhà', '', 5], 'Chuyển cho shipper': ['Chuyển cho shipper', 'nho_shipper', 0], 'Đã huỷ': ['Đã huỷ', '', 0],
+  'Chờ thu hồi': ['Chờ nhân viên thu hồi', 'nho_shipper', 0], 'Đã thu hồi': ['Đã thu hồi về trung tâm', '', 0]};
 const trong_tu = o => ['Chờ lấy', 'Chờ thu hồi'].includes(o.trang_thai);
 function ve_cac_don() {
   if (!tt.don.length) return $('cac_don').replaceChildren(the('p', 'Chưa có đơn nào. Bấm "Giao đơn này" ở cột bên phải để cho drone bay.', 'trong'));
@@ -156,9 +169,9 @@ function ve_cac_don() {
     const [chu, lop, buoc] = TT[n.trang_thai], e = the('div', '', 'don' + (don_mo === n.so ? ' mo' : '')), b = the('button'), dau = the('div', '', 'dau');
     dau.append(the('b', 'Đơn ' + n.so), the('span', chu, 'tt ' + lop));
     b.append(dau, the('div', `${n.tu} tới ${n.den}`, 'nho')); b.setAttribute('aria-expanded', don_mo === n.so);
-    if (buoc) {                         // bốn đoạn: nhận đơn, bay, ở tủ, tới tay khách
+    if (buoc) {                         // năm đoạn: nhận đơn, shipper tới trung tâm, bay, ở tủ, tới tay khách
       const v = the('div', '', 'buoc');
-      for (let i = 0; i < 4; i++) v.append(the('i', '', i < buoc ? 'roi' : i === buoc && buoc !== 4 ? 'dang' : ''));
+      for (let i = 0; i < 5; i++) v.append(the('i', '', i < buoc ? 'roi' : i === buoc && buoc !== 5 ? 'dang' : ''));
       b.append(v);
     }
     b.onclick = () => { don_mo = don_mo === n.so ? null : n.so; ve_cac_don(); };
@@ -169,7 +182,7 @@ function ve_cac_don() {
 function chi_tiet(n) {
   const e = the('div', '', 'ct'), cau = [`Cho ${n.khach}, ${so(n.can_nang_kg)} kg, ${n.drone} chở.`];
   if (n.ma_don_ben_ho) cau.push(`Đặt từ ứng dụng đối tác, mã ${n.ma_don_ben_ho}.`);
-  if (n.phut_giao != null) cau.push(`Tới tủ sau ${so(n.phut_giao)} phút.`);
+  if (n.phut_giao != null) cau.push(`Từ lúc đặt tới lúc hàng vào tủ: ${so(n.phut_giao)} phút.`);
   if (n.ly_do) cau.push(`Lý do: ${n.ly_do}.`);
   if (n.trang_thai === 'Chờ lấy') cau.push(`Phải lấy trước ${n.han_gio}${n.da_gia_han ? ', đã gia hạn một lần' : ''}.`);
   if (n.tan_nha) cau.push(`Có đặt giao tận nhà: ${n.dia_chi}.`);
@@ -183,7 +196,8 @@ function chi_tiet(n) {
   const nut = (chu, viec) => { const k = the('button', chu); k.onclick = async () => { const r = await goi('POST', `/don/${n.so}/${viec}`); if (r.loi) alert(r.loi); }; e.append(k); };
   const con_cuu = trong_tu(n) && n.han_gio;                            // đơn đã huỷ thì không có hạn lấy
   if (con_cuu && !n.da_gia_han) nut('Gia hạn thêm giờ lấy', 'gia-han');
-  if (!n.tan_nha && (con_cuu || n.trang_thai === 'Đang đi giao')) nut('Đặt thêm giao tận nhà', 'dat');
+  if (n.trang_thai === 'Shipper đang lấy hàng') nut('Shipper đã đưa hàng tới', 'toi-trung-tam');
+  if (!n.tan_nha && (con_cuu || ['Shipper đang lấy hàng', 'Đang đi giao'].includes(n.trang_thai))) nut('Đặt thêm giao tận nhà', 'dat');
   if (n.trang_thai === 'Shipper đang giao') nut('Shipper báo đã giao xong', 'xong');
   return e;
 }
@@ -257,7 +271,7 @@ function ve_ngan_drone() {
     if (d.that) g.append(the('p', 'Muốn thử mất sóng thì tắt chương trình trên drone.', 'nho'));
   }
   if (!dang_keo) { g.querySelector('.dau .so').textContent = Math.round(d.pin) + '%'; const p = $('d_pin'); if (p) p.value = d.pin; }
-  g.querySelector('p').textContent = d.mo_ta[0].toUpperCase() + d.mo_ta.slice(1) + (d.so_don ? `. Đang chở đơn ${d.so_don}` : '');
+  g.querySelector('p').textContent = d.mo_ta[0].toUpperCase() + d.mo_ta.slice(1) + (d.so_don ? `. Nhận đơn ${d.so_don}` : '');
 }
 function ve_can_xu_ly() {
   const ds = tt.drone.filter(loi_drone).map(d => [`${d.ten}: ${d.mo_ta}`, () => { drone_mo = d.ma; mo_ngan('drone'); }])
@@ -282,11 +296,11 @@ async function theo_doi() {
   try {
     tt = await goi('GET', '/trang-thai');
     document.body.classList.remove('mat_noi');
-    ve_may_bay(); ve_doi(); ve_ngan_drone(); ve_can_xu_ly();
+    ve_may_bay(); ve_shipper(); ve_doi(); ve_ngan_drone(); ve_can_xu_ly();
     const cho = tt.don.filter(n => n.trang_thai === 'Chờ lấy'), moi = cho_cu && cho.find(n => !cho_cu.includes(n.so));
     if (moi) { don_mo = moi.so; $('tu').value = moi.diem_nhan; vet_don = ''; }                // hàng vừa tới tủ thì mở sẵn đơn đó
     cho_cu = cho.map(n => n.so);
-    $('n_bay').textContent = tt.drone.filter(d => d.viec).length; $('n_tu').textContent = cho.length; $('n_trong').textContent = tt.o_tu.filter(o => !o.so_don && !o.hong).length;
+    $('n_bay').textContent = tt.drone.filter(d => d.viec && !d.cho_hang).length; $('n_tu').textContent = cho.length; $('n_trong').textContent = tt.o_tu.filter(o => !o.so_don && !o.hong).length;
     const v1 = JSON.stringify(tt.don); if (v1 !== vet_don) { vet_don = v1; ve_cac_don(); }
     const v2 = JSON.stringify(tt.o_tu); if (v2 !== vet_o) { vet_o = v2; ve_tu(); }
     // Drone rảnh thêm, bận đi, sạc lên hoặc tủ đổi thì xét lại đơn đang soạn

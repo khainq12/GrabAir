@@ -23,8 +23,8 @@ app.json.ensure_ascii = False
 da_nhan, tin_nhan = set(), []       # các tin GrabAir báo về
 
 # Khách và cửa hàng nằm sẵn trong ứng dụng của họ (dữ liệu mẫu)
-KHACH = {"ma": "KH-APP-1", "ho_ten": "Khách thử C", "sdt": "0000000303", "dia_chi": "Nhà mẫu, cạnh Bệnh viện"}
-HANG = {"ten": "Nhà thuốc mẫu", "mon": "Thuốc theo đơn", "kg": 0.5, "gui": [20.9800, 105.7850], "nhan": [20.9725, 105.7760]}
+KHACH = {"ma": "KH-APP-1", "ho_ten": "Khách thử C", "sdt": "0000000303", "dia_chi": "Nhà mẫu, cạnh AEON Mall"}
+HANG = {"ten": "Nhà thuốc mẫu", "mon": "Thuốc theo đơn", "kg": 0.5, "gui": [20.9735, 105.7895], "nhan": [20.9880, 105.7520]}
 
 
 def khoa():

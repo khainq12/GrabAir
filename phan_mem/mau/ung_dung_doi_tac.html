@@ -58,9 +58,9 @@ function ghi(ten, ct, lop, luc) {
 async function goi(cach, duong, than) { const r = await fetch(duong, {method: cach, headers: {'Content-Type': 'application/json'}, body: than && JSON.stringify(than)}); return {ma: r.status, ...(await r.json())}; }
 async function hoi_thu() {
   const k = await goi('POST', '/hoi-thu'); giao_duoc = k.giao_duoc;
-  $('drone_ct').textContent = k.loi || (giao_duoc ? `Khoảng ${phut(k.phut)} bay, nhận tại ${k.nhan_tai}` : `Lúc này chưa giao được. ${k.ly_do}`);
+  $('drone_ct').textContent = k.loi || (giao_duoc ? `Khoảng ${phut(k.phut)}, nhận tại ${k.nhan_tai}` : `Lúc này chưa giao được. ${k.ly_do}`);
   $('c_drone').disabled = !giao_duoc; if (!giao_duoc && cach === 'drone') chon('xe'); 
-  ghi('Ứng dụng hỏi: giao được không?', k.loi || (giao_duoc ? `GrabAir trả lời: được, ${phut(k.phut)}` : `GrabAir trả lời: không. ${k.ly_do}`), 'di');
+  ghi('Ứng dụng hỏi: giao được không?', k.loi || (giao_duoc ? `GrabAir trả lời: được, ${phut(k.phut)}, đưa hàng tới ${k.trung_tam}` : `GrabAir trả lời: không. ${k.ly_do}`), 'di');
 }
 function chon(v) { cach = v; $('c_drone').setAttribute('aria-checked', v === 'drone'); $('c_xe').setAttribute('aria-checked', v === 'xe'); $('dat').textContent = v === 'drone' ? 'Đặt hàng' : 'Bản mẫu chỉ làm phần drone'; $('dat').disabled = v !== 'drone'; }
 $('c_drone').onclick = () => chon('drone'); $('c_xe').onclick = () => chon('xe');
@@ -79,17 +79,17 @@ $('moi').onclick = () => { localStorage.removeItem('ma_don'); ma = null; vet = '
 function ve(k) {
   $('dat_hang').hidden = !!k; $('theo_doi').hidden = !k; if (!k) return;
   const t = k.trang_thai, tan = !!k.tan_nha, qr = k.qr.find(q => q.vai_tro === 'khach');
-  const LON = {'Đang đi giao': 'Drone đang mang hàng tới', 'Chờ lấy': tan ? 'Hàng ở tủ, chờ shipper tới lấy' : `Hàng đã tới, ô số ${k.o_tu}`, 'Đã lấy': 'Bạn đã nhận hàng', 'Shipper đang giao': 'Shipper đang mang hàng tới nhà bạn', 'Đã giao tận nhà': 'Hàng đã giao tận nhà', 'Chuyển cho shipper': 'Drone không giao được, đã chuyển cho shipper', 'Đã huỷ': 'Đơn đã huỷ',
-    'Chờ thu hồi': k.han_lay ? 'Đã quá giờ lấy hàng' : 'Đơn đã huỷ', 'Đã thu hồi': k.han_lay ? 'Không ai lấy, hàng đã về trạm' : 'Đơn đã huỷ, hàng đã về trạm'};
+  const LON = {'Shipper đang lấy hàng': 'Shipper đang lấy hàng ở cửa hàng', 'Đang đi giao': 'Drone đang mang hàng tới', 'Chờ lấy': tan ? 'Hàng ở tủ, chờ shipper tới lấy' : `Hàng đã tới, ô số ${k.o_tu}`, 'Đã lấy': 'Bạn đã nhận hàng', 'Shipper đang giao': 'Shipper đang mang hàng tới nhà bạn', 'Đã giao tận nhà': 'Hàng đã giao tận nhà', 'Chuyển cho shipper': 'Drone không giao được, đã chuyển cho shipper', 'Đã huỷ': 'Đơn đã huỷ',
+    'Chờ thu hồi': k.han_lay ? 'Đã quá giờ lấy hàng' : 'Đơn đã huỷ', 'Đã thu hồi': k.han_lay ? 'Không ai lấy, hàng đã về trung tâm' : 'Đơn đã huỷ, hàng đã về trung tâm'};
   $('lon').textContent = LON[t];
-  $('phu').textContent = t === 'Đang đi giao' ? (k.phut_con_lai ? `Còn khoảng ${phut(k.phut_con_lai)} tới ${k.tu_nhan}` : `Đang chờ đường bay tới ${k.tu_nhan}`) : t === 'Chờ lấy' ? `${k.tu_nhan}, lấy trước ${k.han_lay.slice(11, 16)}`
+  $('phu').textContent = t === 'Shipper đang lấy hàng' ? `Shipper còn ${phut(k.phut_shipper || 0)} tới ${k.trung_tam}. Hàng tới tủ sau khoảng ${phut(k.phut_con_lai || 0)}` : t === 'Đang đi giao' ? (k.phut_con_lai ? `Còn khoảng ${phut(k.phut_con_lai)} tới ${k.tu_nhan}` : `Đang chờ đường bay tới ${k.tu_nhan}`) : t === 'Chờ lấy' ? `${k.tu_nhan}, lấy trước ${k.han_lay.slice(11, 16)}`
     : t === 'Chờ thu hồi' && k.han_lay ? 'Nhân viên sắp tới lấy hàng về. Bạn vẫn còn kịp ' + [k.da_gia_han ? '' : 'xin thêm giờ', tan ? '' : 'nhờ shipper mang tới nhà'].filter(Boolean).join(' hoặc ') : k.ly_do === 'đối tác huỷ' ? 'Bạn đã huỷ đơn này' : k.ly_do ? `Lý do: ${k.ly_do}` : k.tu_nhan;
   $('khung_qr').hidden = !(t === 'Chờ lấy' && qr); if (qr && $('qr').dataset.ma !== qr.ma) { $('qr').src = '/qr/' + qr.ma; $('qr').dataset.ma = qr.ma; }
-  const o_tu = ['Chờ lấy', 'Chờ thu hồi'].includes(t) && !!k.han_lay;
-  $('tan_nha').hidden = tan || !(o_tu || t === 'Đang đi giao'); $('gia_han').hidden = !o_tu || k.da_gia_han; $('huy').hidden = !(o_tu || t === 'Đang đi giao');
-  const xong = {'Đang đi giao': 1, 'Chờ lấy': 2, 'Shipper đang giao': 3, 'Đã lấy': 9, 'Đã giao tận nhà': 9}[t], moc = ['GrabAir nhận đơn', 'Drone bay tới tủ', tan ? 'Shipper lấy hàng ở tủ' : 'Bạn quét QR lấy hàng'].concat(tan ? ['Shipper giao tận nhà'] : []);
+  const dang_toi = ['Shipper đang lấy hàng', 'Đang đi giao'].includes(t), o_tu = ['Chờ lấy', 'Chờ thu hồi'].includes(t) && !!k.han_lay;
+  $('tan_nha').hidden = tan || !(o_tu || dang_toi); $('gia_han').hidden = !o_tu || k.da_gia_han; $('huy').hidden = !(o_tu || dang_toi);
+  const xong = {'Shipper đang lấy hàng': 1, 'Đang đi giao': 2, 'Chờ lấy': 3, 'Shipper đang giao': 4, 'Đã lấy': 9, 'Đã giao tận nhà': 9}[t], moc = ['GrabAir nhận đơn', 'Shipper lấy hàng, đưa tới trung tâm', 'Drone bay tới tủ', tan ? 'Shipper lấy hàng ở tủ' : 'Bạn quét QR lấy hàng'].concat(tan ? ['Shipper giao tận nhà'] : []);
   $('moc').hidden = !xong; $('moc').replaceChildren(...moc.map((c, i) => the('li', c, i < xong ? 'roi' : i === xong ? 'dang' : '')));
-  $('moi').hidden = ['Đang đi giao', 'Chờ lấy', 'Shipper đang giao'].includes(t) || (t === 'Chờ thu hồi' && !!k.han_lay);
+  $('moi').hidden = dang_toi || ['Chờ lấy', 'Shipper đang giao'].includes(t) || (t === 'Chờ thu hồi' && !!k.han_lay);
 }
 async function xem() {
   if (!ma) return;

@@ -72,6 +72,19 @@ def tim_duong(dau, cuoi, vung_cam):
     return None                     # đã thử hết mà không tới được
 
 
+da_tinh = {}        # đường giữa các trung tâm và tủ dùng đi dùng lại, nhớ để khỏi tính nhiều lần
+
+
+def giua_hai_diem(a, b):
+    """Đường bay giữa hai điểm cố định. Vùng cấm đổi thì khoá đổi theo, nên tự tính lại."""
+    khoa = (a["ma"], b["ma"], ts.CACH_VUNG_CAM_M, str([(v["tam"], v["ban_kinh_m"]) for v in VUNG_CAM]))
+    if khoa not in da_tinh:
+        if len(da_tinh) > 500:
+            da_tinh.clear()
+        da_tinh[khoa] = tim_duong(a["vi_tri"], b["vi_tri"], VUNG_CAM)
+    return da_tinh[khoa] and list(da_tinh[khoa])
+
+
 def tim_duong_dang_bay(cho, cuoi, vung_cam):
     """Như tim_duong, nhưng nếu drone đang lọt trong vùng cấm mới thì ra khỏi đó trước."""
     vung = [(sang_met(v["tam"], cho), v["ban_kinh_m"] + ts.CACH_VUNG_CAM_M) for v in vung_cam]

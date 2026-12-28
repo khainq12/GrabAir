@@ -1,6 +1,8 @@
 [
-  {"ma": "T0", "loai": "tram", "ten": "Trạm PTIT", "vi_tri": [20.98094, 105.78709]},
+  {"ma": "T0", "loai": "tram", "ten": "Trung tâm PTIT", "vi_tri": [20.98094, 105.78709]},
   {"ma": "T1", "loai": "tu", "ten": "Tủ Bệnh viện Hà Đông", "vi_tri": [20.97135, 105.77412]},
   {"ma": "T2", "loai": "tu", "ten": "Tủ AEON Mall", "vi_tri": [20.98945, 105.75063]},
-  {"ma": "T3", "loai": "tu", "ten": "Tủ Bến xe Yên Nghĩa", "vi_tri": [20.95007, 105.74727]}
+  {"ma": "T3", "loai": "tu", "ten": "Tủ Bến xe Yên Nghĩa", "vi_tri": [20.95007, 105.74727]},
+  {"ma": "T4", "loai": "tram", "ten": "Trung tâm Văn Phú", "vi_tri": [20.95850, 105.76900]},
+  {"ma": "T5", "loai": "tram", "ten": "Trung tâm Dương Nội", "vi_tri": [20.97600, 105.74800]}
 ]

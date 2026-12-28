@@ -1,7 +1,7 @@
 """PHẦN 3. CHỌN DRONE: chiếc nào đi, có đủ pin không?
 
-Một chuyến có 3 chặng: tới chỗ lấy hàng -> giao hàng -> bay về trạm.
-Vào : nơi gửi, nơi nhận, cân nặng.
+Một chuyến có 3 chặng: tới trung tâm có hàng -> giao hàng tới tủ -> về trung tâm gần tủ nhất.
+Vào : trung tâm, tủ nhận, cân nặng.
 Ra  : drone được chọn (hoặc None), và kết quả xét từng drone.
 """
 import json
@@ -9,21 +9,25 @@ from pathlib import Path
 
 import duong_bay
 import tham_so as ts
-from nhan_don import DIEM, khoang_cach_m
+from nhan_don import DIEM, TRUNG_TAM, dai_m
 
 FILE_DRONE = Path(__file__).parent / "du_lieu" / "drone.json"
 DRONE = json.loads(FILE_DRONE.read_text(encoding="utf-8"))
-TRAM = next(d for d in DIEM if d["loai"] == "tram")     # nơi drone về sạc
+MA_TRUNG_TAM = [d["ma"] for d in TRUNG_TAM]             # đỗ ở những nơi này thì được sạc
 
 
 def do_dai_km(a, b):
     """Bay từ điểm a tới điểm b dài bao nhiêu km? None nếu không có đường."""
     if a is b:
         return 0
-    duong = duong_bay.tim_duong(a["vi_tri"], b["vi_tri"], duong_bay.VUNG_CAM)
-    if duong is None:
-        return None
-    return sum(khoang_cach_m(p, q) for p, q in zip(duong, duong[1:])) / 1000
+    duong = duong_bay.giua_hai_diem(a, b)
+    return dai_m(duong) / 1000 if duong else None
+
+
+def ve_dau(noi):
+    """Giao xong ở đây thì về trung tâm nào? Nơi bay ngắn nhất. Đường nào cũng bị chặn thì tạm lấy nơi đầu tiên."""
+    co_duong = [(do_dai_km(noi, tt), tt["ma"], tt) for tt in TRUNG_TAM if do_dai_km(noi, tt) is not None]
+    return min(co_duong)[2] if co_duong else TRUNG_TAM[0]
 
 
 def pin_mot_chang(km, kg):
@@ -35,7 +39,7 @@ def pin_mot_chang(km, kg):
 
 def chon_drone(noi_gui, noi_nhan, kg):
     km_giao = do_dai_km(noi_gui, noi_nhan)
-    km_ve = do_dai_km(noi_nhan, TRAM)
+    km_ve = do_dai_km(noi_nhan, ve_dau(noi_nhan))
 
     # Bước 1: xét từng drone
     ket_qua = []

@@ -10,7 +10,7 @@ import tham_so as ts
 from duong_bay import tim_duong
 from nhan_don import DIEM, khoang_cach_m, kiem_tra_don
 
-PTIT, BENH_VIEN, AEON, YEN_NGHIA = (d["vi_tri"] for d in DIEM)
+PTIT, BENH_VIEN, AEON, YEN_NGHIA = (d["vi_tri"] for d in DIEM[:4])
 
 
 def dai(duong):

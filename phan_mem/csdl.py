@@ -18,7 +18,7 @@ from nhan_don import DIEM
 THU_MUC = Path(__file__).parent / "du_lieu"
 MAY_CHU = os.environ.get("GRABAIR_SQL", r"localhost\MSSQLSERVER02")
 TEN = os.environ.get("GRABAIR_DB", "GrabAir")       # bài thử dùng CSDL riêng
-DANG_GIU_O = "(N'Đang đi giao', N'Chờ lấy', N'Chờ thu hồi')"      # đơn ở các trạng thái này thì đang giữ một ô tủ
+DANG_GIU_O = "(N'Shipper đang lấy hàng', N'Đang đi giao', N'Chờ lấy', N'Chờ thu hồi')"      # đơn ở các trạng thái này thì đang giữ một ô tủ
 
 
 def ket_noi(ten, **them):
@@ -45,7 +45,7 @@ def bay_gio():
 
 
 def tao_bang(cac_drone):
-    """Lần đầu thì tạo CSDL và các bảng. Lần nào cũng chép trạm, tủ, ô, drone, người dùng mẫu vào nếu còn thiếu."""
+    """Lần đầu thì tạo CSDL và các bảng. Lần nào cũng chép trung tâm, tủ, ô, drone, người dùng mẫu vào nếu còn thiếu."""
     kn = ket_noi("master", autocommit=True)
     if not kn.execute("SELECT DB_ID(?)", TEN).fetchone()[0]:
         kn.execute(f"CREATE DATABASE [{TEN}]")
@@ -65,8 +65,9 @@ def tao_bang(cac_drone):
                        *[cot[k] for k in khoa], *cot.values())
 
         for d in DIEM:
+            kn.execute("UPDATE diem SET ten = ? WHERE ma = ? AND ten <> ?", d["ten"], d["ma"], d["ten"])
             them("diem", ["ma"], ma=d["ma"], loai=d["loai"], ten=d["ten"], vi_do=d["vi_tri"][0], kinh_do=d["vi_tri"][1])
-            for so_o in range(1, ts.SO_O_MOI_TU + 1):
+            for so_o in range(1, ts.SO_O_MOI_TU + 1) if d["loai"] == "tu" else ():     # trung tâm không có ô tủ
                 them("o_tu", ["ma_diem", "so_o"], ma_diem=d["ma"], so_o=so_o)
         for d in cac_drone:
             them("drone", ["ma"], ma=d["ma"], ten=d["ten"])
@@ -136,15 +137,23 @@ def luu_khach(ma_doi_tac, ma_ben_ho, ho_ten, sdt, dia_chi):
         return co.id
 
 
-def them_don(ma_drone, diem_gui, diem_nhan, kg, nguoi_nhan, ma_don_ben_ho=None):
-    """Ghi đơn mới và giữ một ô ở tủ nhận. Trả về số đơn."""
+def them_don(ma_drone, diem_gui, diem_nhan, kg, nguoi_nhan, ma_don_ben_ho=None, cua_hang=(None, None)):
+    """Ghi đơn mới và giữ một ô ở tủ nhận. diem_gui là trung tâm. Trả về số đơn."""
     so_o = o_trong(diem_nhan)
     with mo_csdl() as kn:
-        so = kn.execute("""INSERT INTO don_hang (nguoi_nhan, ma_drone, diem_gui, diem_nhan, so_o, can_nang_kg, trang_thai, tao_luc, ma_don_ben_ho)
-                           OUTPUT INSERTED.so VALUES (?, ?, ?, ?, ?, ?, N'Đang đi giao', ?, ?)""",
-                        nguoi_nhan, ma_drone, diem_gui, diem_nhan, so_o, kg, bay_gio(), ma_don_ben_ho).fetchone()[0]
-        ghi_nhat_ky(kn, so, f"Nhận đơn, giao cho {ma_drone}, giữ ô {so_o} ở {diem_nhan}")
+        so = kn.execute("""INSERT INTO don_hang (nguoi_nhan, ma_drone, diem_gui, diem_nhan, so_o, can_nang_kg, trang_thai, tao_luc, ma_don_ben_ho,
+                                                 cua_hang_vi_do, cua_hang_kinh_do)
+                           OUTPUT INSERTED.so VALUES (?, ?, ?, ?, ?, ?, N'Shipper đang lấy hàng', ?, ?, ?, ?)""",
+                        nguoi_nhan, ma_drone, diem_gui, diem_nhan, so_o, kg, bay_gio(), ma_don_ben_ho, *cua_hang).fetchone()[0]
+        ten = {d["ma"]: d["ten"] for d in DIEM}
+        ghi_nhat_ky(kn, so, f"Nhận đơn, shipper lấy hàng đưa tới {ten[diem_gui]}, {ma_drone} sẽ chở, giữ ô {so_o} ở {ten[diem_nhan]}")
     return so
+
+
+def hang_toi_trung_tam(so, ten_trung_tam):
+    with mo_csdl() as kn:
+        kn.execute("UPDATE don_hang SET trang_thai = N'Đang đi giao', trung_tam_luc = ? WHERE so = ?", bay_gio(), so)
+        ghi_nhat_ky(kn, so, f"Shipper đã đưa hàng tới {ten_trung_tam}, drone nhận hàng")
 
 
 def ket_thuc_do(kn, so, trang_thai, ly_do):
@@ -177,7 +186,8 @@ def huy_don(cac_trang_thai, ly_do):
 def cac_o():
     """Mọi ô tủ, kèm đơn đang giữ ô đó (nếu có)."""
     return hoi(f"""SELECT o.ma_diem, o.so_o, o.hong, d.so AS so_don, d.trang_thai
-                   FROM o_tu o LEFT JOIN don_hang d
+                   FROM o_tu o JOIN diem t ON t.ma = o.ma_diem AND t.loai = 'tu'
+                   LEFT JOIN don_hang d
                      ON d.diem_nhan = o.ma_diem AND d.so_o = o.so_o AND d.trang_thai IN {DANG_GIU_O}
                    ORDER BY o.ma_diem, o.so_o""")
 
@@ -189,7 +199,7 @@ def don_gan_day(n):
 
 def don_de_xem(n):
     """n đơn cho trang điều phối: đơn còn dở lên trước, rồi tới đơn mới."""
-    return doc_don("""ORDER BY IIF(d.trang_thai IN (N'Đang đi giao', N'Chờ lấy', N'Chờ thu hồi', N'Shipper đang giao'), 0, 1), d.so DESC""", top=n)
+    return doc_don("""ORDER BY IIF(d.trang_thai IN (N'Shipper đang lấy hàng', N'Đang đi giao', N'Chờ lấy', N'Chờ thu hồi', N'Shipper đang giao'), 0, 1), d.so DESC""", top=n)
 
 
 def mot_don(so):

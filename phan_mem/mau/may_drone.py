@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 import chang_bay  # noqa: E402
 import duong_bay  # noqa: E402
 import tham_so as ts  # noqa: E402
-from nhan_don import DIEM, khoang_cach_m  # noqa: E402
+from nhan_don import DIEM, TRUNG_TAM, diem_gan_nhat, khoang_cach_m  # noqa: E402
 
 
 class MayBayGia:
@@ -80,18 +80,18 @@ class ChuongTrinhDrone:
             self.chang = None
 
     def mat_song(self, giay):
-        """Không nghe được máy chủ. Luật cài sẵn trên drone: chờ 2 phút, vẫn mất thì tự về trạm."""
+        """Không nghe được máy chủ. Luật cài sẵn trên drone: chờ 2 phút, vẫn mất thì tự về trung tâm gần nhất."""
         self.mat_song_giay += giay
         dang_di = self.chang and self.chang["viec"] in ("Tới lấy hàng", "Đang giao")
         if dang_di and self.may.dang_bay and self.mat_song_giay > ts.CHO_TOI_DA_PHUT * 60 and not self.tu_ve:
             self.tu_ve = True
-            self.chang = {**self.chang, "viec": "Quay về trạm",
+            self.chang = {**self.chang, "viec": "Quay về trung tâm",
                           "duong": duong_bay.tim_duong_dang_bay(self.may.vi_tri, self.tram, self.vung_cam)}
 
     def bay(self, giay):
         if self.chang is None:
-            if khoang_cach_m(self.may.vi_tri, DIEM[0]["vi_tri"]) < ts.SAI_SO_TOI_NOI_M:
-                self.may.sac(giay)              # đỗ ở trạm thì sạc
+            if khoang_cach_m(self.may.vi_tri, diem_gan_nhat(self.may.vi_tri, TRUNG_TAM)["vi_tri"]) < ts.SAI_SO_TOI_NOI_M:
+                self.may.sac(giay)              # đỗ ở trung tâm thì sạc
             return
         dang_cho = self.mat_song_giay > 0 and self.chang["viec"] in ("Tới lấy hàng", "Đang giao")
         if dang_cho or not self.chang["duong"] or self.xong or self.may.pin <= 0:

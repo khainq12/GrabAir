@@ -117,10 +117,10 @@ def test_huy_luc_drone_chua_mang_hang_di():
     assert goi("POST", "/don/A1/huy", {}).status_code == 409
 
 
-def test_huy_luc_drone_dang_bay_toi_lay_hang_thi_ve_tram():
+def test_huy_luc_drone_dang_bay_toi_trung_tam_thi_quay_ve():
     for m in cd.DRONE:
         m["ban"] = m["dang_o"] != "T0"
-    assert goi("POST", "/don", don_mau(noi_gui=BENH_VIEN, noi_nhan=[20.9800, 105.7850])).status_code == 201
+    assert goi("POST", "/don", don_mau(noi_gui=[20.9600, 105.7640], noi_nhan=[20.9880, 105.7520])).status_code == 201
     m = next(m for m in cd.DRONE if m["don"])
     while m["chang"][0]["cho_giay"] > 0:
         da.nhich(m, 5)
@@ -128,7 +128,7 @@ def test_huy_luc_drone_dang_bay_toi_lay_hang_thi_ve_tram():
     assert m["chang"][0]["ten"] == "Tới lấy hàng" and goi("POST", "/don/A1/huy", {}).status_code == 200
     while m["chang"]:
         da.nhich(m, 5)
-    assert m["dang_o"] == "T0" and not m["ban"] and don()["trang_thai"] == "Đã huỷ" and not don()["quyen"]
+    assert m["dang_o"] in cd.MA_TRUNG_TAM and not m["ban"] and don()["trang_thai"] == "Đã huỷ" and not don()["quyen"]
 
 
 def test_dang_cho_hang_thi_khong_huy_toi_tu_roi_huy_thi_thu_hoi():

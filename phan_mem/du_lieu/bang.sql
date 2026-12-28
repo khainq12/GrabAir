@@ -23,7 +23,7 @@ CREATE TABLE nguoi_dung (
 
 -- ===== 2. THIẾT BỊ =====
 
--- Trạm và tủ
+-- Trung tâm (loai = tram, nơi shipper đưa hàng tới, drone đỗ và sạc) và tủ nhận hàng (loai = tu)
 CREATE TABLE diem (
     ma          VARCHAR(10)   NOT NULL PRIMARY KEY,           -- T0, T1...
     loai        VARCHAR(10)   NOT NULL CHECK (loai IN ('tram', 'tu')),
@@ -51,7 +51,7 @@ CREATE TABLE don_hang (
     so          INT IDENTITY  NOT NULL PRIMARY KEY,           -- tự tăng: 1, 2, 3...
     nguoi_nhan  INT           NOT NULL REFERENCES nguoi_dung(id),
     ma_drone    VARCHAR(10)   NOT NULL REFERENCES drone(ma),
-    diem_gui    VARCHAR(10)   NOT NULL REFERENCES diem(ma),
+    diem_gui    VARCHAR(10)   NOT NULL REFERENCES diem(ma),       -- trung tâm nhận hàng của shipper
     diem_nhan   VARCHAR(10)   NOT NULL,
     so_o        INT           NOT NULL,                       -- ô tủ giữ sẵn cho đơn này
     can_nang_kg FLOAT         NOT NULL CHECK (can_nang_kg > 0),

@@ -7,9 +7,9 @@ import chon_drone as cd
 import duong_bay
 import may_chu
 import tham_so as ts
-from nhan_don import DIEM
+from nhan_don import DIEM, TRUNG_TAM, TU
 
-PTIT, BENH_VIEN, AEON, YEN_NGHIA = DIEM
+PTIT, BENH_VIEN, AEON, YEN_NGHIA = DIEM[:4]
 
 
 @pytest.fixture(autouse=True)
@@ -61,16 +61,16 @@ def test_dung_muc_du_phong_thi_di_thieu_mot_chut_thi_khong():
 
 
 def test_hang_nang_ton_pin_hon():
-    can = [cd.chon_drone(PTIT, AEON, kg)[1][0]["pin_can"] for kg in (0.1, 1.5)]
+    can = [cd.chon_drone(PTIT, AEON, kg)[1][0]["pin_can"] for kg in (0.1, 2.5)]
     assert can[0] < can[1]
 
 
-def test_300_lan_ngau_nhien_drone_duoc_chon_luon_ve_toi_tram():
+def test_300_lan_ngau_nhien_drone_duoc_chon_luon_ve_toi_trung_tam():
     rd, co = random.Random(3), 0
     for _ in range(300):
         dat(*[(rd.choice(DIEM), rd.uniform(0, 100), rd.random() < 0.3) for _ in range(5)])
-        gui, nhan = rd.sample(DIEM, 2)
-        kg = rd.uniform(0.1, 1.5)
+        gui, nhan = rd.choice(TRUNG_TAM), rd.choice(TU)
+        kg = rd.uniform(0.1, 2.5)
         chon, _ = cd.chon_drone(gui, nhan, kg)
         if not chon:
             continue
@@ -78,7 +78,7 @@ def test_300_lan_ngau_nhien_drone_duoc_chon_luon_ve_toi_tram():
         drone = next(d for d in cd.DRONE if d["ma"] == chon["ma"])
         pin, cho = drone["pin"], next(d for d in DIEM if d["ma"] == drone["dang_o"])
         assert not drone["ban"]
-        for toi, nang in ((gui, 0), (nhan, kg), (cd.TRAM, 0)):     # bay lại từng chặng, trừ pin dần
+        for toi, nang in ((gui, 0), (nhan, kg), (cd.ve_dau(nhan), 0)):     # bay lại từng chặng, trừ pin dần
             km = cd.do_dai_km(cho, toi)
             if km:
                 pin -= km * (ts.PIN_MOI_KM + nang * ts.PIN_THEM_MOI_KG) + ts.PIN_LEN_XUONG

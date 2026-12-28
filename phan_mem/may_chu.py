@@ -40,7 +40,7 @@ def tep_giao_dien(ten):
 
 @app.get("/ban-do")
 def ban_do():
-    """Đường và sông để vẽ nền, trạm và tủ, vùng cấm, drone."""
+    """Đường và sông để vẽ nền, trung tâm và tủ, vùng cấm, drone."""
     nen = json.loads((THU_MUC / "du_lieu" / "ban_do.json").read_text(encoding="utf-8"))
     return jsonify(nen=nen, diem=nhan_don.DIEM, vung_cam=duong_bay.VUNG_CAM, drone=chon_drone.DRONE,
                    cach_vung_cam_m=nhan_don.ts.CACH_VUNG_CAM_M, ban_kinh_m=nhan_don.ts.BAN_KINH_PHUC_VU_M,
@@ -87,13 +87,23 @@ def mo_ta(m):
         return "Đã hạ cánh khẩn cấp, cần người tới lấy"
     if not m["chang"]:
         ten = next(d["ten"] for d in nhan_don.DIEM if d["ma"] == m["dang_o"])
-        sac = not m["that"] and m["dang_o"] == chon_drone.TRAM["ma"] and m["pin"] < 100
+        sac = not m["that"] and m["dang_o"] in chon_drone.MA_TRUNG_TAM and m["pin"] < 100
         return f"ở {ten}" + (", đang sạc" if sac else "") + (", mất sóng" if m["mat_song"] else "")
     chang = m["chang"][0]
+    if drone_ao.cho_hang(m) and not m["cho_doi"]:
+        return f"Ở {m['don']['trung_tam']['ten']}, chờ shipper mang hàng tới"
     if m["cho_doi"] > 0:
         return "Đứng chờ: " + ("mất sóng" if m["mat_song"] else "vùng cấm chặn đường")
     return ("Mất sóng, tự bay. " if m["mat_song"] else "") + f"{chang['ten']}, tới {chang['toi']['ten']}" + \
         (" (cất cánh)" if chang["cho_giay"] > 0 else "")
+
+
+def shipper(don):
+    """Shipper đang chạy từ cửa hàng tới trung tâm: đang ở đâu, còn mấy phút? Bản thử coi như chạy thẳng, đều."""
+    if not don or don["xong"] or don["cho_hang"] <= 0:
+        return None
+    a, b, t = don["cua_hang"], don["trung_tam"]["vi_tri"], 1 - don["cho_hang"] / don["tong_cho"]
+    return {"cua_hang": a, "trung_tam": b, "vi_tri": [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])], "phut": don["cho_hang"] / 60}
 
 
 @app.get("/trang-thai")
@@ -108,7 +118,8 @@ def trang_thai():
                        "mat_song": m["mat_song"], "hong": m["hong"], "that": m["that"], "phut_con": cong_doi_tac.phut_con_lai(m),
                        "so_don": m["don"] and m["don"]["so"], "cho_doi": m["cho_doi"] > 0, "kg": chang and chang["kg"], "toi": chang and chang["toi"]["ten"],
                        "duong": chang and chang["duong"], "cat_canh": bool(chang and chang["cho_giay"] > 0),
-                       "sac": not chang and not m["hong"] and not m["that"] and m["dang_o"] == chon_drone.TRAM["ma"] and m["pin"] < 100})
+                       "cho_hang": drone_ao.cho_hang(m), "shipper": shipper(m["don"]),
+                       "sac": not chang and not m["hong"] and not m["that"] and m["dang_o"] in chon_drone.MA_TRUNG_TAM and m["pin"] < 100})
     return jsonify(drone=ds, don=csdl.don_de_xem(20), o_tu=csdl.cac_o())
 
 
@@ -159,7 +170,7 @@ def quet_o_tu():
     try:
         d = request.get_json()
         tu, ma = str(d["tu"]), str(d["ma"]).strip()
-        if tu not in [x["ma"] for x in nhan_don.DIEM] or not ma or len(ma) > 100:
+        if tu not in [x["ma"] for x in nhan_don.TU] or not ma or len(ma) > 100:
             raise ValueError
     except Exception:
         return jsonify(loi="Thiếu mã hoặc sai tủ"), 400
@@ -177,11 +188,13 @@ def anh_qr(id_quyen):
 
 @app.post("/don/<int:so_don>/<viec>")
 def lam_voi_don(so_don, viec):
-    """Khách đặt giao tận nhà, shipper báo đã giao xong, hoặc khách xin thêm giờ lấy hàng."""
-    lam = {"dat": tan_nha.dat, "xong": tan_nha.xong, "gia-han": qua_han.gia_han}.get(viec)
+    """Khách đặt giao tận nhà, shipper báo đã giao xong, khách xin thêm giờ, hoặc trung tâm đã nhận hàng của shipper."""
+    lam = {"dat": tan_nha.dat, "xong": tan_nha.xong, "gia-han": qua_han.gia_han,
+           "toi-trung-tam": drone_ao.hang_toi_trung_tam}.get(viec)
     if lam is None:
         return jsonify(loi="Không có việc này"), 404
-    loi = lam(so_don)
+    with drone_ao.KHOA:
+        loi = lam(so_don)
     return (jsonify(loi=loi), 400) if loi else jsonify(ok=True)
 
 

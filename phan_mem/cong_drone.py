@@ -2,7 +2,7 @@
 
 Drone gửi: tôi ở đâu, còn bao nhiêu pin, xong chặng chưa.
 Máy chủ trả lời: bay chặng nào, theo đường nào, vùng nào đang cấm.
-Mất sóng thì drone tự tính đường về trạm, vì lúc đó không hỏi máy chủ được.
+Mất sóng thì drone tự tính đường về trung tâm gần nhất, vì lúc đó không hỏi máy chủ được.
 """
 import hmac
 import time
@@ -15,7 +15,7 @@ import csdl
 import drone_ao
 import duong_bay
 import tham_so as ts
-from nhan_don import diem_gan_nhat, khoang_cach_m
+from nhan_don import TRUNG_TAM, diem_gan_nhat, khoang_cach_m
 
 cong = Blueprint("drone", __name__, url_prefix="/api/drone")
 
@@ -53,13 +53,13 @@ def nhan_tin(ma):
             if drone["chang"]:
                 return jsonify(loi="Drone ảo cùng mã đang bay, chờ nó về đã"), 409
             if not dang_bay and khoang_cach_m(vi_tri, diem_gan_nhat(vi_tri)["vi_tri"]) > ts.SAI_SO_TOI_NOI_M:
-                return jsonify(loi="Drone không đỗ ở trạm hay tủ nào"), 409
+                return jsonify(loi="Drone không đỗ ở trung tâm hay tủ nào"), 409
             ket_noi(drone, vi_tri, dang_bay)
         co_song_lai = drone["mat_song"]
         drone["nghe_luc"], drone["mat_song"] = time.monotonic(), False
         drone["vi_tri"], drone["pin"] = vi_tri, pin
 
-        chang = drone["chang"][0] if drone["chang"] else None
+        chang = chang_dang_bay(drone)
         if chang and dang_bay:
             chang["cho_giay"] = 0
         toi_noi = chang and khoang_cach_m(vi_tri, chang["toi"]["vi_tri"]) < ts.SAI_SO_TOI_NOI_M
@@ -74,23 +74,28 @@ def nhan_tin(ma):
         return jsonify(tra_loi(drone))
 
 
+def chang_dang_bay(drone):
+    """Chặng drone phải bay lúc này. None nếu không có việc, hoặc đang ở trung tâm chờ shipper mang hàng tới."""
+    return drone["chang"][0] if drone["chang"] and not drone_ao.cho_hang(drone) else None
+
+
 def ket_noi(drone, vi_tri, dang_bay):
     """Drone thật vừa bật lên: thay cho drone ảo cùng mã."""
     drone["that"] = True
     drone["dang_o"] = diem_gan_nhat(vi_tri)["ma"]
-    if dang_bay:        # máy chủ vừa khởi động lại trong lúc nó đang bay: gọi về trạm
+    if dang_bay:        # máy chủ vừa khởi động lại trong lúc nó đang bay: gọi về trung tâm
         drone["ban"], drone["don"] = True, {"so": None, "giay": 0, "xong": True}
-        drone["chang"] = [chang_bay.chang_moi("Quay về trạm", chon_drone.TRAM, 0, vi_tri, dang_bay=True)]
+        drone["chang"] = [chang_bay.chang_moi("Quay về trung tâm", diem_gan_nhat(vi_tri, TRUNG_TAM), 0, vi_tri, dang_bay=True)]
 
 
 def tra_loi(drone):
     """Việc cần làm tiếp. Không có chặng nào thì drone đỗ yên."""
-    chang = drone["chang"][0] if drone["chang"] else None
+    chang = chang_dang_bay(drone)
     return {
         "ha_canh_ngay": drone["hong"],
         "chang": chang and {"ma": chang["ma"], "ban": chang["ban"], "viec": chang["ten"], "toi": chang["toi"]["ma"], "kg": chang["kg"],
                             "do_cao_m": ts.DO_CAO_BAY_M, "duong": chang["duong"]},
-        "tram": chon_drone.TRAM["vi_tri"],
+        "tram": diem_gan_nhat(drone["vi_tri"], TRUNG_TAM)["vi_tri"],
         "vung_cam": [{"tam": v["tam"], "ban_kinh_m": v["ban_kinh_m"]} for v in duong_bay.VUNG_CAM],
     }
 

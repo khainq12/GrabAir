@@ -16,7 +16,7 @@ import may_chu
 import mo_tu
 import tan_nha
 import tham_so as ts
-from nhan_don import DIEM, khoang_cach_m
+from nhan_don import TRUNG_TAM, TU, khoang_cach_m
 from test_drone_ao import AEON, BENH_VIEN, PTIT, bay_het, dat_don, dat_lai, don_cuoi  # noqa: F401
 
 
@@ -27,6 +27,8 @@ def giao_xong(gui=PTIT, nhan=BENH_VIEN):
 
 
 def bay_ra(drone, giay=200):
+    if drone["don"]["cho_hang"] > 0:        # bỏ qua lúc chờ shipper, tính giây từ khi drone có hàng
+        da.hang_toi_trung_tam(drone["don"]["so"])
     for _ in range(giay):
         da.nhich(drone, 1)
 
@@ -193,7 +195,7 @@ def test_mat_song_lau_thi_tu_ve_tram_va_nho_shipper():
     bay_ra(drone)
     drone["mat_song"] = True
     bay_het(drone)
-    assert drone["dang_o"] == PTIT["ma"] and don_cuoi()["trang_thai"] == "Chuyển cho shipper"
+    assert drone["dang_o"] in cd.MA_TRUNG_TAM and don_cuoi()["trang_thai"] == "Chuyển cho shipper"
     assert don_cuoi()["ly_do"] == "mất sóng" and drone["ban"]        # còn mất sóng thì chưa nhận đơn
 
 
@@ -202,9 +204,9 @@ def test_yeu_pin_thi_quay_ve():
     bay_ra(drone, 180)
     drone["pin"] = 30
     da.nhich(drone, 1)
-    assert drone["chang"][0]["ten"] == "Quay về trạm"
+    assert drone["chang"][0]["ten"] == "Quay về trung tâm"
     bay_het(drone)
-    assert drone["dang_o"] == "T0" and drone["pin"] >= 0 and don_cuoi()["ly_do"] == "yếu pin"
+    assert drone["dang_o"] in cd.MA_TRUNG_TAM and drone["pin"] >= 0 and don_cuoi()["ly_do"] == "yếu pin"
 
 
 def test_khong_ve_noi_tram_thi_ha_o_tu_gan_nhat():
@@ -225,7 +227,7 @@ def test_gan_het_sach_pin_thi_ha_tai_cho():
     da.nhich(drone, 1)
     assert drone["hong"] and drone["ban"] and not drone["chang"]
     da.nhich(drone, 1000)
-    assert drone["pin"] == 1                # không tự sạc ngoài trạm
+    assert drone["pin"] == 1                # không tự sạc ngoài trung tâm
 
 
 def test_vung_cam_dat_trung_drone_thi_no_bay_ra():
@@ -244,7 +246,7 @@ def test_400_chuyen_ngau_nhien_co_su_co_khong_lan_nao_bay_khi_het_pin(monkeypatc
         da.dat_lai()
         for d in cd.DRONE:
             d["pin"], d["ban"] = rd.uniform(50, 100), False
-        drone, _ = dat_don(*rd.sample(DIEM, 2), rd.uniform(0.1, 1.5))
+        drone, _ = dat_don(rd.choice(TRUNG_TAM), rd.choice(TU), rd.uniform(0.1, 2.5))
         if not drone:
             continue
         luc, loai = rd.randint(1, 600), rd.choice(["pin", "song", "cam", "ca ba"])

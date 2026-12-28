@@ -1,15 +1,14 @@
 """PHẦN 5B. SỰ CỐ: yếu pin, mất sóng, bị chặn đường thì làm gì?
 
-Luật chung: chờ một chút, không được thì về trạm, không về nổi thì hạ ở tủ gần nhất,
+Luật chung: chờ một chút, không được thì về trung tâm gần nhất, không về nổi thì hạ ở tủ gần nhất,
 không tới nổi tủ nào thì hạ cánh tại chỗ và gọi người.
 """
 import chang_bay
-import chon_drone
 import csdl
 import tham_so as ts
-from nhan_don import DIEM, khoang_cach_m
+from nhan_don import DIEM, TRUNG_TAM, khoang_cach_m
 
-KHAN_CAP = ("Quay về trạm", "Hạ cánh tạm")
+KHAN_CAP = ("Quay về trung tâm", "Hạ cánh tạm")
 
 
 def pin_con_lai(pin, cac_chang):
@@ -65,10 +64,11 @@ def doi_ke_hoach(drone, don, ly_do):
         drone["chang"], drone["don"], drone["ban"] = [], None, drone["mat_song"]
         return
 
-    # Đang bay: thử về trạm trước, rồi tới các điểm từ gần tới xa
-    gan_truoc = sorted(DIEM, key=lambda d: khoang_cach_m(drone["vi_tri"], d["vi_tri"]))
-    for diem, can_con in [(chon_drone.TRAM, ts.PIN_BAO_DONG)] + [(d, 0) for d in gan_truoc]:
-        moi = chang_bay.chang_moi("Quay về trạm" if diem is chon_drone.TRAM else "Hạ cánh tạm",
+    # Đang bay: thử về các trung tâm trước, rồi tới mọi điểm, từ gần tới xa
+    def xa(diem):
+        return khoang_cach_m(drone["vi_tri"], diem["vi_tri"])
+    for diem, can_con in [(d, ts.PIN_BAO_DONG) for d in sorted(TRUNG_TAM, key=xa)] + [(d, 0) for d in sorted(DIEM, key=xa)]:
+        moi = chang_bay.chang_moi("Quay về trung tâm" if diem in TRUNG_TAM else "Hạ cánh tạm",
                                   diem, chang["kg"], drone["vi_tri"], dang_bay=True)
         if moi["duong"] and pin_con_lai(drone["pin"], [moi]) >= can_con:
             drone["chang"] = [moi]

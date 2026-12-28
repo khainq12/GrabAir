@@ -73,8 +73,9 @@ def hoi_thu():
         return jsonify(loi="Thiếu hoặc sai dữ liệu"), 400
     with drone_ao.KHOA:
         kq = dieu_phoi.xet_don(*d)
-    return jsonify(giao_duoc=kq["nhan"], ly_do=ly_do_tu_choi(kq), phut=kq["phut_bay"] if kq["nhan"] else None,
-                   nhan_tai=kq["noi_nhan"]["ten"])
+    return jsonify(giao_duoc=kq["nhan"], ly_do=ly_do_tu_choi(kq), phut=kq["phut_tong"] if kq["nhan"] else None,
+                   phut_shipper=kq["phut_shipper"] if kq["nhan"] else None, phut_bay=kq["phut_bay"] if kq["nhan"] else None,
+                   trung_tam=kq["noi_gui"]["ten"], nhan_tai=kq["noi_nhan"]["ten"])
 
 
 @cong.post("/don")
@@ -158,6 +159,8 @@ def phut_con_lai(drone):
     for chang in drone["chang"]:
         if chang["duong"] is None:
             return None
+        if chang["ten"] == "Đang giao":                 # drone tới sớm thì cũng phải chờ shipper mang hàng tới
+            giay = max(giay, drone["don"]["cho_hang"])
         met = sum(khoang_cach_m(a, b) for a, b in zip(chang["duong"], chang["duong"][1:]))
         giay += max(0, chang["cho_giay"]) + met / ts.TOC_DO_M_GIAY
         if chang["ten"] == "Đang giao":
@@ -168,14 +171,15 @@ def phut_con_lai(drone):
 def tom_tat(don):
     """Những gì đối tác được biết về một đơn."""
     kq = {"ma_don": don["ma_don_ben_ho"], "so_don": don["so"], "trang_thai": don["trang_thai"], "ly_do": don["ly_do"],
-          "tu_gui": don["tu"], "tu_nhan": don["den"], "o_tu": don["so_o"], "drone": don["drone"],
+          "trung_tam": don["tu"], "tu_nhan": don["den"], "o_tu": don["so_o"], "drone": don["drone"],
           "han_lay": don["han_lay"] and str(don["han_lay"]), "da_gia_han": don["da_gia_han"],
           "tan_nha": don["tan_nha"], "vi_tri_drone": None, "phut_con_lai": None,
           "qr": [{"cua": q["ho_ten"], "vai_tro": q["vai_tro"], "ma": q["ma_qr"]} for q in don["quyen"]
                  if q["vai_tro"] != "nhan_vien"]}         # QR của nhân viên mình thì không đưa cho họ
     for m in chon_drone.DRONE:
-        if m.get("don") and m["don"]["so"] == don["so"] and don["trang_thai"] == "Đang đi giao":
+        if m.get("don") and m["don"]["so"] == don["so"] and don["trang_thai"] in ("Shipper đang lấy hàng", "Đang đi giao"):
             kq["vi_tri_drone"], kq["phut_con_lai"] = m["vi_tri"], phut_con_lai(m)
+            kq["phut_shipper"] = round(m["don"]["cho_hang"] / 60, 1)           # shipper còn chừng này phút phải tới trung tâm
     return kq
 
 

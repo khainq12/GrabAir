@@ -9,9 +9,10 @@ import drone_ao as da
 import duong_bay
 import may_chu
 import tham_so as ts
-from nhan_don import DIEM, khoang_cach_m, kiem_tra_don
+from nhan_don import DIEM, TRUNG_TAM, TU, khoang_cach_m, kiem_tra_don
 
-PTIT, BENH_VIEN, AEON, YEN_NGHIA = DIEM
+PTIT, BENH_VIEN, AEON, YEN_NGHIA = DIEM[:4]
+VAN_PHU = DIEM[4]
 
 
 @pytest.fixture(autouse=True)
@@ -51,24 +52,25 @@ def bay_het(drone, moi_nhip=lambda: None, toi_da=100_000):
     raise AssertionError("bay mãi không xong")
 
 
-def test_ca_chuyen_dung_thoi_gian_dung_pin_va_ve_tram():
+def test_ca_chuyen_dung_thoi_gian_dung_pin_va_ve_trung_tam():
+    cd.DRONE[0]["pin"] = 100        # đầy sẵn thì lúc chờ shipper không sạc thêm, dễ so
     drone, kq = dat_don()
     pin_dau = drone["pin"]
     assert drone["ban"]
     bay_het(drone)
     don = don_cuoi()
-    assert don["trang_thai"] == "Chờ lấy" and not drone["ban"] and drone["dang_o"] == PTIT["ma"]
-    assert don["phut_giao"] == pytest.approx(kq["phut_bay"], abs=0.1)
+    assert don["trang_thai"] == "Chờ lấy" and not drone["ban"] and drone["dang_o"] == cd.ve_dau(BENH_VIEN)["ma"]
+    assert don["phut_giao"] == pytest.approx(kq["phut_tong"], abs=0.1)
     assert pin_dau - drone["pin"] == pytest.approx(kq["drone"]["pin_can"], abs=0.01)
 
 
 def test_drone_o_xa_thi_bay_toi_lay_truoc():
-    drone, _ = dat_don(gui=BENH_VIEN, nhan=AEON)
-    assert [c["ten"] for c in drone["chang"]] == ["Đang giao", "Về trạm"]      # Drone 3 ở sẵn bệnh viện
+    drone, _ = dat_don(gui=VAN_PHU, nhan=AEON)
+    assert [c["ten"] for c in drone["chang"]] == ["Đang giao", "Về trung tâm"]      # Drone 3 ở sẵn Văn Phú
     da.dat_lai()
     cd.DRONE[2]["ban"] = True
-    drone, _ = dat_don(gui=BENH_VIEN, nhan=AEON)
-    assert [c["ten"] for c in drone["chang"]] == ["Tới lấy hàng", "Đang giao", "Về trạm"]
+    drone, _ = dat_don(gui=VAN_PHU, nhan=AEON)
+    assert [c["ten"] for c in drone["chang"]] == ["Tới lấy hàng", "Đang giao", "Về trung tâm"]
 
 
 def test_hai_don_lien_tiep_dung_hai_drone_khac_nhau():
@@ -82,14 +84,14 @@ def test_150_chuyen_ngau_nhien_them_vung_cam_giua_chung_van_tranh_duoc(monkeypat
     for _ in range(150):
         monkeypatch.setattr(duong_bay, "VUNG_CAM", [])
         da.dat_lai()
-        gui, nhan = rd.sample(DIEM, 2)
-        drone, _ = dat_don(gui, nhan, rd.uniform(0.1, 1.5))
+        gui, nhan = rd.choice(TRUNG_TAM), rd.choice(TU)
+        drone, _ = dat_don(gui, nhan, rd.uniform(0.1, 2.5))
         if not drone:
             continue
         for _ in range(rd.randint(1, 500)):
             da.nhich(drone, 1)
         vung = {"tam": [rd.uniform(20.950, 20.990), rd.uniform(105.747, 105.787)], "ban_kinh_m": rd.uniform(100, 500)}
-        if rd.random() < 0.3:       # thỉnh thoảng đè hẳn lên một trạm hoặc tủ để chặn hết đường
+        if rd.random() < 0.3:       # thỉnh thoảng đè hẳn lên một trung tâm hoặc tủ để chặn hết đường
             vung["tam"] = rd.choice(DIEM)["vi_tri"]
         duong_bay.VUNG_CAM.append(vung)
         da.tinh_lai_duong()
@@ -138,8 +140,8 @@ def test_qua_may_chu():
     assert web.get("/trang-thai").json["don"][0]["trang_thai"] == "Đã huỷ"
 
 
-def test_do_o_tram_thi_sac_day_100_thi_dung():
-    drone = cd.DRONE[1]             # Drone 2, 40%, đang ở trạm
+def test_do_o_trung_tam_thi_sac_day_100_thi_dung():
+    drone = cd.DRONE[1]             # Drone 2, 40%, đang ở trung tâm
     da.nhich(drone, 10 * 60)        # 10 phút
     assert drone["pin"] == pytest.approx(40 + 10 * ts.PIN_SAC_MOI_PHUT)
     da.nhich(drone, 10_000)
@@ -147,7 +149,8 @@ def test_do_o_tram_thi_sac_day_100_thi_dung():
 
 
 def test_do_o_tu_thi_khong_sac():
-    drone = cd.DRONE[3]             # Drone 4, đang ở tủ AEON
+    drone = cd.DRONE[3]
+    drone["dang_o"] = "T2"          # tủ AEON
     da.nhich(drone, 10_000)
     assert drone["pin"] == 60
 

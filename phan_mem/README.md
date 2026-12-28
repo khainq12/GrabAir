@@ -16,11 +16,17 @@ Hai chương trình mẫu, mở thêm mỗi cái một cửa sổ:
     python mau/ung_dung_doi_tac.py     # đóng vai ứng dụng đối tác, mở http://localhost:5001
     python mau/may_drone.py D1         # đóng vai máy tính trên Drone 1, tắt đi là mất sóng
 
+## Một đơn đi thế nào
+
+Khách đặt ở ứng dụng quen dùng -> shipper lấy hàng ở cửa hàng -> đưa tới trung tâm -> drone bay tới tủ gần khách -> khách quét QR lấy hàng, hoặc nhờ shipper mang tận nhà. Hàng không nằm sẵn trong kho của GrabAir.
+
+Có nhiều trung tâm. Máy chọn trung tâm đưa hàng tới tủ sớm nhất, tính cả giờ chạy xe lẫn giờ bay. Drone giao xong thì về trung tâm gần tủ nhất.
+
 ## Các phần
 
 | Phần | Trả lời câu hỏi | File | Trạng thái |
 |---|---|---|---|
-| 1. Nhận đơn | Đơn này drone giao được không? | `nhan_don.py` | Xong |
+| 1. Nhận đơn | Đơn này drone giao được không, qua trung tâm nào? | `nhan_don.py` | Xong |
 | 2. Đường bay | Bay đường nào để tránh vùng cấm? | `duong_bay.py` | Xong |
 | 3. Chọn drone | Chiếc nào đi, đủ pin không? | `chon_drone.py` | Xong |
 | 4. Drone ảo và bản đồ theo dõi | Drone đang ở đâu? | `drone_ao.py` | Xong |
@@ -36,7 +42,7 @@ Mọi con số đổi được nằm trong `tham_so.py`. Cách nối và việc 
 
 ## Dữ liệu
 
-Vị trí trạm và tủ là ví dụ quanh Hà Đông, chưa xin chỗ đặt. Vùng cấm trong `du_lieu/vung_cam.json` cũng là ví dụ, không phải bản đồ cấm bay chính thức. Đường và sông hồ: © OpenStreetMap contributors (ODbL).
+Vị trí trung tâm và tủ là ví dụ quanh Hà Đông, chưa xin chỗ đặt. Vùng cấm trong `du_lieu/vung_cam.json` cũng là ví dụ, không phải bản đồ cấm bay chính thức. Đường và sông hồ: © OpenStreetMap contributors (ODbL).
 
 ## Sơ đồ CSDL
 
@@ -47,7 +53,7 @@ erDiagram
   doi_tac ||--o{ nguoi_dung : "có tài khoản"
   nguoi_dung ||--o{ don_hang : "nhận"
   drone ||--o{ don_hang : "chở"
-  diem ||--o{ don_hang : "nơi gửi"
+  diem ||--o{ don_hang : "trung tâm"
   diem ||--|{ o_tu : "có các ô"
   o_tu ||--o{ don_hang : "giữ hàng"
   don_hang ||--o| giao_tan_nha : "đặt thêm"
