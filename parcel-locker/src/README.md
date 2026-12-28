@@ -17,10 +17,13 @@ Trong `src/preview`, dùng Node.js 22 trở lên để đóng gói [mô hình 3D
 ```sh
 npm ci
 node make.cjs
+node delivery.cjs
 node test-motion.mjs
 node sweep.mjs
 node test-fold.mjs
 ```
+
+`make.cjs` dựng tủ R0. `delivery.cjs` dựng [chuyến giao nhận giữa hai tủ](../Giao-nhan.html) từ cùng dữ liệu hình học, có thêm khay phủ kín, tấm chữ U và drone minh họa.
 
 - `test.py` kiểm tra các tư thế rời rạc. `check_lift.py` kiểm tra đầu vít, đệm, hành trình con trượt và đầu trục lắp puly. `check_slots.py` đo hai khe trên STEP. `coverage_check.py` kiểm tra phần đáy sau khi gấp.
 - `sweep.mjs` kiểm tra khoảng chuyển động tương đối của các khối bao ở sáu ngăn, cả hai chiều. Chốt và lỗ định vị, vít me và đai ốc, thanh răng và bánh răng là các cặp lắp ghép.

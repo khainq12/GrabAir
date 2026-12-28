@@ -15,6 +15,12 @@
 
 ## Khay và càng nâng
 
+[Mô phỏng giao nhận](../Giao-nhan.html) dùng phương án khay để duyệt. Chọn **Mặt đặt hộp** hoặc **Mặt dưới khay** để xem hai phía. Lớp phủ 1 mm che bốn lỗ chốt từ phía trên. Gờ hai bên và phía sau cao 12 mm, hai gờ phía cửa cao 5 mm. Tấm chữ U nằm dưới thanh kê.
+
+![Mặt đặt hộp và mặt dưới khay đề xuất](../docs/GA06-Khay.png)
+
+Các tệp STEP, DXF và BOM bên dưới vẫn theo R0. Cần thử khối lượng bì, độ rơ, độ bền gờ và cơ cấu khóa cửa trên mẫu thật. Drone và hai cụm servo trong mô phỏng minh họa trình tự bàn giao.
+
 ![Trái là khay có đệm và tấm nối từ cửa. Phải là hai thanh kê và mặt càng khi tháo khay.](../docs/GA06-Seat.png)
 
 - [Tấm nối L18](DXF/L18.dxf) che khoảng trống từ cửa đến [khay L17](DXF/L17.dxf). Tám đệm vát dẫn hộp vào giữa và giữ bốn cạnh.
