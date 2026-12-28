@@ -90,7 +90,11 @@ class Hardware:
         g = sorted(samples)[2]
         if g < 0:
             return 'CHECK_ZERO', {}
-        return ('OVERWEIGHT' if g > MAX_G else 'WEIGHT'), {'parcel_mass_g': round(g)}
+        # Intake uses hundredths of a kg, with half steps rounded up.
+        # Keep the measured mass separate for flight-load checks.
+        intake_g = int((g + 5) / 10) * 10
+        state = 'OVERWEIGHT' if intake_g > MAX_G else 'WEIGHT'
+        return state, {'parcel_mass_g': g, 'intake_mass_g': intake_g}
 
     def pin_test(self, op, arg):
         # For unpowered logic harnesses only. No remote GPIO passthrough.

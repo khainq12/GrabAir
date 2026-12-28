@@ -187,6 +187,25 @@ class BridgeTest(unittest.TestCase):
         self.assertEqual(self.p.board.handle('GA1 0000000000000001 STATUS A1')[2],'BAD_COMMAND')
         self.assertEqual(self.p.board.handle('GA1 0000000000000001 STOP -')[2],'ID_CONFLICT')
 
+    def test_limit_over_usb(self):
+        with patch.dict(sys.modules,{'machine': SimpleNamespace(Pin=None,SoftI2C=None)}):
+            import hardware as hw
+        scale = hw.Hardware.__new__(hw.Hardware)
+        self.io.weight = scale.weight
+        timer = SimpleNamespace(ticks_ms=lambda:0, ticks_diff=lambda a,b:0, sleep_ms=lambda n:None)
+        with patch.object(hw,'time',timer), patch.multiple(hw.config,ZERO_COUNTS=100,COUNTS_PER_G=10,STABILITY_G=3):
+            for tag,(raw,code,grams) in enumerate([
+                (25099,'WEIGHT',2500), (25100,'WEIGHT',2500),
+                (25105,'WEIGHT',2500), (25149,'WEIGHT',2500),
+                (25150,'OVERWEIGHT',2510), (32100,'OVERWEIGHT',3200)
+            ],1):
+                scale.raw = lambda: raw
+                result = self.b.process(request(tag,'weigh'))
+                self.assertEqual(result['code'],code)
+                self.assertEqual(result['data']['parcel_mass_g'],(raw-100)/10)
+                self.assertEqual(result['data']['intake_mass_g'],grams)
+                self.assertEqual(result['executed'],code=='WEIGHT')
+
     def test_scale_and_input_polarity(self):
         with patch.dict(sys.modules,{'machine': SimpleNamespace(Pin=None,SoftI2C=None)}):
             import hardware as hw
@@ -195,7 +214,7 @@ class BridgeTest(unittest.TestCase):
         self.assertEqual(h.pin_test('LOCK_TEST','A1')[0],'TEST_DISABLED')
         timer=SimpleNamespace(ticks_ms=lambda:0,ticks_diff=lambda a,b:a-b,sleep_ms=lambda n:None)
         with patch.object(hw,'time',timer),patch.multiple(hw.config,ZERO_COUNTS=100,COUNTS_PER_G=2,STABILITY_G=3):
-            for raw,expect in [(5100,'WEIGHT'),(5101,'OVERWEIGHT'),(90,'CHECK_ZERO')]:
+            for raw,expect in [(5100,'WEIGHT'),(5101,'WEIGHT'),(5110,'OVERWEIGHT'),(90,'CHECK_ZERO')]:
                 h.raw=lambda:raw
                 self.assertEqual(h.weight()[0],expect)
             h.raw=iter([102,104,104,118,106]).__next__

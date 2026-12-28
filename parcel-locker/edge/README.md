@@ -18,7 +18,7 @@ mpremote connect /dev/ttyACM0 fs cp controller/boot.py controller/config.py cont
 
 Reset không giữ KEY. [USB VCP](https://docs.micropython.org/en/latest/library/pyb.USB_VCP.html) dùng dòng ASCII kết thúc LF. Thử `GA1 0123456789abcdef PING -` trên một cổng duy nhất. Phản hồi dự kiến là `["0123456789abcdef","OK","PONG",{"mode":"bench","board":"F411CE"}]`. PING chỉ kiểm tra giao tiếp. STATUS cần ba MCP23017. Các bit theo thứ tự INPUTS trong [pins.py](../controller/pins.py). Bốn bit feet lần lượt là LF, LR, RF, RR.
 
-Để cân, đặt khay L17 trống đúng vị trí trên X04. Ghi ZERO_COUNTS từ hx_raw. Tính COUNTS_PER_G bằng chênh lệch số đếm chia cho khối lượng chuẩn tính theo gam. Đặt STABILITY_G theo độ phân tán đã đo trong [config.py](../controller/config.py). Kiểm tra từng khay. Nếu bì khác nhau đáng kể, cần quản lý bì theo từng khay trước khi sử dụng. Giới hạn kiện 2500 g gồm hộp. Load cell 5 kg chịu cả khay và gá.
+Để cân, đặt khay L17 trống đúng vị trí trên X04. Ghi ZERO_COUNTS từ hx_raw. Tính COUNTS_PER_G bằng chênh lệch số đếm chia cho khối lượng chuẩn tính theo gam. Đặt STABILITY_G theo độ phân tán đã đo trong [config.py](../controller/config.py). Kiểm tra từng khay. Nếu bì khác nhau đáng kể, cần quản lý bì theo từng khay trước khi sử dụng. [Ngưỡng nhận kiện](../docs/interfaces.md#khối-lượng-kiện) là 2,50 kg cả hộp sau khi làm tròn đến 0,01 kg. Load cell 5 kg chịu cả khay và gá.
 
 ## Dịch vụ Pi
 

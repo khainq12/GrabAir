@@ -18,6 +18,7 @@ Trong `src/preview`, dùng Node.js 22 trở lên để đóng gói [mô hình 3D
 npm ci
 node make.cjs
 node delivery.cjs
+node locker-app.cjs
 node test-motion.mjs
 node sweep.mjs
 node test-fold.mjs
@@ -29,4 +30,6 @@ node test-fold.mjs
 - `sweep.mjs` kiểm tra khoảng chuyển động tương đối của các khối bao ở sáu ngăn, cả hai chiều. Chốt và lỗ định vị, vít me và đai ốc, thanh răng và bánh răng là các cặp lắp ghép.
 - `test-fold.mjs` kiểm tra đường đi của lưỡi gài qua rãnh. Mô hình giả định nếp gấp lý tưởng, chưa tính biến dạng bìa, độ võng và sai số lắp.
 
-Giấy phép MIT của Three.js nằm trong tệp HTML.
+Lệnh node locker-app.cjs dựng [tủ và ứng dụng](../Tu-va-app.html). Ba cảnh dùng chung hình học với chuyến giao nhận. Hai mã QR là dữ liệu mẫu. Đầu đọc ảo giải mã ảnh điện thoại của người gửi bằng jsQR. Ứng dụng, cân và máy chủ được mô phỏng cục bộ.
+
+Các tệp HTML chứa giấy phép của Three.js và, khi dùng, jsQR.

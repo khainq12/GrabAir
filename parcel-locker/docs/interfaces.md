@@ -12,7 +12,9 @@
 
 Giới hạn thiết kế của tủ là **2,5 kg mỗi kiện**, gồm hàng, hộp và toàn bộ bao bì. Cân E33 có thang đo 5 kg tính cả khay và phần gá. Khi cân, trừ khối lượng khay và gá, giữ nguyên khối lượng bao bì.
 
-Đề xuất tủ gửi `parcel_mass_g` theo gam cho FMS. Nếu kết quả sau trừ bì vượt 2500 g, tủ báo `overweight` và không đưa kiện lên nóc. Nếu chưa cân được hoặc số đo chưa ổn định, tủ giữ kiện và chờ kiểm tra. FMS chỉ phân chuyến khi kiện nằm trong cả giới hạn của tủ và giới hạn tải đã xác nhận của drone trên tuyến.
+Sau khi trừ bì, tủ giữ số đo ổn định theo gam trong `parcel_mass_g`. Để xét nhận kiện, tủ làm tròn đến 0,01 kg, từ 5 g trở lên làm tròn lên. Trường `intake_mass_g` chứa kết quả theo gam. Ví dụ, tủ nhận 2.500,5 g vì làm tròn thành 2,50 kg. Từ 2.505 g, kết quả là 2,51 kg và tủ báo `OVERWEIGHT`. Khi số cân chưa ổn định, tủ chờ kiểm tra.
+
+FMS cần dùng `parcel_mass_g` trước khi làm tròn để kiểm tra tải thực của drone và tuyến bay. Kết quả nhận kiện của tủ chưa xác nhận đủ điều kiện bay.
 
 ## Luồng đề xuất
 

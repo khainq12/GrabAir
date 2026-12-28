@@ -1,25 +1,25 @@
 # Tủ giao nhận GrabAir
 
-[Tủ 6 ngăn](cad/README.md) là điểm trung chuyển giữa người dùng và drone. Người gửi có thể để hàng trước khi drone đến. Người nhận lấy hàng sau khi drone rời bệ.
+[Tủ 6 ngăn](cad/README.md) nhận kiện từ cửa hàng, chuyển lên drone và giữ hàng cho đến khi người nhận đến lấy. Mỗi kiện tối đa **2,50 kg cả hộp**.
 
-[Mô phỏng trọn chuyến](Giao-nhan.html) · Tải tệp HTML về máy, mở bằng trình duyệt rồi bấm **Chạy**.
+[Tải mô phỏng tủ và ứng dụng](Tu-va-app.html?raw=1) · [Toàn tuyến giữa hai tủ](Giao-nhan.html) · [Từng góc nhìn](docs/demo/README.md)
 
 ## Gửi hàng
 
-Người gửi đặt [hộp](BOX/README.md) vào ngăn được chỉ định rồi đóng cửa.
+Người gửi đưa mã QR đến đầu đọc, đặt [hộp](BOX/README.md) vào ngăn vừa mở rồi đóng cửa. Khi kiện đạt yêu cầu, thang nâng đưa khay lên bệ. Hai móc dưới drone kẹp vào hai khe trên hộp.
 
-![Đặt kiện vào ngăn A3](docs/demo/01-drop-off.gif)
-
-Thang nâng lấy khay, cân kiện và đưa lên bệ. Hai servo dưới bụng drone đưa móc vào hai khe bên hông hộp. Khay hạ xuống, drone mang kiện đến trạm giao.
-
-![Chuyển kiện từ ngăn lên drone](docs/demo/02-locker-to-drone.gif)
+![Người gửi quét mã, đặt kiện vào B2 và drone lấy hàng](docs/demo/gui.gif)
 
 ## Nhận hàng
 
-Drone chỉnh hướng trước khi chạm bệ. Sau khi [căn tâm](cad/README.md#căn-tâm), thang nâng đưa khay lên đỡ hộp. Drone nhả hai móc rồi thang đưa kiện về ngăn.
+Drone [căn tâm](cad/README.md#căn-tâm) trên bệ rồi nhả hộp xuống khay. Thang đưa kiện về ngăn. Người nhận đưa mã QR trên điện thoại đến đầu đọc để mở cửa và lấy hàng.
 
-![Chuyển kiện từ drone vào ngăn](docs/demo/03-drone-to-locker.gif)
+![Drone giao kiện, người nhận quét mã và lấy hàng từ B2](docs/demo/nhan.gif)
 
-Người nhận quét mã QR. Sau khi [hệ thống xác thực](docs/README.md), tủ mở đúng ngăn để người nhận lấy hàng và đóng cửa.
+## Kiện quá tải
 
-![Nhận kiện ở ngăn B2](docs/demo/04-pick-up.gif)
+Cân trên càng nâng đo được **3,20 kg**, vượt giới hạn 0,70 kg. Tủ hạ khay, thu càng rồi mở lại ngăn B2 để người gửi lấy lại kiện. Cửa nóc vẫn đóng.
+
+![Tủ báo quá tải và trả kiện cho người gửi](docs/demo/qua-tai.gif)
+
+Các cảnh chạy ngoại tuyến. [Bộ điều khiển](docs/README.md) hiện mới kiểm tra điều kiện vận hành.
