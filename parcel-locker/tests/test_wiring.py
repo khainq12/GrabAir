@@ -40,11 +40,20 @@ class WiringTest(unittest.TestCase):
         self.assertFalse(any(r['To']=='E05.PB2' for r in wire))
         self.assertEqual([r['To'] for r in wire if r['Signal']=='LAN'],['E11.RJ45'])
         self.assertEqual(len([r for r in wire if r['Interface']=='E14']),4)
-        contacts=[r for r in wire if r['From'].startswith('L23.')]
-        self.assertEqual(len(contacts),12)
-        self.assertEqual({r['From'] for r in contacts},
-                         {'L23.'+slot+'.'+side for slot in hw['SLOTS'] for side in ('L','R')})
-        self.assertTrue(all(r['Status']=='HOLD' and r['To']=='UNASSIGNED' for r in contacts))
+        self.assertFalse(any(r['To']=='UNASSIGNED' for r in wire))
+        self.assertEqual(hw['AUX_ADDR'],0x23)
+        self.assertEqual(hw['SEATS'],tuple(zip(hw['SLOTS'],range(6))))
+        for i,slot in enumerate(hw['SLOTS']):
+            for side,port,k in [('L','A',i),('R','B',6+i)]:
+                src='L23.'+slot+'.'+side
+                dest='E16.4.CH%02d'%(k+1)
+                self.assertEqual([r['To'] for r in wire if r['From']==src+'.NO'],[dest+'.IN'])
+                self.assertEqual([r['From'] for r in wire if r['To']==src+'.COM'],['SENSOR_24V'])
+                self.assertEqual([r['To'] for r in wire if r['From']==dest+'.OUT'],['0x23.GP'+port+str(i)])
+        self.assertEqual(len({r['To'] for r in wire if r['To'].startswith('0x23.GP')}),14)
+        gates={r['Signal']:r['From'] for r in wire}
+        self.assertEqual((gates['BRAKE_REQ'],gates['WATCHDOG']),('0x23.GPA7','0x23.GPB7'))
+        self.assertEqual([r['To'] for r in wire if r['Signal'] in ('MCP4_A0','MCP4_A1','MCP4_A2')],['3V3','3V3','GND_LOGIC'])
 
 
 if __name__=='__main__':

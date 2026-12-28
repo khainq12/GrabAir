@@ -24,9 +24,9 @@ tab_x=(105.5,191.5)
 knee=124
 knuckle=knee+3*t+1  # nominal 1 mm clearance over three layers
 def floor_flaps():
- front=[(0,0),(5,136),(21,156),(95,156),(100.5,106),(196.5,106),(202,156),(276,156),(290,136),(295,0)]
- right=[(2,0),(9,64),(46,104.5),(127,104.5),(145,88),(215,88),(245,12),(245,0)]
- rear=[(2,0),(8,89),(48,127),(91,146),(102.5,146),(102.5,knee),(tab_x[0],knee),(tab_x[0],165),(111.5,173),(185.5,173),(tab_x[1],165),(tab_x[1],knee),(194.5,knee),(194.5,146),(206,146),(249,127),(289,89),(295,0)]
+ front=[(0,0),(5,136),(21,156),(95,156),(100.5,120),(196.5,120),(202,156),(276,156),(290,136),(295,0)]
+ right=[(2,0),(2,10),(92,102),(100,105.5),(158,105.5),(183,91),(245,16),(245,0)]
+ rear=[(2,0),(2,7),(87,110),(95,120),(99,123),(103,124),(105.5,124),(105.5,134),(105.5,165),(115.5,173),(181.5,173),(191.5,165),(191.5,134),(191.5,124),(194,124),(198,123),(202,120),(210,110),(295,7),(295,0)]
  left=[(b-u,v) for u,v in reversed(right)]
  left[-1]=(b,0)
  return front,right,rear,left
@@ -34,12 +34,12 @@ def folded_floor():
  # Solid folded layers on the inner footprint. Fold radii are not modelled.
  maps=[lambda u,v:(u,v),lambda u,v:(a-v,u),lambda u,v:(a-u,b-v),lambda u,v:(v,b-u)]
  def fit(points):return [(t+x*(BOX[0]-2*t)/a,t+y*(BOX[1]-2*t)/b) for x,y in points]
- fs=list(floor_flaps());f=fs[2];fs[2]=f[:6]+f[12:]
+ fs=list(floor_flaps());f=fs[2];fs[2]=f[:7]+f[13:]
  layers=[(z,fit([fn(u,v) for u,v in fl]),t) for fn,fl,z in zip(maps,fs,floor_z)]
  def tail(points):return fit([maps[2](u,v) for u,v in points])
  x0,x1=tab_x
  layers.append((t,tail([(x0,knee-t),(x1,knee-t),(x1,knee),(x0,knee)]),knuckle-knee-t))
- tip=[(x,knee+d-knuckle) for x,d in f[7:11]]
+ tip=[(x,knee+d-knuckle) for x,d in f[8:12]]
  layers.append((knuckle-knee,tail([(x0,knee-t)]+tip+[(x1,knee-t)]),t))
  return layers
 def outline():

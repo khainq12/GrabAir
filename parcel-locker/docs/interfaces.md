@@ -16,15 +16,20 @@ Sau khi trừ bì, tủ giữ số đo ổn định theo gam trong `parcel_mass_
 
 FMS cần dùng `parcel_mass_g` trước khi làm tròn để kiểm tra tải thực của drone và tuyến bay. Kết quả nhận kiện của tủ chưa xác nhận đủ điều kiện bay.
 
-## Luồng đề xuất
+## Hai chặng của một đơn
 
-1. Tại trạm nhận của cửa hàng, FMS gửi `reserve_inbound`. Tủ cấp ngăn trống và trả `slot_reserved`. Tủ xác nhận khóa và có kiện rồi trả `parcel_stored`.
-2. Drone đáp. Tủ đợi xác nhận cánh dừng và cảm biến tại chỗ hợp lệ mới căn tâm. Khi đủ điều kiện, tủ đưa khay lên và báo `parcel_presented`. Chỉ hạ khay sau khi xác nhận hai móc và chuyển tải. Lỗi chuyển tải phải được xử lý tại chỗ.
-3. Tại trạm giao, tủ xác nhận có ngăn trống. Khay đỡ tải, tủ báo `tray_support_confirmed`. Drone nhả móc và báo trạng thái từng bên. Tủ nhận kiện và trả `parcel_stored` sau khi lưu đúng ngăn.
-4. Tại cả hai trạm, tủ chỉ báo `deck_clear` khi khay đã rút, hai cánh đã đóng và bốn thanh đã thu. Drone tự kiểm điều kiện cất cánh.
-5. FMS xác thực QR, gửi `pickup_authorized` cho đúng ngăn. Tủ chỉ trả `picked_up` sau khi đã xác nhận ngăn trống và cửa khóa lại. Không có sạc trên tủ.
+| Bước | Lệnh FMS → Pi | Phản hồi cần chờ |
+|---|---|---|
+| D1 đáp ở tủ gửi trước khi người gửi đến | `auto_ship` | Sau khi căn tâm, tủ báo `WAIT_QR` |
+| Người gửi quét QR, FMS xác thực | `drop_confirmed` | Mở ngăn, chờ khóa, cân. Kiện quá tải trả về cùng ngăn |
+| D1 kẹp kiện | `transfer_confirmed` khi tủ báo `HANDOFF` và hai móc đã giữ kiện | Tủ kiểm tra chuyển tải, thu khay, đóng nóc, trả khay rồi báo `COMPLETE`. D1 bay về trạm |
+| D2 mang kiện từ trạm đến tủ nhận | `auto_receive` | Tủ đưa khay lên đỡ và báo `HANDOFF` |
+| D2 đã nhả cả hai móc | `transfer_confirmed` | Kiểm tra tải và lưu kiện. Chờ `COMPLETE` trước khi cho D2 rời bệ |
+| Khách quét mã sau khi D2 rời đi | `auto_pickup` | Ngăn trống và cửa khóa lại |
 
-Mỗi sự kiện cần có `event_id`, `station_id`, `order_id`, `slot_id`, `timestamp_utc`, `type`, `fault`. Bổ sung `drone_id` và `transfer_id` khi bàn giao. Xử lý trùng bằng ID, không chạy lại lệnh cũ sau mất mạng. App không điều khiển trực tiếp chân I/O. Mất tín hiệu hoặc trạng thái bất nhất phải ngừng chuyển tiếp và kiểm tra tại chỗ. Dừng khẩn và chống rơi độc lập với kết nối.
+Hai chặng dùng cùng `order_id`, khác `drone_id`, `station_id`, `transfer_id` và `event_id`. FMS chọn ngăn ở mỗi đầu. Tủ chỉ xử lý chặng tại chỗ. Không có thao tác trung chuyển trong mô phỏng.
+
+Pi chuyển tiếp xác nhận của FMS. F411 kiểm tra E35 và cân tại khay. Tín hiệu hai móc và quyền cất cánh thuộc phía drone và điều phối. Tủ không tự xác nhận các điều kiện đó. Nếu mất liên lạc, giữ trạng thái lỗi và kiểm tra tại chỗ.
 
 ## Phải chốt với hai thành viên trước khi chạy
 

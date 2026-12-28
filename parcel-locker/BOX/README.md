@@ -15,8 +15,8 @@
 ## Gấp đáy
 
 1. Dán hoặc ghim tai nối thân. Gập cánh có rãnh trước, tiếp theo là hai cánh bên.
-2. Dựng lưỡi rộng 86 mm, gập cánh cuối và đưa lưỡi qua rãnh 96 mm.
-3. Từ miệng hộp, gập đầu lưỡi lên cánh đầu tiên. Hai nếp gấp cách nhau 10 mm, phần chồng mí dài 22 mm.
+2. Gập lưỡi rộng 86 mm đến 105° để đưa qua rãnh 96 mm. Khép cánh cuối rồi đưa lưỡi về 90°.
+3. Từ miệng hộp, gập đầu lưỡi lên cánh đầu tiên. Hai nếp gấp cách nhau 10 mm, phần chồng mí dài 36 mm. Hai cánh bên vươn vào 105,5 mm, chạm mép lưỡi theo kích thước danh nghĩa. Bế thử để kiểm tra độ khít và độ nén bìa.
 
 ![Trình tự gấp hộp](IMG/Fold.gif)
 

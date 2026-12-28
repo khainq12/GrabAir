@@ -1,4 +1,6 @@
 """Controller contract shared between the devboard and host tests."""
+import config
+from cycle import Cycle, START, Fault
 from pins import MAX_G, AXES, SLOTS, INPUTS
 
 SIMPLE = ('PING', 'STATUS', 'WEIGH', 'STOP', 'CENTER', 'CLEAR')
@@ -19,6 +21,11 @@ def decode(line):
         return tag, op, arg
     if op == 'STEP_TEST' and any(arg == a[0] for a in AXES):
         return tag, op, arg
+    if (op in START and ((op=='AUTO_CENTER' and arg=='-') or
+                         (op!='AUTO_CENTER' and arg in SLOTS))):
+        return tag, op, arg
+    if op in ('POLL','TRANSFER','DROP_AUTH') and len(arg)==16 and all(c in '0123456789abcdef' for c in arg):
+        return tag,op,arg
     return tag, 'INVALID', '-'
 
 
@@ -27,43 +34,101 @@ class Controller:
         self.io = io
         self.seen = []
         self.stopped = False
+        self.cycle = None
+
+    def tick(self,delta):
+        if self.cycle and self.cycle.busy:
+            self.cycle.tick(delta)
+            if not self.cycle.busy and self.cycle.phase!='DONE':
+                self.stopped=True
+
+    def trip(self,reason):
+        self.stopped=True
+        if self.cycle and self.cycle.busy:
+            self.cycle.fail(reason)
+        else:
+            self.io.off()
+
+    def disconnect(self):
+        if self.cycle and self.cycle.busy:
+            self.trip('USB_LOST')
+        else:
+            self.io.off()
+
 
     def handle(self, line):
         fields = decode(line)
         if not fields:
             return None
         tag, op, arg = fields
+        c=self.cycle
+        if c and tag==c.tag:
+            if (op,arg)!=(c.op,c.slot):
+                return [tag,'ERR','ID_CONFLICT',{}]
+            return [tag,'OK','CYCLE',c.status()]
         for key, request, answer in self.seen:
             if key == tag:
                 if request != line:
                     return [tag, 'ERR', 'ID_CONFLICT', {}]
                 return answer
         try:
-            state, payload = self.run(op, arg)
+            state, payload = self.run(op, arg, tag)
         except Exception:
-            self.stopped = True
-            self.io.off()
+            self.trip('IO_FAULT')
             state, payload = 'IO_FAULT', {}
-        status = 'OK' if state in ('PONG','STATUS','SLOT','WEIGHT','STOPPED','PIN_TEST','PREFLIGHT') else 'ERR'
+        status = 'OK' if state in ('PONG','STATUS','SLOT','WEIGHT','STOPPED','PIN_TEST','PREFLIGHT','CYCLE') else 'ERR'
         answer = [tag, status, state, payload]
         if len(self.seen) >= 8:
             self.seen.pop(0)
         self.seen.append((tag, line, answer))
         return answer
 
-    def run(self, op, arg):
+    def run(self, op, arg, tag=None):
         if op == 'PING':
-            return 'PONG', {'mode':'bench', 'board':'F411CE'}
+            return 'PONG', {'mode':'auto' if config.AUTO_ENABLED else 'bench', 'board':'F411CE'}
         if op == 'INVALID':
             return 'BAD_COMMAND', {}
         if op == 'STOP':
-            self.stopped = True
-            self.io.off()
+            self.trip('STOPPED')
             return 'STOPPED', {}
+        if op in ('POLL','TRANSFER','DROP_AUTH'):
+            c=self.cycle
+            if not c or c.tag!=arg:
+                return 'NO_SUCH_CYCLE', {}
+            if op=='DROP_AUTH':
+                if not c.busy or c.phase!='WAIT_QR' or c.authorized:
+                    return 'NOT_WAITING', {}
+                c.authorized=True
+            if op=='TRANSFER':
+                if not c.busy or c.phase!='HANDOFF' or c.transferred:
+                    return 'NOT_WAITING', {}
+                c.transferred=True
+            c.lease=0
+            return 'CYCLE', c.status()
+        if self.cycle and self.cycle.busy:
+            if op=='STATUS':
+                return 'STATUS',self.cycle.status()
+            return 'BUSY', {}
+        if op in START:
+            if self.stopped:
+                return 'STOP_LATCHED', {}
+            if not config.AUTO_ENABLED:
+                return 'AUTO_DISABLED', {}
+            if config.ALLOW_PIN_TEST:
+                return 'TEST_MODE', {}
+            if op in ('AUTO_DROP','AUTO_SHIP','AUTO_SEND','AUTO_RECV') and (config.ZERO_COUNTS is None or
+                    not config.COUNTS_PER_G or not config.STABILITY_G or config.STABILITY_G<=0):
+                return 'UNCALIBRATED', {}
+            try:
+                self.cycle=Cycle(self.io,config.PROFILE,tag,op,arg)
+            except Fault as exc:
+                return str(exc), {}
+            self.tick(0)
+            return 'CYCLE',self.cycle.status()
         if op == 'STATUS':
             bits, feet = self.io.inputs()
             return 'STATUS', {'bits': bits, 'feet': feet, 'stopped': self.stopped,
-                              'mode': 'bench', 'max_g': MAX_G, 'hx_raw': self.io.raw()}
+                              'mode': 'auto' if config.AUTO_ENABLED else 'bench', 'max_g': MAX_G, 'hx_raw': self.io.raw()}
         if op == 'WEIGH':
             return self.io.weight()
         if self.stopped:
@@ -77,6 +142,9 @@ class Controller:
         if op in SLOT_COMMANDS:
             slot = {key: v[arg+'_'+key] for key in ('BOX', 'CLOSED', 'LOCKED')}
             if op == 'SLOT':
+                contacts=self.io.tray_contacts(arg)
+                if contacts is not None:
+                    slot['L23']=contacts
                 return 'SLOT', slot
             if not slot['CLOSED'] or not slot['LOCKED']:
                 return 'DOOR_UNSECURED', slot

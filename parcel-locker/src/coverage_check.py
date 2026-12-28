@@ -34,28 +34,31 @@ def verify_tuck():
  width=tab_x[1]-tab_x[0]
  assert len(creases())==14
  assert floor_z==(2*t,t,0,t)
- assert tab_x[0]>max(d for u,d in left) and a-tab_x[1]>max(d for u,d in right)
+ assert all(max(d for u,d in side)==105.5 for side in (left,right))
  assert notch-width==10 and sum(tab_x)==a
  assert all((x,knee) in rear for x in tab_x)
  assert max(d for u,d in rear)==bottom
- reach=hypot(knee,bottom-knee)
+ # Pre-bend by 105 degrees. Straighten the neck after the sweep.
+ bend=radians(105)
+ length=bottom-knee
+ reach=max(knee,hypot(knee+length*cos(bend),length*sin(bend)))
  assert reach+t/2<edge
  for i in range(901):
   angle=radians(i/10)
-  # Tongue pre-bent by 90 degrees during the swing. Check both ends.
-  for l in (0,bottom-knee):
-   d=knee*sin(angle)+l*cos(angle)
-   z=-knee*cos(angle)+l*sin(angle)
-   assert isclose(hypot(d,z),hypot(knee,l))
+  for l in (0,length):
+   d=knee*sin(angle)+l*sin(angle+bend)
+   z=-knee*cos(angle)-l*cos(angle+bend)
+   assert isclose(hypot(d,z),hypot(knee+l*cos(bend),l*sin(bend)))
    assert d+t/2<edge
   # Turn the tip inside only after the rear flap reaches horizontal.
   assert knuckle-knee+(bottom-knuckle)*cos(angle)>=floor_z[0]+t
  overlap=knee+(bottom-knuckle)-edge
- assert overlap==22 and b-2*flap==1
+ assert overlap==36 and b-2*flap==1
  assert knuckle-knee-floor_z[0]-t==1
  print('Ideal hinge path: notch',notch,'tongue',width,'edge minus sweep',round(edge-reach,2),'overlap',overlap,'mm')
 
 if __name__=='__main__':
  verify_tuck()
- assert openings()<46
+ assert openings(10)<1e-6
+ assert openings()<13
 

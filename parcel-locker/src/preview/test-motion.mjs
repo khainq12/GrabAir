@@ -24,10 +24,19 @@ for (let mode of ['dispatch','receive','center'])for(let slot of ['A1','A2','A3'
   if(v.carrying)assert.equal(v.bz,1550+v.alt);
   if(!v.align){
     const clock=i/20;
+    if(mode==='dispatch'&&clock<16){
+      const dt=clock-7;
+      if(dt<=0)assert.equal(v.x,0);
+      else assert(v.alt===0 && v.cx===1 && v.cy===1);
+      if(dt<=4)assert.equal(v.z,level-8);
+      if(dt>=4&&dt<=6)assert.equal(v.x,side);
+      if(dt>=6)assert.equal(v.z,level+8);
+    }else{
     if(clock<=4 || clock>=41)assert.equal(v.z,level-8);
     if(clock>=4&&clock<=6||clock>=39&&clock<=41)assert.equal(v.x,side);
     if(clock>=6&&clock<=9||clock>=36&&clock<=39)assert.equal(v.z,level+8);
     if(clock>=9&&clock<=36)assert.equal(v.x,0);
+    }
     if(clock===25)assert(v.bz===1550 && v.pz===1547 && v.z===1547);
   }
   if(Math.abs(v.x)>0.001)assert(Math.abs(v.z-[0,1160,740,320][+slot[1]])<=8.001);

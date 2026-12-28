@@ -5,6 +5,7 @@ import os
 import re
 import sqlite3
 import ssl
+import secrets
 import time
 from pathlib import Path
 
@@ -12,6 +13,10 @@ SLOTS = ('A1','A2','A3','B1','B2','B3')
 DIRECT = {'ping':'PING', 'status':'STATUS', 'weigh':'WEIGH', 'stop':'STOP', 'center':'CENTER', 'check_deck':'CLEAR'}
 TARGETED = {'slot_status':'SLOT', 'reserve_inbound':'RESERVE', 'pickup_authorized':'PICKUP',
             'prepare_dispatch':'DISPATCH', 'prepare_receive':'RECEIVE'}
+AUTO = {'auto_ship':'AUTO_SHIP', 'auto_dispatch':'AUTO_SEND', 'auto_receive':'AUTO_RECV',
+        'auto_pickup':'AUTO_PICK', 'auto_center':'AUTO_CENTER'}
+CONFIRM = {'drop_confirmed':('DROP_AUTH','WAIT_QR'), 'transfer_confirmed':('TRANSFER','HANDOFF')}
+CONTEXT = ('slot_id','order_id','transfer_id','drone_id')
 SAFE_NAME = re.compile(r'[a-zA-Z0-9_-]{1,48}')
 ACK = {'PING':'PONG', 'STATUS':'STATUS', 'WEIGH':'WEIGHT', 'SLOT':'SLOT', 'STOP':'STOPPED'}
 PREFLIGHT = ('RESERVE','PICKUP','DISPATCH','RECEIVE','CENTER','CLEAR')
@@ -19,7 +24,7 @@ ALLOWED = {'station_id','event_id','type','issued_at','expires_at','slot_id','or
 
 
 def validate(job, station, now):
-    if not isinstance(job, dict) or set(job)-ALLOWED:
+    if not isinstance(job, dict) or set(job)-ALLOWED-{'cycle_id'}:
         raise ValueError('bad_schema')
     if job.get('station_id') != station:
         raise ValueError('wrong_station')
@@ -35,6 +40,23 @@ def validate(job, station, now):
     kind = job.get('type')
     if not isinstance(kind, str):
         raise ValueError('bad_type')
+    if kind in CONFIRM:
+        ref=job.get('cycle_id')
+        if not isinstance(ref,str) or not re.fullmatch('[0-9a-f]{16}',ref) or ref==tag:
+            raise ValueError('bad_cycle')
+        if job.get('slot_id') not in SLOTS or not set(CONTEXT)<=set(job):
+            raise ValueError('incomplete_confirmation')
+        return CONFIRM[kind][0],ref
+    if 'cycle_id' in job:
+        raise ValueError('unexpected_cycle')
+    if kind in AUTO:
+        if kind=='auto_center' and 'slot_id' not in job and 'drone_id' in job:
+            return AUTO[kind],'-'
+        if kind=='auto_center' or job.get('slot_id') not in SLOTS or 'order_id' not in job:
+            raise ValueError('bad_auto')
+        if kind!='auto_pickup' and not set(CONTEXT)<=set(job):
+            raise ValueError('missing_transfer')
+        return AUTO[kind],job['slot_id']
     if kind in DIRECT and 'slot_id' not in job:
         return DIRECT[kind], '-'
     if kind in TARGETED and job.get('slot_id') in SLOTS:
@@ -88,6 +110,60 @@ class Bridge:
         self.db = sqlite3.connect(db_path)
         self.db.execute('CREATE TABLE IF NOT EXISTS ledger(id TEXT PRIMARY KEY, request TEXT, answer TEXT, created INTEGER)')
         self.db.commit()
+        self.active=None
+        self.poll_at=0
+        # A restarted process has no control lease. Never resume a stored job.
+        with self.db:
+            for key,raw in self.db.execute("SELECT id,answer FROM ledger WHERE answer IS NOT NULL"):
+                row=json.loads(raw)
+                if row.get('status')=='RUNNING':
+                    row.update(status='ERR',code='UNKNOWN_RESULT',executed=False)
+                    self.db.execute('UPDATE ledger SET answer=? WHERE id=?',(json.dumps(row),key))
+
+    def update(self,reply,payload):
+        kind=reply['type']
+        if (payload.get('cycle_id')!=reply['event_id'] or payload.get('op')!=AUTO[kind]
+                or payload.get('slot')!=reply.get('slot_id','-') or type(payload.get('busy')) is not bool
+                or not isinstance(payload.get('phase'),str) or not isinstance(payload.get('result'),str)):
+            raise OSError('invalid cycle')
+        busy=payload['busy']
+        done=not busy and payload['phase']=='DONE' and payload['result']=='COMPLETE'
+        reply.update(status='RUNNING' if busy else 'OK' if done else 'ERR',executed=done,
+                     code=payload['result'] if not busy else payload['phase'],data=payload)
+        if busy and self.active and self.active['code']==reply['code']:
+            reply['timestamp_utc']=self.active['timestamp_utc']
+        else:
+            reply.pop('confirmed',None)
+        self.active=reply.copy() if busy else None
+
+    def poll(self):
+        if not self.active:
+            return None
+        reply=self.active.copy()
+        tag=secrets.token_hex(8)
+        reply['timestamp_utc']=int(time.time())
+        try:
+            ack,state,code,data=self.device.send(tag,'POLL',reply['event_id'])
+            if (ack,state,code)!=(tag,'OK','CYCLE'):
+                raise OSError('no matching cycle')
+            self.update(reply,data)
+        except OSError:
+            self.active=None
+            reply.update(status='ERR',code='USB_UNCONFIRMED',executed=False,data={})
+        with self.db:
+            self.db.execute('UPDATE ledger SET answer=? WHERE id=?',
+                            (json.dumps(reply),self.station+'/'+reply['event_id']))
+        return reply
+
+    def service(self,client):
+        now=time.monotonic()
+        if now<self.poll_at or not self.active:
+            return
+        self.poll_at=now+.3
+        old=self.active['code']
+        event=self.poll()
+        if event and (old!=event['code'] or event['status']!='RUNNING'):
+            client.publish('grabair/v1/lockers/'+self.station+'/evt',json.dumps(event),qos=1,retain=False)
 
     def process(self, job, now=None):
         now = int(time.time()) if now is None else now
@@ -104,6 +180,14 @@ class Bridge:
                 if previous[0] != canonical:
                     raise ValueError('id_conflict')
                 return json.loads(previous[1]) if previous[1] else dict(reply,status='ERR',code='UNKNOWN_RESULT')
+            if job['type'] in CONFIRM:
+                active=self.active
+                if (not active or active['event_id']!=arg or active['code']!=CONFIRM[job['type']][1]
+                        or any(job[k]!=active.get(k) for k in CONTEXT)
+                        or job['issued_at']<active['timestamp_utc'] or active.get('confirmed')==active['code']):
+                    raise ValueError('wrong_handoff')
+            if self.active and op in AUTO.values():
+                raise ValueError('busy')
             # Commit before sending. Never retry ambiguous physical operations.
             self.db.execute('INSERT INTO ledger VALUES(?,?,NULL,?)',(key,canonical,now))
         try:
@@ -114,6 +198,11 @@ class Bridge:
                 reply.update(status=status, code=code, data=payload)
             elif status != 'OK':
                 reply.update(status='ERR',code='UNEXPECTED_REPLY')
+            elif op in AUTO.values() and code=='CYCLE':
+                self.update(reply,payload)
+            elif job['type'] in CONFIRM and code=='CYCLE' and payload.get('cycle_id')==arg:
+                self.active['confirmed']=self.active['code']
+                reply.update(status='OK',code='CONFIRMED',cycle_id=arg)
             elif (op in PREFLIGHT and code == 'PREFLIGHT' and payload.get('requested') == op
                     and payload.get('executed') is False):
                 reply.update(status='PREFLIGHT_ONLY',code=code,data=payload)
@@ -163,8 +252,12 @@ def main():
     tls.minimum_version = ssl.TLSVersion.TLSv1_2
     tls.load_cert_chain(env['MQTT_CERT'], env['MQTT_KEY'])
     client.tls_set_context(tls)
-    client.connect_async(env['MQTT_HOST'],int(env.get('MQTT_PORT','8883')),keepalive=30)
-    client.loop_forever(retry_first_connection=True)
+    client.connect(env['MQTT_HOST'],int(env.get('MQTT_PORT','8883')),keepalive=5)
+    while client.loop(timeout=.08)==mqtt.MQTT_ERR_SUCCESS:
+        if client.is_connected():
+            bridge.service(client)
+    # Stop renewing the controller lease. systemd may reconnect, never resume.
+    raise ConnectionError('MQTT lost')
 
 
 if __name__=='__main__':

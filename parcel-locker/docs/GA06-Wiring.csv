@@ -288,133 +288,183 @@ W286,BYPASS_3_1,E43.3.1,E06.3.VDD,100nF,DESIGN,Omit if on module
 W287,BYPASS_3_2,E43.3.2,E06.3.VSS,100nF,DESIGN,Omit if on module
 W288,NC_3_INTA,E06.3.INTA,NC,polling,DESIGN,
 W289,NC_3_INTB,E06.3.INTB,NC,polling,DESIGN,
-W290,SKID_LF,E37.1.OUT,E16.3.CH10.IN,field,DESIGN,T22.1 PNP 24 V isolated
-W291,SKID_LF_FB,E16.3.CH10.OUT,E05.PB3,3V3,DESIGN,Active low after isolation. PB2 reserved for BOOT1.
-W292,SKID_LR,E37.2.OUT,E16.3.CH11.IN,field,DESIGN,T22.2 PNP 24 V isolated
-W293,SKID_LR_FB,E16.3.CH11.OUT,E05.PB4,3V3,DESIGN,Active low after isolation. PB2 reserved for BOOT1.
-W294,SKID_RF,E37.3.OUT,E16.3.CH12.IN,field,DESIGN,T22.3 PNP 24 V isolated
-W295,SKID_RF_FB,E16.3.CH12.OUT,E05.PA15,3V3,DESIGN,Active low after isolation. PB2 reserved for BOOT1.
-W296,SKID_RR,E37.4.OUT,E16.3.CH13.IN,field,DESIGN,T22.4 PNP 24 V isolated
-W297,SKID_RR_FB,E16.3.CH13.OUT,0x22.GPB6,3V3,DESIGN,Active low after isolation. PB2 reserved for BOOT1.
-W298,SCALE_E+,E33.E+,E34.E+,T12,HOLD,Confirm wire colours with cell documentation
-W299,SCALE_E-,E33.E-,E34.E-,T12,HOLD,Confirm wire colours with cell documentation
-W300,SCALE_A+,E33.A+,E34.A+,T12,HOLD,Confirm wire colours with cell documentation
-W301,SCALE_A-,E33.A-,E34.A-,T12,HOLD,Confirm wire colours with cell documentation
-W302,SENSOR_SOURCE,Q09,Q06.10,24 VDC,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
-W303,HX_DATA,E34.DOUT,E05.PA4,3V3,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
-W304,HX_CLK,E05.PA5,E34.PD_SCK,3V3,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
-W305,E_STOP_A,E21.NC1,E07.CH1,safety,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
-W306,E_STOP_B,E21.NC2,E07.CH2,safety,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
-W307,RESET,E22,E07.RESET,safety,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
-W308,UPPER_LIMIT,E36a.1 / T11.42,E40.Z_UP,safety,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
-W309,LOWER_LIMIT,E36a.2 / T11.43,E40.Z_DOWN,safety,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
-W310,BRAKE,E19,MZ.brake,T08,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
-W311,BRAKE_FEED,Q06.07,E19,24 VDC,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
-W312,Z_ARREST,Z16,E40,protection,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
-W313,LOGIC,Q06.09,Q10,aux,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
-W314,SENSORS,Q06.10,SENSOR_24V,24 VDC,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
-W315,UPS_IT,E04,E27,IT,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
-W316,PI,E27,E11,5.1 V,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
-W317,ROUTER,E04,E09.adapter,IT,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
-W318,LAN,E09.LAN,E11.RJ45,E26,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
-W319,WAN,Site,E09.WAN,E25,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
-W320,UI,E11.DSI,E20.DSI,E23,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
-W321,UI_POWER,E11,E20,E24,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
-W322,CONTROL,Q09,Q06.09,aux,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
-W323,COIL_CONTROL,E07,Q03.1/2,safety,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
-W324,FEEDBACK,Q03.1/2,E07.EDM,safety,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
-W325,BRANCH_1,E02.36V,Q06.01,DC feed,HOLD,"Functional branch only. Check switched supply, contactors and fuse ratings."
-W326,BRANCH_2,E01.24V,Q06.02,DC feed,HOLD,"Functional branch only. Check switched supply, contactors and fuse ratings."
-W327,BRANCH_3,E01.24V,Q06.03,DC feed,HOLD,"Functional branch only. Check switched supply, contactors and fuse ratings."
-W328,BRANCH_4,E01.24V,Q06.04,DC feed,HOLD,"Functional branch only. Check switched supply, contactors and fuse ratings."
-W329,BRANCH_5,E01.24V,Q06.05,DC feed,HOLD,"Functional branch only. Check switched supply, contactors and fuse ratings."
-W330,BRANCH_6,E01.24V,Q06.06,DC feed,HOLD,"Functional branch only. Check switched supply, contactors and fuse ratings."
-W331,BRANCH_7,E01.24V,Q06.07,DC feed,HOLD,"Functional branch only. Check switched supply, contactors and fuse ratings."
-W332,BRANCH_8,E01.24V,Q06.08,DC feed,HOLD,"Functional branch only. Check switched supply, contactors and fuse ratings."
-W333,FIELD_RETURN,Q09.0V,SENSOR_0V,field,HOLD,Verify isolation of Q10 and field supply.
-W334,AUX_RETURN,Q10.IN-,Q09.0V,field,HOLD,Check isolation and pinout.
-W335,BRAKE_RETURN,E19.0V,E01.0V,DC,HOLD,"Verify brake wiring, independent protection and monitoring."
-W336,GUARD_A1,E39.A1,E40.A1,safety,HOLD,"Independent from E31, channels pending risk assessment"
-W337,GUARD_A2,E39.A2,E40.A2,safety,HOLD,"Independent from E31, channels pending risk assessment"
-W338,GUARD_A3,E39.A3,E40.A3,safety,HOLD,"Independent from E31, channels pending risk assessment"
-W339,GUARD_B1,E39.B1,E40.B1,safety,HOLD,"Independent from E31, channels pending risk assessment"
-W340,GUARD_B2,E39.B2,E40.B2,safety,HOLD,"Independent from E31, channels pending risk assessment"
-W341,GUARD_B3,E39.B3,E40.B3,safety,HOLD,"Independent from E31, channels pending risk assessment"
-W342,GUARD_SERVICE,E39.SERVICE,E40.SERVICE,safety,HOLD,"Independent from E31, channels pending risk assessment"
-W343,FORCE_X,E38.X,E40.X,limit,HOLD,Select independent limiter and test fixture
-W344,FORCE_Y,E38.Y,E40.Y,limit,HOLD,Select independent limiter and test fixture
-W345,USB_VBUS,E11.USB-A.VBUS,E05.J1.5V,E14,DESIGN,USB-A to USB-C data cable. No second 5 V supply.
-W346,USB_D-,E11.USB-A.D-,E05.J1.PA11,E14,DESIGN,USB-A to USB-C data cable. No second 5 V supply.
-W347,USB_D+,E11.USB-A.D+,E05.J1.PA12,E14,DESIGN,USB-A to USB-C data cable. No second 5 V supply.
-W348,USB_GND,E11.USB-A.GND,E05.J1.GND,E14,DESIGN,USB-A to USB-C data cable. No second 5 V supply.
-W349,FOOT_SUPPLY_1,SENSOR_24V,E37.1.V+,T22.1,DESIGN,
-W350,FOOT_RETURN_1,E37.1.0V,SENSOR_0V,T22.1,DESIGN,
-W351,FOOT_SUPPLY_2,SENSOR_24V,E37.2.V+,T22.2,DESIGN,
-W352,FOOT_RETURN_2,E37.2.0V,SENSOR_0V,T22.2,DESIGN,
-W353,FOOT_SUPPLY_3,SENSOR_24V,E37.3.V+,T22.3,DESIGN,
-W354,FOOT_RETURN_3,E37.3.0V,SENSOR_0V,T22.3,DESIGN,
-W355,FOOT_SUPPLY_4,SENSOR_24V,E37.4.V+,T22.4,DESIGN,
-W356,FOOT_RETURN_4,E37.4.0V,SENSOR_0V,T22.4,DESIGN,
-W357,ISO_BANK_1_COM_FIELD,E16.1.COM_FIELD,SENSOR_0V,isolated,DESIGN,Separate 24 V input common from logic return
-W358,ISO_BANK_1_GND,E16.1.GND,GND_LOGIC,isolated,DESIGN,Separate 24 V input common from logic return
-W359,ISO_BANK_1_VCC,E16.1.VCC,3V3,isolated,DESIGN,Separate 24 V input common from logic return
-W360,ISO_BANK_2_COM_FIELD,E16.2.COM_FIELD,SENSOR_0V,isolated,DESIGN,Separate 24 V input common from logic return
-W361,ISO_BANK_2_GND,E16.2.GND,GND_LOGIC,isolated,DESIGN,Separate 24 V input common from logic return
-W362,ISO_BANK_2_VCC,E16.2.VCC,3V3,isolated,DESIGN,Separate 24 V input common from logic return
-W363,ISO_BANK_3_COM_FIELD,E16.3.COM_FIELD,SENSOR_0V,isolated,DESIGN,Separate 24 V input common from logic return
-W364,ISO_BANK_3_GND,E16.3.GND,GND_LOGIC,isolated,DESIGN,Separate 24 V input common from logic return
-W365,ISO_BANK_3_VCC,E16.3.VCC,3V3,isolated,DESIGN,Separate 24 V input common from logic return
-W366,LOGIC_3V3,3V3,E05.P1.20,reference,DESIGN,Verify logic current budget and carrier pull-ups
-W367,LOGIC_GND_LOGIC,GND_LOGIC,E05.P1.19,reference,DESIGN,Verify logic current budget and carrier pull-ups
-W368,LOGIC_E34.GND,E34.GND,E05.P2.02,reference,DESIGN,Verify logic current budget and carrier pull-ups
-W369,LOGIC_E34.VCC,E34.VCC,3V3,reference,DESIGN,Verify logic current budget and carrier pull-ups
-W370,LOGIC_E15.COM,E15.COM,GND_LOGIC,reference,DESIGN,Verify logic current budget and carrier pull-ups
-W371,LOGIC_E15.VOPTO,E15.VOPTO,Q10.5V,reference,DESIGN,Verify logic current budget and carrier pull-ups
-W372,LOGIC_Q10.0V,Q10.0V,GND_LOGIC,reference,DESIGN,Verify logic current budget and carrier pull-ups
-W373,LOGIC_E17.GND,E17.GND,GND_LOGIC,reference,DESIGN,Verify logic current budget and carrier pull-ups
-W374,LOGIC_E17.COM,E17.COM,LOCK_0V,reference,DESIGN,Verify logic current budget and carrier pull-ups
-W375,LOGIC_E17.VLOGIC,E17.VLOGIC,3V3,reference,DESIGN,Verify logic current budget and carrier pull-ups
-W376,LOGIC_E01.0V,E01.0V,GND_LOGIC,reference,DESIGN,Verify logic current budget and carrier pull-ups
-W377,LOGIC_LOCK_0V,LOCK_0V,E01.0V,reference,DESIGN,Verify logic current budget and carrier pull-ups
-W378,LOGIC_I2C1_SDA,I2C1_SDA,3V3 via 4k7,reference,DESIGN,Verify logic current budget and carrier pull-ups
-W379,LOGIC_I2C1_SCL,I2C1_SCL,3V3 via 4k7,reference,DESIGN,Verify logic current budget and carrier pull-ups
-W380,EN_BIAS_1,D02.1.nENBL,3V3 via 4k7,default disable,DESIGN,
-W381,EN_BIAS_2,D02.2.nENBL,3V3 via 4k7,default disable,DESIGN,
-W382,EN_BIAS_3,D02.3.nENBL,3V3 via 4k7,default disable,DESIGN,
-W383,EN_BIAS_4,D02.4.nENBL,3V3 via 4k7,default disable,DESIGN,
-W384,EN_BIAS_5,D02.5.nENBL,3V3 via 4k7,default disable,DESIGN,
-W385,FLYBACK_A1,E18.A1.K,L10.A1.V+,coil,HOLD,Verify lock has no integrated diode
-W386,ANODE_A1,E18.A1.A,E17.OUT1,coil,HOLD,Check release time
-W387,LOCK_BIAS_A1,E17.IN1,GND_LOGIC via 10k,default off,DESIGN,
-W388,FLYBACK_A2,E18.A2.K,L10.A2.V+,coil,HOLD,Verify lock has no integrated diode
-W389,ANODE_A2,E18.A2.A,E17.OUT2,coil,HOLD,Check release time
-W390,LOCK_BIAS_A2,E17.IN2,GND_LOGIC via 10k,default off,DESIGN,
-W391,FLYBACK_A3,E18.A3.K,L10.A3.V+,coil,HOLD,Verify lock has no integrated diode
-W392,ANODE_A3,E18.A3.A,E17.OUT3,coil,HOLD,Check release time
-W393,LOCK_BIAS_A3,E17.IN3,GND_LOGIC via 10k,default off,DESIGN,
-W394,FLYBACK_B1,E18.B1.K,L10.B1.V+,coil,HOLD,Verify lock has no integrated diode
-W395,ANODE_B1,E18.B1.A,E17.OUT4,coil,HOLD,Check release time
-W396,LOCK_BIAS_B1,E17.IN4,GND_LOGIC via 10k,default off,DESIGN,
-W397,FLYBACK_B2,E18.B2.K,L10.B2.V+,coil,HOLD,Verify lock has no integrated diode
-W398,ANODE_B2,E18.B2.A,E17.OUT5,coil,HOLD,Check release time
-W399,LOCK_BIAS_B2,E17.IN5,GND_LOGIC via 10k,default off,DESIGN,
-W400,FLYBACK_B3,E18.B3.K,L10.B3.V+,coil,HOLD,Verify lock has no integrated diode
-W401,ANODE_B3,E18.B3.A,E17.OUT6,coil,HOLD,Check release time
-W402,LOCK_BIAS_B3,E17.IN6,GND_LOGIC via 10k,default off,DESIGN,
-W403,Z_PUL_PLUS,Q10.5V,E15.OUT_PUL+,common anode,HOLD,Check module manual and current
-W404,Z_DIR_PLUS,Q10.5V,E15.OUT_DIR+,common anode,HOLD,Check module manual and current
-W405,Z_ENA_PLUS,Q10.5V,E15.OUT_ENA+,common anode,HOLD,Check module manual and current
-W406,DRIVER_PERMIT,E40.isolated_permit,RUN_PERMIT_3V3,HOLD LOW on bench,HOLD,nRESET and nSLEEP. Never use as a safety circuit.
-W407,PERMIT_BIAS,RUN_PERMIT_3V3,GND_LOGIC via 4k7,default off,DESIGN,
-W408,A1_TRAY_L,L23.A1.L,UNASSIGNED,tray seat,HOLD,"Sensor, independent interlock and input module pending. Do not infer seating from E30."
-W409,A1_TRAY_R,L23.A1.R,UNASSIGNED,tray seat,HOLD,"Sensor, independent interlock and input module pending. Do not infer seating from E30."
-W410,A2_TRAY_L,L23.A2.L,UNASSIGNED,tray seat,HOLD,"Sensor, independent interlock and input module pending. Do not infer seating from E30."
-W411,A2_TRAY_R,L23.A2.R,UNASSIGNED,tray seat,HOLD,"Sensor, independent interlock and input module pending. Do not infer seating from E30."
-W412,A3_TRAY_L,L23.A3.L,UNASSIGNED,tray seat,HOLD,"Sensor, independent interlock and input module pending. Do not infer seating from E30."
-W413,A3_TRAY_R,L23.A3.R,UNASSIGNED,tray seat,HOLD,"Sensor, independent interlock and input module pending. Do not infer seating from E30."
-W414,B1_TRAY_L,L23.B1.L,UNASSIGNED,tray seat,HOLD,"Sensor, independent interlock and input module pending. Do not infer seating from E30."
-W415,B1_TRAY_R,L23.B1.R,UNASSIGNED,tray seat,HOLD,"Sensor, independent interlock and input module pending. Do not infer seating from E30."
-W416,B2_TRAY_L,L23.B2.L,UNASSIGNED,tray seat,HOLD,"Sensor, independent interlock and input module pending. Do not infer seating from E30."
-W417,B2_TRAY_R,L23.B2.R,UNASSIGNED,tray seat,HOLD,"Sensor, independent interlock and input module pending. Do not infer seating from E30."
-W418,B3_TRAY_L,L23.B3.L,UNASSIGNED,tray seat,HOLD,"Sensor, independent interlock and input module pending. Do not infer seating from E30."
-W419,B3_TRAY_R,L23.B3.R,UNASSIGNED,tray seat,HOLD,"Sensor, independent interlock and input module pending. Do not infer seating from E30."
+W290,I2C1_SCL,E05.PB8,E06.4.SCL,3V3,DESIGN,Single shared pull-up network
+W291,I2C1_SDA,E05.PB9,E06.4.SDA,3V3,DESIGN,Single shared pull-up network
+W292,MCP4_VDD,E06.4.VDD,3V3,logic,DESIGN,Check strap on module
+W293,MCP4_VSS,E06.4.VSS,GND_LOGIC,logic,DESIGN,Check strap on module
+W294,MCP4_nRESET,E06.4.nRESET,3V3 via E42.4 10k,logic,DESIGN,Check strap on module
+W295,MCP4_A0,E06.4.A0,3V3,logic,DESIGN,Check strap on module
+W296,MCP4_A1,E06.4.A1,3V3,logic,DESIGN,Check strap on module
+W297,MCP4_A2,E06.4.A2,GND_LOGIC,logic,DESIGN,Check strap on module
+W298,BYPASS_4_1,E43.4.1,E06.4.VDD,100nF,DESIGN,Omit if on module
+W299,BYPASS_4_2,E43.4.2,E06.4.VSS,100nF,DESIGN,Omit if on module
+W300,NC_4_INTA,E06.4.INTA,NC,polling,DESIGN,
+W301,NC_4_INTB,E06.4.INTB,NC,polling,DESIGN,
+W302,SKID_LF,E37.1.OUT,E16.3.CH10.IN,field,DESIGN,T22.1 PNP 24 V isolated
+W303,SKID_LF_FB,E16.3.CH10.OUT,E05.PB3,3V3,DESIGN,Active low after isolation. PB2 reserved for BOOT1.
+W304,SKID_LR,E37.2.OUT,E16.3.CH11.IN,field,DESIGN,T22.2 PNP 24 V isolated
+W305,SKID_LR_FB,E16.3.CH11.OUT,E05.PB4,3V3,DESIGN,Active low after isolation. PB2 reserved for BOOT1.
+W306,SKID_RF,E37.3.OUT,E16.3.CH12.IN,field,DESIGN,T22.3 PNP 24 V isolated
+W307,SKID_RF_FB,E16.3.CH12.OUT,E05.PA15,3V3,DESIGN,Active low after isolation. PB2 reserved for BOOT1.
+W308,SKID_RR,E37.4.OUT,E16.3.CH13.IN,field,DESIGN,T22.4 PNP 24 V isolated
+W309,SKID_RR_FB,E16.3.CH13.OUT,0x22.GPB6,3V3,DESIGN,Active low after isolation. PB2 reserved for BOOT1.
+W310,SCALE_E+,E33.E+,E34.E+,T12,HOLD,Confirm wire colours with cell documentation
+W311,SCALE_E-,E33.E-,E34.E-,T12,HOLD,Confirm wire colours with cell documentation
+W312,SCALE_A+,E33.A+,E34.A+,T12,HOLD,Confirm wire colours with cell documentation
+W313,SCALE_A-,E33.A-,E34.A-,T12,HOLD,Confirm wire colours with cell documentation
+W314,SENSOR_SOURCE,Q09,Q06.10,24 VDC,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
+W315,HX_DATA,E34.DOUT,E05.PA4,3V3,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
+W316,HX_CLK,E05.PA5,E34.PD_SCK,3V3,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
+W317,E_STOP_A,E21.NC1,E07.CH1,safety,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
+W318,E_STOP_B,E21.NC2,E07.CH2,safety,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
+W319,RESET,E22,E07.RESET,safety,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
+W320,UPPER_LIMIT,E36a.1 / T11.42,E40.Z_UP,safety,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
+W321,LOWER_LIMIT,E36a.2 / T11.43,E40.Z_DOWN,safety,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
+W322,BRAKE,E19,MZ.brake,T08,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
+W323,BRAKE_FEED,Q06.07,E19,24 VDC,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
+W324,Z_ARREST,Z16,E40,protection,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
+W325,LOGIC,Q06.09,Q10,aux,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
+W326,SENSORS,Q06.10,SENSOR_24V,24 VDC,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
+W327,UPS_IT,E04,E27,IT,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
+W328,PI,E27,E11,5.1 V,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
+W329,ROUTER,E04,E09.adapter,IT,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
+W330,LAN,E09.LAN,E11.RJ45,E26,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
+W331,WAN,Site,E09.WAN,E25,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
+W332,UI,E11.DSI,E20.DSI,E23,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
+W333,UI_POWER,E11,E20,E24,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
+W334,CONTROL,Q09,Q06.09,aux,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
+W335,COIL_CONTROL,E07,Q03.1/2,safety,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
+W336,FEEDBACK,Q03.1/2,E07.EDM,safety,HOLD,"Functional group only. Verify selected hardware, protections and return paths."
+W337,BRANCH_1,E02.36V,Q06.01,DC feed,HOLD,"Functional branch only. Check switched supply, contactors and fuse ratings."
+W338,BRANCH_2,E01.24V,Q06.02,DC feed,HOLD,"Functional branch only. Check switched supply, contactors and fuse ratings."
+W339,BRANCH_3,E01.24V,Q06.03,DC feed,HOLD,"Functional branch only. Check switched supply, contactors and fuse ratings."
+W340,BRANCH_4,E01.24V,Q06.04,DC feed,HOLD,"Functional branch only. Check switched supply, contactors and fuse ratings."
+W341,BRANCH_5,E01.24V,Q06.05,DC feed,HOLD,"Functional branch only. Check switched supply, contactors and fuse ratings."
+W342,BRANCH_6,E01.24V,Q06.06,DC feed,HOLD,"Functional branch only. Check switched supply, contactors and fuse ratings."
+W343,BRANCH_7,E01.24V,Q06.07,DC feed,HOLD,"Functional branch only. Check switched supply, contactors and fuse ratings."
+W344,BRANCH_8,E01.24V,Q06.08,DC feed,HOLD,"Functional branch only. Check switched supply, contactors and fuse ratings."
+W345,FIELD_RETURN,Q09.0V,SENSOR_0V,field,HOLD,Verify isolation of Q10 and field supply.
+W346,AUX_RETURN,Q10.IN-,Q09.0V,field,HOLD,Check isolation and pinout.
+W347,BRAKE_RETURN,E19.0V,E01.0V,DC,HOLD,"Verify brake wiring, independent protection and monitoring."
+W348,GUARD_A1,E39.A1,E40.A1,safety,HOLD,"Independent from E31, channels pending risk assessment"
+W349,GUARD_A2,E39.A2,E40.A2,safety,HOLD,"Independent from E31, channels pending risk assessment"
+W350,GUARD_A3,E39.A3,E40.A3,safety,HOLD,"Independent from E31, channels pending risk assessment"
+W351,GUARD_B1,E39.B1,E40.B1,safety,HOLD,"Independent from E31, channels pending risk assessment"
+W352,GUARD_B2,E39.B2,E40.B2,safety,HOLD,"Independent from E31, channels pending risk assessment"
+W353,GUARD_B3,E39.B3,E40.B3,safety,HOLD,"Independent from E31, channels pending risk assessment"
+W354,GUARD_SERVICE,E39.SERVICE,E40.SERVICE,safety,HOLD,"Independent from E31, channels pending risk assessment"
+W355,FORCE_X,E38.X,E40.X,limit,HOLD,Select independent limiter and test fixture
+W356,FORCE_Y,E38.Y,E40.Y,limit,HOLD,Select independent limiter and test fixture
+W357,USB_VBUS,E11.USB-A.VBUS,E05.J1.5V,E14,DESIGN,USB-A to USB-C data cable. No second 5 V supply.
+W358,USB_D-,E11.USB-A.D-,E05.J1.PA11,E14,DESIGN,USB-A to USB-C data cable. No second 5 V supply.
+W359,USB_D+,E11.USB-A.D+,E05.J1.PA12,E14,DESIGN,USB-A to USB-C data cable. No second 5 V supply.
+W360,USB_GND,E11.USB-A.GND,E05.J1.GND,E14,DESIGN,USB-A to USB-C data cable. No second 5 V supply.
+W361,FOOT_SUPPLY_1,SENSOR_24V,E37.1.V+,T22.1,DESIGN,
+W362,FOOT_RETURN_1,E37.1.0V,SENSOR_0V,T22.1,DESIGN,
+W363,FOOT_SUPPLY_2,SENSOR_24V,E37.2.V+,T22.2,DESIGN,
+W364,FOOT_RETURN_2,E37.2.0V,SENSOR_0V,T22.2,DESIGN,
+W365,FOOT_SUPPLY_3,SENSOR_24V,E37.3.V+,T22.3,DESIGN,
+W366,FOOT_RETURN_3,E37.3.0V,SENSOR_0V,T22.3,DESIGN,
+W367,FOOT_SUPPLY_4,SENSOR_24V,E37.4.V+,T22.4,DESIGN,
+W368,FOOT_RETURN_4,E37.4.0V,SENSOR_0V,T22.4,DESIGN,
+W369,ISO_BANK_1_COM_FIELD,E16.1.COM_FIELD,SENSOR_0V,isolated,DESIGN,Separate 24 V input common from logic return
+W370,ISO_BANK_1_GND,E16.1.GND,GND_LOGIC,isolated,DESIGN,Separate 24 V input common from logic return
+W371,ISO_BANK_1_VCC,E16.1.VCC,3V3,isolated,DESIGN,Separate 24 V input common from logic return
+W372,ISO_BANK_2_COM_FIELD,E16.2.COM_FIELD,SENSOR_0V,isolated,DESIGN,Separate 24 V input common from logic return
+W373,ISO_BANK_2_GND,E16.2.GND,GND_LOGIC,isolated,DESIGN,Separate 24 V input common from logic return
+W374,ISO_BANK_2_VCC,E16.2.VCC,3V3,isolated,DESIGN,Separate 24 V input common from logic return
+W375,ISO_BANK_3_COM_FIELD,E16.3.COM_FIELD,SENSOR_0V,isolated,DESIGN,Separate 24 V input common from logic return
+W376,ISO_BANK_3_GND,E16.3.GND,GND_LOGIC,isolated,DESIGN,Separate 24 V input common from logic return
+W377,ISO_BANK_3_VCC,E16.3.VCC,3V3,isolated,DESIGN,Separate 24 V input common from logic return
+W378,ISO_BANK_4_COM_FIELD,E16.4.COM_FIELD,SENSOR_0V,isolated,DESIGN,Separate 24 V input common from logic return
+W379,ISO_BANK_4_GND,E16.4.GND,GND_LOGIC,isolated,DESIGN,Separate 24 V input common from logic return
+W380,ISO_BANK_4_VCC,E16.4.VCC,3V3,isolated,DESIGN,Separate 24 V input common from logic return
+W381,LOGIC_3V3,3V3,E05.P1.20,reference,DESIGN,Verify logic current budget and carrier pull-ups
+W382,LOGIC_GND_LOGIC,GND_LOGIC,E05.P1.19,reference,DESIGN,Verify logic current budget and carrier pull-ups
+W383,LOGIC_E34.GND,E34.GND,E05.P2.02,reference,DESIGN,Verify logic current budget and carrier pull-ups
+W384,LOGIC_E34.VCC,E34.VCC,3V3,reference,DESIGN,Verify logic current budget and carrier pull-ups
+W385,LOGIC_E15.COM,E15.COM,GND_LOGIC,reference,DESIGN,Verify logic current budget and carrier pull-ups
+W386,LOGIC_E15.VOPTO,E15.VOPTO,Q10.5V,reference,DESIGN,Verify logic current budget and carrier pull-ups
+W387,LOGIC_Q10.0V,Q10.0V,GND_LOGIC,reference,DESIGN,Verify logic current budget and carrier pull-ups
+W388,LOGIC_E17.GND,E17.GND,GND_LOGIC,reference,DESIGN,Verify logic current budget and carrier pull-ups
+W389,LOGIC_E17.COM,E17.COM,LOCK_0V,reference,DESIGN,Verify logic current budget and carrier pull-ups
+W390,LOGIC_E17.VLOGIC,E17.VLOGIC,3V3,reference,DESIGN,Verify logic current budget and carrier pull-ups
+W391,LOGIC_E01.0V,E01.0V,GND_LOGIC,reference,DESIGN,Verify logic current budget and carrier pull-ups
+W392,LOGIC_LOCK_0V,LOCK_0V,E01.0V,reference,DESIGN,Verify logic current budget and carrier pull-ups
+W393,LOGIC_I2C1_SDA,I2C1_SDA,3V3 via 4k7,reference,DESIGN,Verify logic current budget and carrier pull-ups
+W394,LOGIC_I2C1_SCL,I2C1_SCL,3V3 via 4k7,reference,DESIGN,Verify logic current budget and carrier pull-ups
+W395,EN_BIAS_1,D02.1.nENBL,3V3 via 4k7,default disable,DESIGN,
+W396,EN_BIAS_2,D02.2.nENBL,3V3 via 4k7,default disable,DESIGN,
+W397,EN_BIAS_3,D02.3.nENBL,3V3 via 4k7,default disable,DESIGN,
+W398,EN_BIAS_4,D02.4.nENBL,3V3 via 4k7,default disable,DESIGN,
+W399,EN_BIAS_5,D02.5.nENBL,3V3 via 4k7,default disable,DESIGN,
+W400,FLYBACK_A1,E18.A1.K,L10.A1.V+,coil,HOLD,Verify lock has no integrated diode
+W401,ANODE_A1,E18.A1.A,E17.OUT1,coil,HOLD,Check release time
+W402,LOCK_BIAS_A1,E17.IN1,GND_LOGIC via 10k,default off,DESIGN,
+W403,FLYBACK_A2,E18.A2.K,L10.A2.V+,coil,HOLD,Verify lock has no integrated diode
+W404,ANODE_A2,E18.A2.A,E17.OUT2,coil,HOLD,Check release time
+W405,LOCK_BIAS_A2,E17.IN2,GND_LOGIC via 10k,default off,DESIGN,
+W406,FLYBACK_A3,E18.A3.K,L10.A3.V+,coil,HOLD,Verify lock has no integrated diode
+W407,ANODE_A3,E18.A3.A,E17.OUT3,coil,HOLD,Check release time
+W408,LOCK_BIAS_A3,E17.IN3,GND_LOGIC via 10k,default off,DESIGN,
+W409,FLYBACK_B1,E18.B1.K,L10.B1.V+,coil,HOLD,Verify lock has no integrated diode
+W410,ANODE_B1,E18.B1.A,E17.OUT4,coil,HOLD,Check release time
+W411,LOCK_BIAS_B1,E17.IN4,GND_LOGIC via 10k,default off,DESIGN,
+W412,FLYBACK_B2,E18.B2.K,L10.B2.V+,coil,HOLD,Verify lock has no integrated diode
+W413,ANODE_B2,E18.B2.A,E17.OUT5,coil,HOLD,Check release time
+W414,LOCK_BIAS_B2,E17.IN5,GND_LOGIC via 10k,default off,DESIGN,
+W415,FLYBACK_B3,E18.B3.K,L10.B3.V+,coil,HOLD,Verify lock has no integrated diode
+W416,ANODE_B3,E18.B3.A,E17.OUT6,coil,HOLD,Check release time
+W417,LOCK_BIAS_B3,E17.IN6,GND_LOGIC via 10k,default off,DESIGN,
+W418,Z_PUL_PLUS,Q10.5V,E15.OUT_PUL+,common anode,HOLD,Check module manual and current
+W419,Z_DIR_PLUS,Q10.5V,E15.OUT_DIR+,common anode,HOLD,Check module manual and current
+W420,Z_ENA_PLUS,Q10.5V,E15.OUT_ENA+,common anode,HOLD,Check module manual and current
+W421,DRIVER_PERMIT,E40.isolated_permit,RUN_PERMIT_3V3,HOLD LOW on bench,HOLD,nRESET and nSLEEP. Never use as a safety circuit.
+W422,PERMIT_BIAS,RUN_PERMIT_3V3,GND_LOGIC via 4k7,default off,DESIGN,
+W423,A1_TRAY_L,L23.A1.L.NO,E16.4.CH01.IN,T11.44 / T13.44,DESIGN,Switched +24 V. NO closes only under seated tray. Pin 3.
+W424,A1_TRAY_L_COM,SENSOR_24V,L23.A1.L.COM,T11.44 / T13.44,DESIGN,Pin 1. Pin 2 unused on dry contact.
+W425,A1_TRAY_L_ISO,E16.4.CH01.OUT,0x23.GPA0,3V3,DESIGN,Isolated active low. Pull up on E06.4.
+W426,A1_TRAY_R,L23.A1.R.NO,E16.4.CH07.IN,T11.50 / T13.50,DESIGN,Switched +24 V. NO closes only under seated tray. Pin 3.
+W427,A1_TRAY_R_COM,SENSOR_24V,L23.A1.R.COM,T11.50 / T13.50,DESIGN,Pin 1. Pin 2 unused on dry contact.
+W428,A1_TRAY_R_ISO,E16.4.CH07.OUT,0x23.GPB0,3V3,DESIGN,Isolated active low. Pull up on E06.4.
+W429,A2_TRAY_L,L23.A2.L.NO,E16.4.CH02.IN,T11.45 / T13.45,DESIGN,Switched +24 V. NO closes only under seated tray. Pin 3.
+W430,A2_TRAY_L_COM,SENSOR_24V,L23.A2.L.COM,T11.45 / T13.45,DESIGN,Pin 1. Pin 2 unused on dry contact.
+W431,A2_TRAY_L_ISO,E16.4.CH02.OUT,0x23.GPA1,3V3,DESIGN,Isolated active low. Pull up on E06.4.
+W432,A2_TRAY_R,L23.A2.R.NO,E16.4.CH08.IN,T11.51 / T13.51,DESIGN,Switched +24 V. NO closes only under seated tray. Pin 3.
+W433,A2_TRAY_R_COM,SENSOR_24V,L23.A2.R.COM,T11.51 / T13.51,DESIGN,Pin 1. Pin 2 unused on dry contact.
+W434,A2_TRAY_R_ISO,E16.4.CH08.OUT,0x23.GPB1,3V3,DESIGN,Isolated active low. Pull up on E06.4.
+W435,A3_TRAY_L,L23.A3.L.NO,E16.4.CH03.IN,T11.46 / T13.46,DESIGN,Switched +24 V. NO closes only under seated tray. Pin 3.
+W436,A3_TRAY_L_COM,SENSOR_24V,L23.A3.L.COM,T11.46 / T13.46,DESIGN,Pin 1. Pin 2 unused on dry contact.
+W437,A3_TRAY_L_ISO,E16.4.CH03.OUT,0x23.GPA2,3V3,DESIGN,Isolated active low. Pull up on E06.4.
+W438,A3_TRAY_R,L23.A3.R.NO,E16.4.CH09.IN,T11.52 / T13.52,DESIGN,Switched +24 V. NO closes only under seated tray. Pin 3.
+W439,A3_TRAY_R_COM,SENSOR_24V,L23.A3.R.COM,T11.52 / T13.52,DESIGN,Pin 1. Pin 2 unused on dry contact.
+W440,A3_TRAY_R_ISO,E16.4.CH09.OUT,0x23.GPB2,3V3,DESIGN,Isolated active low. Pull up on E06.4.
+W441,B1_TRAY_L,L23.B1.L.NO,E16.4.CH04.IN,T11.47 / T13.47,DESIGN,Switched +24 V. NO closes only under seated tray. Pin 3.
+W442,B1_TRAY_L_COM,SENSOR_24V,L23.B1.L.COM,T11.47 / T13.47,DESIGN,Pin 1. Pin 2 unused on dry contact.
+W443,B1_TRAY_L_ISO,E16.4.CH04.OUT,0x23.GPA3,3V3,DESIGN,Isolated active low. Pull up on E06.4.
+W444,B1_TRAY_R,L23.B1.R.NO,E16.4.CH10.IN,T11.53 / T13.53,DESIGN,Switched +24 V. NO closes only under seated tray. Pin 3.
+W445,B1_TRAY_R_COM,SENSOR_24V,L23.B1.R.COM,T11.53 / T13.53,DESIGN,Pin 1. Pin 2 unused on dry contact.
+W446,B1_TRAY_R_ISO,E16.4.CH10.OUT,0x23.GPB3,3V3,DESIGN,Isolated active low. Pull up on E06.4.
+W447,B2_TRAY_L,L23.B2.L.NO,E16.4.CH05.IN,T11.48 / T13.48,DESIGN,Switched +24 V. NO closes only under seated tray. Pin 3.
+W448,B2_TRAY_L_COM,SENSOR_24V,L23.B2.L.COM,T11.48 / T13.48,DESIGN,Pin 1. Pin 2 unused on dry contact.
+W449,B2_TRAY_L_ISO,E16.4.CH05.OUT,0x23.GPA4,3V3,DESIGN,Isolated active low. Pull up on E06.4.
+W450,B2_TRAY_R,L23.B2.R.NO,E16.4.CH11.IN,T11.54 / T13.54,DESIGN,Switched +24 V. NO closes only under seated tray. Pin 3.
+W451,B2_TRAY_R_COM,SENSOR_24V,L23.B2.R.COM,T11.54 / T13.54,DESIGN,Pin 1. Pin 2 unused on dry contact.
+W452,B2_TRAY_R_ISO,E16.4.CH11.OUT,0x23.GPB4,3V3,DESIGN,Isolated active low. Pull up on E06.4.
+W453,B3_TRAY_L,L23.B3.L.NO,E16.4.CH06.IN,T11.49 / T13.49,DESIGN,Switched +24 V. NO closes only under seated tray. Pin 3.
+W454,B3_TRAY_L_COM,SENSOR_24V,L23.B3.L.COM,T11.49 / T13.49,DESIGN,Pin 1. Pin 2 unused on dry contact.
+W455,B3_TRAY_L_ISO,E16.4.CH06.OUT,0x23.GPA5,3V3,DESIGN,Isolated active low. Pull up on E06.4.
+W456,B3_TRAY_R,L23.B3.R.NO,E16.4.CH12.IN,T11.55 / T13.55,DESIGN,Switched +24 V. NO closes only under seated tray. Pin 3.
+W457,B3_TRAY_R_COM,SENSOR_24V,L23.B3.R.COM,T11.55 / T13.55,DESIGN,Pin 1. Pin 2 unused on dry contact.
+W458,B3_TRAY_R_ISO,E16.4.CH12.OUT,0x23.GPB5,3V3,DESIGN,Isolated active low. Pull up on E06.4.
+W459,RUN_OK,E40.RUN_OK,E16.4.CH13.IN,T11.56 / T13.56,HOLD,Positive 24 V proof. Check field output and common.
+W460,RUN_OK_ISO,E16.4.CH13.OUT,0x23.GPA6,3V3,DESIGN,"Active low, no direct field voltage."
+W461,BRAKE_HELD,E19.HELD,E16.4.CH14.IN,T11.57 / T13.57,HOLD,Positive 24 V proof. Check field output and common.
+W462,BRAKE_HELD_ISO,E16.4.CH14.OUT,0x23.GPB6,3V3,DESIGN,"Active low, no direct field voltage."
+W463,BRAKE_REQ,0x23.GPA7,E19.REQUEST,3V3 isolated input,HOLD,Logic request only. Independent interlock required.
+W464,BRAKE_REQ_BIAS,0x23.GPA7,GND_LOGIC via 10k,E45.7,DESIGN,External pulldown at receiver.
+W465,WATCHDOG,0x23.GPB7,E40.WATCHDOG,3V3 isolated input,HOLD,Logic request only. Independent interlock required.
+W466,WATCHDOG_BIAS,0x23.GPB7,GND_LOGIC via 10k,E45.8,DESIGN,External pulldown at receiver.
+W467,SAFE_Z,E40.Z_PERMIT,E19.INTERLOCK,independent,HOLD,Enable only with torque and brake monitoring. Inhibit uncontrolled descent.
+W468,SAFE_LOCK,E40.ACCESS_PERMIT,E17.INTERLOCK,independent,HOLD,Hardware inhibit when moving or not safely parked. Bounded coil one-shot.
+W469,PROP_STOP,Drone pad proof,E40.ROTOR_STOP,independent,HOLD,"Must prove rotor standstill and idle state, not just foot switches."

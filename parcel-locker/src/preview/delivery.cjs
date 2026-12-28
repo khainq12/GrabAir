@@ -1,6 +1,6 @@
 const es=require('esbuild'),fs=require('fs');
 
-const build=s=>es.buildSync({entryPoints:[s],bundle:true,minify:true,legalComments:'inline',write:false,platform:'browser'}).outputFiles[0].text.replace(/<\/script/gi,'<\\/script');
+const build=s=>es.buildSync({entryPoints:[s],bundle:true,minify:true,legalComments:'inline',write:false,platform:'browser'}).outputFiles[0].text.replace(/[ \t]+$/gm,'').replace(/<\/script/gi,'<\\/script');
 const code=build('delivery.js')
 const license=fs.readFileSync('node_modules/three/LICENSE','utf8').trim()
 const page=`<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -26,7 +26,7 @@ input{accent-color:#007766;cursor:pointer}
 <label><input id="guard" type="checkbox" checked>Tấm chữ U</label>
 <label><input id="cut" type="checkbox">Tháo vỏ</label>
 </header><div id="stage"><span id="stageName"></span></div>
-<nav><button data-t="4.4">Đặt hộp</button><button data-t="18.4">Hạ cánh</button><button data-t="32.4" data-k="grip">Kẹp hộp</button><button data-t="48" data-k="world">Chuyển trạm</button><button data-t="68.2" data-k="grip">Nhả hộp</button><button data-t="92">Lấy hàng</button></nav>
+<nav><button data-t="1.4">Hạ cánh</button><button data-t="11.4">Đặt hộp</button><button data-t="32.4" data-k="grip">Kẹp hộp</button><button data-t="43.8">D1 về trạm</button><button data-t="53">D2 giao hàng</button><button data-t="68.2" data-k="grip">Nhả hộp</button><button data-t="92">Lấy hàng</button></nav>
 <footer><button id="play">Chạy</button><button id="home">Từ đầu</button><input type="range" id="scrub" min="0" step="1" aria-label="Tiến trình"><span id="clock"></span><select id="speed" aria-label="Tốc độ"><option value=".6">0,6×</option><option value="1">1×</option><option value="2" selected>2×</option><option value="3">3×</option></select></footer>
 <script>${code}</script></html>`
 fs.writeFileSync('../../Giao-nhan.html',page)

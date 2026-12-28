@@ -1,5 +1,7 @@
 # Mô phỏng tủ và ứng dụng
 
+Khi có đơn, D1 đến tủ gửi trước người gửi và mang kiện về trạm. Cảnh nhận bắt đầu khi D2 đưa kiện tới tủ nhận.
+
 Tải [tệp HTML](../../Tu-va-app.html) rồi mở bằng trình duyệt có WebGL2. Chọn **Quá tải** → **Xem cân kiện** để đến thẳng bước cân.
 
 | Quy trình | Toàn cảnh | Bên trong tủ | Ứng dụng |

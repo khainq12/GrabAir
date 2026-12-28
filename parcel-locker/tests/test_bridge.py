@@ -85,7 +85,7 @@ class BridgeTest(unittest.TestCase):
         self.assertEqual(self.b.process(request(3,'weigh'))['data']['parcel_mass_g'],1250)
         for i,s in enumerate(pins.SLOTS):
             self.assertEqual(self.b.process(request(4+i,'slot_status',slot_id=s))['data'],
-                             {'BOX':False,'CLOSED':True,'LOCKED':True})
+                             {'BOX':False,'CLOSED':True,'LOCKED':True,'L23':[True,True]})
 
     def test_preflight_only(self):
         opts = dict(slot_id='A1',order_id='O1',drone_id='D1',transfer_id='T1')

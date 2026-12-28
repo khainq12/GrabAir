@@ -12,16 +12,16 @@ export function poseBlank(blank,seconds){
  const wrap=p*ease(1.5,5),glue=p*ease(.6,1.6),rotate=ease(3.3,6.3);
  const turn=ease(14.1,17.6),finish=ease(19.8,21.6);
  const az=-.49*rotate+.77*turn+.52*finish;
- const pitch=1.10*rotate-2.43*turn+.8*finish;
+ const pitch=1.10*rotate-2.43*turn+.8*finish+2.1*(ease(19.5,20.55)-ease(21.7,23.15));
  const parts=[];
  const stages=[
   [.6,'Phôi 493 × 1123 mm'],[1.5,'Gập tai dán 35 mm'],[5.35,'Khép thân hộp và dán mép'],
   [6.4,'Nhìn từ đáy'],[8.1,'Gập tai có rãnh'],[10.1,'Gập hai tai bên'],
-  [11.7,'Dựng lưỡi gài'],[14.1,'Đưa lưỡi qua rãnh'],[17.6,'Nhìn vào trong hộp'],
+  [11.7,'Gập lưỡi gài 105°'],[14.1,'Đưa lưỡi qua rãnh'],[17.6,'Nhìn vào trong hộp'],
   [19.8,'Gập đầu lưỡi lên tai đỡ'],[21.6,'Đáy đã gài'],[23.2,'Gập hai nắp ngắn'],
   [25,'Gập hai nắp dài'],[26.1,'Dán đường nối nắp']];
  const fold=[p*ease(6.4,8),p*ease(8.1,9.55),p*ease(11.7,14),p*ease(8.55,10)];
- const first=p*ease(10.1,11.6),last=p*ease(17.6,19.45);
+ const first=p*ease(10.1,11.6)+PI/12*(ease(10.1,11.6)-ease(14,15.25)),last=p*ease(17.6,19.45);
  function panel(name,outline,color,origin,u,v,holes=[],th=t){
    const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
    const xyz=([x,y],z=0)=>origin.map((c,j)=>c+x*u[j]+y*v[j]+z*n[j]);
@@ -49,12 +49,12 @@ export function poseBlank(blank,seconds){
    const spin=PI-p*cap,roll=spin-(i%2?Math.asin(t/6)*cap:0);
    panel('hinge'+i,rect(l,r,6),'dca45f',from(0,h),ux,axis(roll));
    panel('lid'+i,rect(l,r,flap-6),'dda662',from(6*sin(roll),h-6*cos(roll)),ux,axis(spin));
-   const f=flaps[i],angle=fold[i],bottom=i===2?f.slice(0,6).concat(f.slice(12)):f;
+   const f=flaps[i],angle=fold[i],bottom=i===2?f.slice(0,7).concat(f.slice(13)):f;
    panel('base'+i,bottom,['dda15d','c08c50','dda35c','c08c50'][i],from(0,z),ux,axis(angle));
    if(i===2){
      const U=knee*sin(angle),Z=-knee*cos(angle),R=angle+first,D=knuckle-knee;
      panel('neck',rect(...tab,D),'995321',from(U,Z),ux,axis(R));
-     const end=[[tab[0],0],...f.slice(7,11).map(([u,d])=>[u,d-knuckle]),[tab[1],0]];
+     const end=[[tab[0],0],...f.slice(8,12).map(([u,d])=>[u,d-knuckle]),[tab[1],0]];
      panel('tip',end,'bf6620',from(U+D*sin(R),Z-D*cos(R)),ux,axis(R-last));
    }
    x+=w*cos(ang);y+=w*sin(ang);
@@ -67,7 +67,7 @@ export function poseBlank(blank,seconds){
  const tape=ease(25,25.94);
  if(tape>0)panel('tape',rect(0,a*tape,42),'b77e40',[0,b/2-21,h+t/2+.16],[1,0,0],[0,1,0],[],.25);
  const section=[[0,0]];
- for(const [d,r] of [[knee,fold[2]],[knuckle-knee,fold[2]+first],[flaps[2][8][1]-knuckle,fold[2]+first-last]]){
+ for(const [d,r] of [[knee,fold[2]],[knuckle-knee,fold[2]+first],[flaps[2][9][1]-knuckle,fold[2]+first-last]]){
    const [s,z]=section.at(-1);section.push([s+d*sin(r),z-d*cos(r)]);
  }
  const front=[[b,floor_z[0]],[b-flaps[0][4][1]*sin(fold[0]),floor_z[0]-flaps[0][4][1]*cos(fold[0])]];

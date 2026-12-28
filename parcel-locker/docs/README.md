@@ -4,13 +4,13 @@
 
 FMS trao đổi với Pi 4 qua MQTT/TLS trên mạng LAN. Pi 4 nối với F411 qua USB CDC. F411 đọc cảm biến tại tủ và trả trạng thái về Pi.
 
-## Xử lý một lệnh
+## Xử lý đơn
 
-1. FMS xác thực yêu cầu từ ứng dụng, chọn trạm và ngăn. Khi nhận hàng, người dùng quét QR để yêu cầu mở đúng ngăn.
-2. [Pi 4](../edge/README.md) kiểm tra mã trạm, hạn dùng và mã lệnh. Nếu lệnh đã xử lý, Pi trả kết quả đã lưu.
-3. [F411](../controller/README.md) kiểm tra cửa, khóa, tình trạng có hộp, vị trí càng và khay. Khi chuyển kiện với drone, F411 kiểm tra thêm tiếp xúc của bốn chân đáp.
-4. Pi trả kết quả về FMS theo mã lệnh. Nếu mất phản hồi qua USB, Pi báo chưa xác nhận để tránh lặp thao tác.
+1. FMS điều drone D1 đến tủ gửi khi có đơn. Khi D1 đã đáp và dừng cánh, F411 kiểm tra chân đáp, căn tâm rồi chờ mã gửi.
+2. FMS xác thực QR. Pi kiểm tra đúng đơn, ngăn, drone và hạn lệnh. F411 mở ngăn, đợi cửa khóa lại, nâng khay và cân kiện.
+3. Nếu vượt tải, tủ đặt lại khay, kiểm tra hai điểm tựa rồi trả kiện. Nếu đạt, tủ nâng kiện lên nóc. Sau khi bàn giao, D1 mang kiện về trạm trung tâm.
+4. D2 giao cùng đơn đến tủ nhận với mã chuyến mới. Tủ nhận kiện, lưu vào ngăn và xác nhận đã khóa. Khách quét QR lấy hàng sau khi D2 rời bệ.
 
-Bản thử chỉ kiểm tra điều kiện. `PREFLIGHT_ONLY` đi kèm `executed=false`. Tủ chưa tự mở cửa hay chạy động cơ theo lệnh từ FMS.
+Các lệnh `prepare_*` chỉ kiểm tra điều kiện. Lệnh `auto_*` cần cấu hình tại tủ. Mặc định F411 khóa chuyển động.
 
-[Quy ước giao tiếp với drone và FMS](interfaces.md)
+[Giao tiếp với FMS](interfaces.md) · [Pi 4](../edge/README.md) · [F411](../controller/README.md) · [Sơ đồ](GA06-Wiring.pdf) · [BOM](GA06-BOM.xlsx)

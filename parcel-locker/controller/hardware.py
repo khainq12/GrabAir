@@ -2,17 +2,19 @@
 import machine
 import time
 from machine import Pin, SoftI2C
-from pins import AXES, FEET, MAX_G, SLOTS, SCL, SDA, DOUT, SCK
+from pins import AXES, FEET, MAX_G, SLOTS, SCL, SDA, DOUT, SCK, AUX_ADDR, SEATS, AUX_INPUT, AUX_OUTPUT
 import config
 
 
 class Hardware:
     def __init__(self):
+        self.profile = config.PROFILE if config.AUTO_ENABLED else None
+        self.z_idle = 1 - self.profile['z_enable'] if self.profile else 0
         self.key = Pin('A0', Pin.IN, Pin.PULL_UP)
         self.axes = {}
         for name, step, direction, enable in AXES:
             # Z chain is disconnected on the bench. No ENA logic is safety rated.
-            en = Pin(enable, Pin.OUT, value=0 if name == 'Z' else 1)
+            en = Pin(enable, Pin.OUT, value=self.z_idle if name == 'Z' else 1)
             self.axes[name] = (Pin(step, Pin.OUT, value=0),
                                Pin(direction, Pin.OUT, value=0), en)
         self.feet = [Pin(p, Pin.IN, Pin.PULL_UP) for p in FEET]
@@ -20,15 +22,21 @@ class Hardware:
         self.data = Pin(DOUT, Pin.IN, Pin.PULL_UP)
         self.bus = SoftI2C(scl=Pin(SCL), sda=Pin(SDA), freq=100000, timeout=12000)
         self.banks = (0x20, 0x21, 0x22)
+        self.aux = bytearray(2)
         self.off()
-        for addr in self.banks:
+        for addr in self.banks+(AUX_ADDR,):
             self.bus.writeto_mem(addr, 0x14, b'\0\0')       # OLATA/B
             self.bus.writeto_mem(addr, 0x0c, b'\x7f\x7f')  # GPPUA/B
             self.bus.writeto_mem(addr, 0, b'\x7f\x7f')     # IODIRA/B
 
     def off(self):
+        self.aux[:] = b'\x00\x00'
+        try:
+            self.bus.writeto_mem(AUX_ADDR,0x14,self.aux)
+        except OSError:
+            pass
         for name, (step, direction, enable) in self.axes.items():
-            enable.value(0 if name == 'Z' else 1)
+            enable.value(self.z_idle if name == 'Z' else 1)
             step.off()
             direction.off()
         for addr in self.banks:
@@ -37,9 +45,53 @@ class Hardware:
             except OSError:
                 pass
 
-    def tray_contacts(self, slot):
-        # L23 is not wired on R0. Occupancy alone cannot confirm a seated tray.
-        return None
+    def _aux_read(self):
+        if self.bus.readfrom_mem(AUX_ADDR, 0, 2) != b'\x7f\x7f':
+            raise OSError('MCP4 reset')
+        if self.bus.readfrom_mem(AUX_ADDR, 0x14, 2) != self.aux:
+            raise OSError('MCP4 output mismatch')
+        return self.bus.readfrom_mem(AUX_ADDR,0x12,2)
+
+    def tray_contacts(self,slot):
+        a,b = self._aux_read()
+        mask = 1 << SLOTS.index(slot)
+        return not (a & mask), not (b & mask)
+
+    def snapshot(self):
+        from pins import INPUTS
+        bits,feet = self.inputs()
+        a,b = self._aux_read()
+        seats = {s:(not (a & (1<<i)),not (b & (1<<i))) for s,i in SEATS}
+        return (dict(zip(INPUTS,(x=='1' for x in bits))),feet,seats,
+                not (a&AUX_INPUT),not (b&AUX_INPUT))
+
+    def heartbeat(self):
+        self.aux[1] ^= AUX_OUTPUT
+        self.bus.writeto_mem(AUX_ADDR,0x14,self.aux)
+
+    def brake(self,release):
+        self.aux[0] = AUX_OUTPUT if release else 0
+        self.bus.writeto_mem(AUX_ADDR,0x14,self.aux)
+
+    def unlock(self,slot,on):
+        i = SLOTS.index(slot)
+        self.bus.writeto_mem(0x20+i//2,0x14+i%2,b'\x80' if on else b'\x00')
+
+    def enable(self,axis,positive):
+        step,direction,en = self.axes[axis]
+        step.off()
+        d=self.profile['dir'][axis]
+        direction.value(d if positive else 1-d)
+        en.value(self.profile['z_enable'] if axis=='Z' else 0)
+
+    def pulse(self,axis):
+        step=self.axes[axis][0]
+        step.on()
+        time.sleep_us(10)
+        step.off()
+
+    def hold_z(self):
+        self.axes['Z'][2].value(self.z_idle)
 
     def inputs(self):
         banks = []
@@ -81,10 +133,16 @@ class Hardware:
         while len(samples) < 5 and time.ticks_diff(time.ticks_ms(), start) < 1000:
             v = self.raw()
             if v is not None:
-                samples.append((v-config.ZERO_COUNTS)/config.COUNTS_PER_G)
+                samples.append(v)
             time.sleep_ms(2)
         if len(samples) != 5:
             return 'SCALE_TIMEOUT', {}
+        return self.evaluate(samples)
+
+    def evaluate(self,samples):
+        if config.ZERO_COUNTS is None or not config.COUNTS_PER_G or not config.STABILITY_G or config.STABILITY_G<=0:
+            return 'UNCALIBRATED', {}
+        samples=[(v-config.ZERO_COUNTS)/config.COUNTS_PER_G for v in samples]
         if max(samples)-min(samples) > config.STABILITY_G:
             return 'UNSTABLE', {}
         g = sorted(samples)[2]

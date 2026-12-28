@@ -25,6 +25,10 @@ def verify(root):
                 continue
             matches+=1
             classifier=BRepClass3d_SolidClassifier(obj)
+            for x in (106.9,193.1):
+                for y in (109.,115.,124.):
+                    classifier.Perform(gp_Pnt(x0+x,y0+y,z0+4.5),1e-6)
+                    assert classifier.State()==TopAbs_IN,(name,x,y,'flap')
             for x in (.1,1.5,2.9,297.1,298.5,299.9):
                 for dy,dz in [(0,0),(22.95,0),(23.05,0),(0,6.95),(0,7.05),(22.1,6.1),(22.2,6.2),(0,12),(37,0)]:
                     hole=max(0,dy-20)**2+max(0,dz-4)**2<9

@@ -1,6 +1,6 @@
 const es=require('esbuild'),fs=require('fs');
 es.buildSync({entryPoints:['view.js'],bundle:true,minify:true,legalComments:'inline',outfile:'app.js',platform:'browser'});
-const code=fs.readFileSync('app.js','utf8').replace(/<\/script/gi,'<\\/script');
+const code=fs.readFileSync('app.js','utf8').replace(/[ \t]+$/gm,'').replace(/<\/script/gi,'<\\/script');
 const license=fs.readFileSync('node_modules/three/LICENSE','utf8').trim();
 const page=`<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GrabAir | GA06</title>
 <!--

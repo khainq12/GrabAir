@@ -27,7 +27,7 @@ def pins():
  'PA4':('HX_DOUT','E34 DOUT'), 'PA5':('HX_SCK','E34 PD_SCK'),
  'PA11':('USB D−','J1 USB-C · internal'), 'PA12':('USB D+','J1 USB-C · internal'),
  'PA13':('SWDIO','ST-Link SWDIO'), 'PA14':('SWCLK','ST-Link SWCLK'),
- 'PB2':('BOOT1','NC · strap on board'), 'PB8':('I2C1 SCL','E06.1–3 SCL'), 'PB9':('I2C1 SDA','E06.1–3 SDA'),
+ 'PB2':('BOOT1','NC · strap on board'), 'PB8':('I2C1 SCL','E06.1–4 SCL'), 'PB9':('I2C1 SDA','E06.1–4 SDA'),
  'PC13':('LED','LED on board · active low'), 'PC14':('OSC32 IN','NC · LSE'), 'PC15':('OSC32 OUT','NC · LSE'),
  '5V':('VBUS','NC · USB power only'),'VB':('VBAT','NC'), 'NRST':('RESET','NC · reset button'),
  'GND':('GND','Logic 0 V'), '3V3':('3V3','Logic 3.3 V')}
@@ -54,7 +54,12 @@ def make_header():
  lines+=[')',"FEET = ('B3','B4','A15')","SCL, SDA = 'B8', 'B9'","DOUT, SCK = 'A4', 'A5'","SLOTS = "+repr(tuple(ports)),'INPUTS = (']
  for i,(dev,tag) in enumerate(ins+[('E37.4','SKID_RR')]):
   lines.append('    '+repr(tag)+',  # '+dev+' '+mcp(i))
- return chr(10).join(lines+[')',''])
+ lines+=[')', 'AUX_ADDR = 0x23','SEATS = (']
+ for i,slot in enumerate(ports):
+  lines.append('    '+repr((slot,i))+',  # L23: GPA%d left, GPB%d right'%(i,i))
+ lines+=[')', 'AUX_INPUT = 0x40  # A6 RUN_OK, B6 BRAKE_HELD',
+         'AUX_OUTPUT = 0x80  # A7 BRAKE_REQUEST, B7 WATCHDOG']
+ return chr(10).join(lines+[''])
 def write():
  data=[]
  def net(name,src,dst,kind,detail='',state='DESIGN'):
@@ -88,7 +93,7 @@ def write():
   net('UNLOCK_'+k,op(i),'E17.IN'+str(i+1),'3V3','Require default off')
   net('LOCK_'+k+'_FEED','Q06.08','L10.'+k+'.V+','T20 / T10','E18.'+k+' suppression per lock','HOLD')
   net('LOCK_'+k+'_SW','L10.'+k+'.RETURN','E17.OUT'+str(i+1),'T20 / T10','Confirm coil and driver current','HOLD')
- for i in range(3):
+ for i in range(4):
   for p,q in [('PB8','SCL'),('PB9','SDA')]:net('I2C1_'+q,'E05.'+p,f'E06.{i+1}.'+q,'3V3','Single shared pull-up network')
   for ref in ['VDD','VSS','nRESET','A0','A1','A2']:
    dest=('3V3' if ref=='VDD' or (ref.startswith('A') and i&(1<<int(ref[-1]))) else '3V3 via E42.'+str(i+1)+' 10k' if ref=='nRESET' else 'GND_LOGIC')
@@ -119,7 +124,7 @@ def write():
  for i in range(4):
   net('FOOT_SUPPLY_'+str(i+1),'SENSOR_24V','E37.'+str(i+1)+'.V+','T22.'+str(i+1))
   net('FOOT_RETURN_'+str(i+1),'E37.'+str(i+1)+'.0V','SENSOR_0V','T22.'+str(i+1))
- for k in range(1,4):
+ for k in range(1,5):
   for pin,dst in [('COM_FIELD','SENSOR_0V'),('GND','GND_LOGIC'),('VCC','3V3')]:
    net('ISO_BANK_'+str(k)+'_'+pin,'E16.'+str(k)+'.'+pin,dst,'isolated','Separate 24 V input common from logic return')
  for pin,dst in [('3V3','E05.P1.20'),('GND_LOGIC','E05.P1.19'),('E34.GND','E05.P2.02'),('E34.VCC','3V3'),('E15.COM','GND_LOGIC'),('E15.VOPTO','Q10.5V'),('Q10.0V','GND_LOGIC'),('E17.GND','GND_LOGIC'),('E17.COM','LOCK_0V'),('E17.VLOGIC','3V3'),('E01.0V','GND_LOGIC'),('LOCK_0V','E01.0V'),('I2C1_SDA','3V3 via 4k7'),('I2C1_SCL','3V3 via 4k7')]:
@@ -135,11 +140,27 @@ def write():
   net('Z_'+pin+'_PLUS','Q10.5V','E15.OUT_'+pin+'+','common anode','Check module manual and current','HOLD')
  net('DRIVER_PERMIT','E40.isolated_permit','RUN_PERMIT_3V3','HOLD LOW on bench','nRESET and nSLEEP. Never use as a safety circuit.','HOLD')
  net('PERMIT_BIAS','RUN_PERMIT_3V3','GND_LOGIC via 4k7','default off')
- # Contacts are requirements only. Existing MCP23017 banks have no spare I/O.
- for slot in ports:
-  for side in ('L','R'):
-   net(slot+'_TRAY_'+side,'L23.'+slot+'.'+side,'UNASSIGNED','tray seat',
-       'Sensor, independent interlock and input module pending. Do not infer seating from E30.','HOLD')
+ # Independent positive confirmation per seat. A7/B7 are outputs.
+ for i,slot in enumerate(ports):
+  for offset,side,bank in [(0,'L','A'),(6,'R','B')]:
+   name=slot+'_TRAY_'+side
+   dev='L23.'+slot+'.'+side
+   terminal=44+offset+i
+   path='T11.%02d / T13.%02d'%(terminal,terminal)
+   ch=opt(48+offset+i)
+   net(name,dev+'.NO',ch+'.IN',path,'Switched +24 V. NO closes only under seated tray. Pin 3.')
+   net(name+'_COM','SENSOR_24V',dev+'.COM',path,'Pin 1. Pin 2 unused on dry contact.')
+   net(name+'_ISO',ch+'.OUT','0x23.GP'+bank+str(i),'3V3','Isolated active low. Pull up on E06.4.')
+ for i,(sig,dev,bank) in enumerate([('RUN_OK','E40.RUN_OK','A'),('BRAKE_HELD','E19.HELD','B')]):
+  ch=opt(60+i)
+  net(sig,dev,ch+'.IN','T11.%d / T13.%d'%(56+i,56+i),'Positive 24 V proof. Check field output and common.','HOLD')
+  net(sig+'_ISO',ch+'.OUT','0x23.GP'+bank+'6','3V3','Active low, no direct field voltage.')
+ for bank,sig,dest in [('A','BRAKE_REQ','E19.REQUEST'),('B','WATCHDOG','E40.WATCHDOG')]:
+  net(sig,'0x23.GP'+bank+'7',dest,'3V3 isolated input','Logic request only. Independent interlock required.','HOLD')
+  net(sig+'_BIAS','0x23.GP'+bank+'7','GND_LOGIC via 10k','E45.'+('7' if bank=='A' else '8'),'External pulldown at receiver.')
+ net('SAFE_Z','E40.Z_PERMIT','E19.INTERLOCK','independent','Enable only with torque and brake monitoring. Inhibit uncontrolled descent.','HOLD')
+ net('SAFE_LOCK','E40.ACCESS_PERMIT','E17.INTERLOCK','independent','Hardware inhibit when moving or not safely parked. Bounded coil one-shot.','HOLD')
+ net('PROP_STOP','Drone pad proof','E40.ROTOR_STOP','independent','Must prove rotor standstill and idle state, not just foot switches.','HOLD')
  with Path('pins.csv').open('w',encoding='utf-8-sig',newline='') as f:
   out=csv.writer(f);out.writerow(['Header','Pin','Signal','Endpoint']);out.writerows(pins())
  Path('pins.py').write_text(make_header(),encoding='utf8')

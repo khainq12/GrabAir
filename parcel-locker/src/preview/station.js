@@ -134,21 +134,23 @@ function animation(slot,mode){
  if(!out&&!incoming)return raw;
  const ease=x=>(x=Math.min(1,Math.max(0,x)),x*x*(3-2*x))
  return {duration:raw.duration+8,sample(seconds){
-  const t=seconds-(out?8:0);
+  const loading=out&&seconds>=7&&seconds<15;
+  const t=out?(seconds<7?seconds:loading?7:seconds-8):seconds;
   const v=raw.sample(t);
   v.time=t;v.angle=0;
   // Preserve the 1550 mm transfer datum with the new cover.
   const level=[0,1160,740,320][Number(slot[1])]
   const dz=Math.max(0,(v.pz-(level+8))/(1547-level-8))
   v.z-=dz;v.pz-=dz;if(!v.carrying)v.bz=v.pz+4;
-  if(t<0||t>raw.duration){
-    const u=out?seconds:raw.duration+8-seconds
+  if(loading||t>raw.duration){
+    const u=out?seconds-7:raw.duration+8-seconds
     v.angle=(ease(u/1.4)-ease((u-6.2)/1.5))*Math.PI*.51
     v.by=-770*(1-ease((u-1.45)/3.65));
     v.bz=v.pz+4+18*(1-ease((u-5.1)/.9));
     v.label=out?(u<1.4?'Mở ngăn '+slot:u<5.1?'Đặt hộp vào '+slot:u<6.2?'Hạ hộp xuống khay':'Đóng cửa '+slot)
       :(u>=6.2?'Mở ngăn '+slot:u>1.4?'Lấy hộp khỏi '+slot:u>0?'Đóng cửa '+slot:'Đã nhận hàng');
   }
+  if(out&&seconds<7){v.by=-770;v.bz=v.pz+22}
   return v;
  }}
 }
@@ -257,14 +259,20 @@ for(const [r,y,col] of [[20,-195,'434f53'],[14,-203,'142a36'],[8,-209,'488299']]
  const g=cylinder(r,r,11);g.rotateX(PI/2);mesh(skids,g,col,[0,y,304])
 }
 mesh(skids,cylinder(7,7,41),'293e44',[0,53,443]);mesh(skids,cylinder(30,34,14),'eeeae1',[0,53,469])
+// Same chassis, different vehicles. Cut between flights with the hub off screen.
+const livery=[]
+skids.traverse(o=>{if(o.isMesh&&o.material.color.getHex()===0x00806b)livery.push(o.material)})
 function aircraft(u,a,b,fade=true){
+ skids.userData.vehicle=u<48?'D1':'D2'
+ for(const material of livery)material.color.setHex(u<48?0x00806b:0x2462b3)
  const h=1300,leg=u<48?a:b,carrier=u>=33&&u<69;
  let x=(u<48?-h:h)+leg.dx,y=leg.dy,alt=leg.alt,yaw=0
  if(u<17){
   const p=ease((17-u)/5); x-=p*1660;alt+=p*570;y+=p*245
  }else if(u>=44&&u<=53){
-  const p=ease((u-44)/9)
-  x=62+mix(-h,h,p);y=-48+Math.sin(PI*p)*110;alt=260+Math.sin(PI*p)*172
+  const p=u<48?ease((u-44)/4):ease((53-u)/5)
+  x=(u<48?-1:1)*(h+2550*p);y=270*p;alt=260+355*p
+  if(u>=48){x+=62*(1-p);y-=48*(1-p)}
  }else if(u>80){
   const p=ease((u-80)/5); x+=p*1660;alt+=p*570;y+=p*245
  }

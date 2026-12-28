@@ -152,7 +152,7 @@ for(const sign of [-1,1]){
  for(const y of [-165,165])mesh(skids,new T.BoxGeometry(16,16,166),'4a4946',[sign*310,y,108]);
 }
 scene.add(skids);
-const forkWindow=()=>el('flow').value==='receive'?[36,44]:[0,9];
+const forkWindow=()=>el('flow').value==='receive'?[36,44]:[7,16];
 const range=()=>mode==='fork'?forkWindow():[0,mode==='fold'?foldSeconds:timeline.duration];
 function apply(){
  const v=timeline.sample(sec),slot=el('pose').value;
@@ -230,7 +230,7 @@ function view(k){
  cam.position.set(...p.map((v,i)=>v+c[i]));orbit.target.set(...c);span=s;cam.zoom=1;fit();orbit.update();
  el('info').textContent=mode==='box'?'Hai mặt hông đối diện · Tâm khe cách đáy 145 mm':'Tối đa '+grossLimit+' / kiện cả bao bì';
  if(k==='fork')el('info').textContent='X04 · 300 × 204 mm';
- if(k==='fold')el('info').textContent='Bìa 3 mm · Lưỡi 86 mm · Rãnh 96 mm · Chồng mí 22 mm';
+ if(k==='fold')el('info').textContent='Bìa 3 mm · Lưỡi 86 mm · Rãnh 96 mm · Chồng mí 36 mm';
  document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===mode));apply()}
 function draw(){
  if(!panels.length)return;

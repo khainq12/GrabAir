@@ -29,8 +29,8 @@ for(let step=0;step<=foldSeconds*60;step++){
     const m=component(name);
     for(const p of m.outline)for(const z of [-1.5,1.5]){
      const [x,y]=m.xyz(p,z);
-     closest=Math.min(closest,y-106);
-     assert(y>106 && x>104.5 && x<192.5);
+     closest=Math.min(closest,y-120);
+     assert(y>120 && x>=105.5-1e-6 && x<=191.5+1e-6);
     }
    }
  }
@@ -39,9 +39,17 @@ for(let step=0;step<=foldSeconds*60;step++){
    for(const q of m.outline)for(const dz of [-1.5,1.5])
      assert(m.xyz(q,dz)[2]>=net.floor_z[0]+net.t/2+1-1e-6);
  }
+ if(time>=11.7){
+   for(const m of [component('neck'),component('tip')]){
+     for(let j=0;j<=100;j++)for(const dz of [-1.5,1.5]){
+       const [x,,z]=m.xyz([l,j*(m.name==='neck'?10:30)/100],dz);
+       if(z>=1.5&&z<=4.5)assert(x>=105.5-1e-6 && x<=191.5+1e-6,'interference with side flap');
+     }
+   }
+ }
  if(time===foldSeconds){
    const m=component('tip');
-   close(106-Math.min(...m.outline.map(q=>m.xyz(q)[1])),22);
+   close(120-Math.min(...m.outline.map(q=>m.xyz(q)[1])),36);
    close(m.xyz(m.outline[0])[2]-net.t-net.floor_z[0],1);
    for(const i of [0,1,2,3]){
      const n=component('lid'+i);

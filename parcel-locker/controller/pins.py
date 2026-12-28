@@ -56,3 +56,14 @@ INPUTS = (
     'CY_REAR_IN',  # E36e.8 0x22.GPB5
     'SKID_RR',  # E37.4 0x22.GPB6
 )
+AUX_ADDR = 0x23
+SEATS = (
+    ('A1', 0),  # L23: GPA0 left, GPB0 right
+    ('A2', 1),  # L23: GPA1 left, GPB1 right
+    ('A3', 2),  # L23: GPA2 left, GPB2 right
+    ('B1', 3),  # L23: GPA3 left, GPB3 right
+    ('B2', 4),  # L23: GPA4 left, GPB4 right
+    ('B3', 5),  # L23: GPA5 left, GPB5 right
+)
+AUX_INPUT = 0x40  # A6 RUN_OK, B6 BRAKE_HELD
+AUX_OUTPUT = 0x80  # A7 BRAKE_REQUEST, B7 WATCHDOG

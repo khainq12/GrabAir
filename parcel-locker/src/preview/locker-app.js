@@ -6,18 +6,20 @@ const byId=id=>document.getElementById(id)
 const sampleQR=byId('demoqr'),brush=sampleQR.getContext('2d')
 let current=-1
 const events=[
- ['Chờ cửa hàng gửi kiện','Tủ Bệnh viện Hà Đông',1],
- ['Đã gửi kiện','Đang chờ drone đến lấy hàng',1],
- ['Drone đang mang hàng tới','Tủ Bệnh viện Hà Đông',1],
+ ['Đã nhận đơn','D1 đang đến tủ gửi',1],
+ ['Đã gửi kiện','D1 đang chờ nhận kiện trên nóc tủ',1],
+ ['D2 đang giao hàng','Tủ Bệnh viện Hà Đông',1],
  ['Hàng đã tới, ô số 4','Tủ Bệnh viện Hà Đông · Ngăn B2',2],
  ['Đã xác thực QR','Mời bạn lấy hàng ở ngăn B2',2],
- ['Bạn đã nhận hàng','Tủ Bệnh viện Hà Đông',3]
+ ['Bạn đã nhận hàng','Tủ Bệnh viện Hà Đông',3],
+ ['D1 đã đáp tại tủ gửi','Chờ cửa hàng gửi kiện',1],
+ ['D1 mang kiện về trạm','Đã nhận kiện từ cửa hàng',2]
 ]
 function syncPhone(sending,t){
- const id=sending?(t<2.75?0:t<3.65?1:t<8.8?8:t<11.15?9:t<24.47?10:t<62.1?3:4):(t<44?4:t<51.08?5:t<58.97?6:7)
+ const id=sending?(t<-13.25?0:t<-12.35?1:t<-4?2:t<3.65?11:t<8.8?8:t<11.15?9:t<24.47?10:t<52?3:12):(t<44?4:t<51.08?5:t<58.97?6:7)
  if(id===current)return
  current=id
- const shop=id>=8,qr=id===5||id===8||id===9
+ const shop=id>=8&&id<=10,qr=id===5||id===8||id===9
  byId('mobile').querySelector('.dau h1').textContent=shop?'Ứng dụng cửa hàng':'Ứng dụng mẫu'
  byId('mobile').querySelector('.dau p').textContent=shop?'Nhà thuốc mẫu':'Khách thử C'
  byId('dat_hang').hidden=id>1
@@ -28,7 +30,7 @@ function syncPhone(sending,t){
  ['Mã gửi hàng','Đưa mã này vào đầu đọc trên tủ',0],
  ['Đang quét mã gửi','Giữ yên điện thoại trước đầu đọc',0],
  ['Đã xác thực mã gửi','Mời đặt kiện vào ngăn B2',1]
- ][id-8]:events[id-2]
+ ][id-8]:events[id>=11?id-5:id-2]
  byId('lon').textContent=headline
  byId('phu').textContent=description
  byId('khung_qr').hidden=!qr
@@ -41,11 +43,11 @@ function syncPhone(sending,t){
  }
  byId('moi').hidden=id!==7
  byId('done').hidden=id!==6&&id!==7&&id!==10
- byId('air').hidden=id!==4
- byId('waiting').hidden=id!==2&&id!==3
- byId('waiting').textContent=id===2?'Đã tiếp nhận đơn':'Kiện đã sẵn sàng'
- const steps=shop?['Quét mã gửi','Đặt kiện vào tủ','Đóng cửa ngăn']:id<4?['GrabAir nhận đơn','Cửa hàng gửi kiện vào tủ','Drone đến lấy kiện']:['GrabAir nhận đơn','Drone bay tới tủ','Bạn quét QR lấy hàng']
- const stage=id<4?id-1:i
+ byId('air').hidden=id!==4&&id!==12
+ byId('waiting').hidden=id!==2&&id!==3&&id!==11
+ byId('waiting').textContent=id===2?'Đang điều drone':id===11?'Drone chờ tại tủ':'Kiện đã sẵn sàng'
+ const steps=shop?['Quét mã gửi','Đặt kiện vào tủ','Đóng cửa ngăn']:sending?['GrabAir nhận đơn','D1 chờ tại tủ gửi','D1 mang kiện về trạm']:['GrabAir nhận đơn','Drone bay tới tủ','Bạn quét QR lấy hàng']
+ const stage=id===2?0:id===3?2:i
  byId('moc').querySelectorAll('li').forEach((li,n)=>{li.textContent=steps[n];li.className=n<stage?'roi':n===stage?'dang':''})
 }
 
@@ -120,7 +122,7 @@ function loadPhone(at){
 function weighPath(at){
  // Same fork path as dispatch up to 8 mm clear of the fixed ledges, then reverse it.
  const leg=at<=30?Math.max(0,at-24):at<=33.5?6:Math.max(0,6-(at-33.5))
- const v=shelf.sample(leg+8)
+ const v=shelf.sample(leg+15)
  v.angle=(ease((at-39)/1.35)-ease((at-47.65)/1.45))*Math.PI*.51
  return v
 }
@@ -129,13 +131,18 @@ window.inspectLoad=()=>({...lastPose})
 window.sampleNetMass=verdict
 
 
-const stop=()=>refuse()?55:send?76:68
-const phases=()=>refuse()?weighingPhases:send?[[0,'Mang kiện đến tủ'],[3.65,'Mở mã gửi'],[5.5,'Giơ điện thoại'],[7.1,'Đưa mã vào đầu đọc'],[8.8,'Quét mã gửi'],[11.15,'Đã xác thực mã gửi'],[13.2,'Mở ngăn B2'],[16.65,'Đặt kiện'],[23.14,'Đóng cửa'],[28,'Lấy khay'],[35,'Drone hạ cánh'],[39,'Căn tâm'],[44,'Đưa kiện lên nóc'],[51,'Kẹp kiện'],[53,'Hạ khay'],[62,'Drone rời trạm'],[66,'Trả khay'],[72,'Hoàn tất']]:[[0,'Drone đến trạm'],[5,'Lấy khay'],[10,'Drone hạ cánh'],[13,'Căn tâm'],[17,'Nâng khay'],[23,'Nhả kiện'],[25,'Hạ khay'],[34,'Drone rời trạm'],[36,'Lưu kiện'],[44,'Đến tủ nhận'],[48,'Quét QR'],[51.1,'Xác thực B2'],[52.6,'Mở cửa'],[55.4,'Lấy kiện'],[60.8,'Đóng cửa'],[62.4,'Rời tủ']]
+// Local send time 0 starts the walk. Order and landing take place before it.
+const lead=16
+const stop=()=>send?lead+(refuse()?55:67):68
+const arrival=[[-16,'Đặt hàng'],[-12.35,'Điều D1 từ trạm trung tâm'],[-7,'D1 hạ cánh'],[-5,'Căn tâm D1'],[-1,'D1 chờ tại tủ']]
+const phases=()=>refuse()?weighingPhases:send?[[0,'Mang kiện đến tủ'],[3.65,'Mở mã gửi'],[5.5,'Giơ điện thoại'],[7.1,'Đưa mã vào đầu đọc'],[8.8,'Quét mã gửi'],[11.15,'Đã xác thực mã gửi'],[13.2,'Mở ngăn B2'],[16.65,'Đặt kiện'],[23.14,'Đóng cửa'],[25,'Lấy khay'],[30,'Cân kiện'],[33,'Thu càng'],[36,'Mở cửa nóc'],[38,'Đưa kiện lên nóc'],[43,'Kẹp kiện'],[45,'Hạ khay'],[52,'Thu thanh đẩy'],[54,'D1 bay về trạm trung tâm'],[56,'Trả khay'],[64,'Hoàn tất']]:[[0,'D2 đến tủ nhận'],[5,'Lấy khay'],[10,'Drone hạ cánh'],[13,'Căn tâm'],[17,'Nâng khay'],[23,'Nhả kiện'],[25,'Hạ khay'],[34,'Drone rời trạm'],[36,'Lưu kiện'],[44,'Đến tủ nhận'],[48,'Quét QR'],[51.1,'Xác thực B2'],[52.6,'Mở cửa'],[55.4,'Lấy kiện'],[60.8,'Đóng cửa'],[62.4,'Rời tủ']]
 function timeline(at){
  const s=send?Math.min(at,4.2)+Math.max(at-15.2,0):at
- const q=send?s-17:s
+ const q=send?at-25:s
+ const air=at<0?Math.max(12,24+at):refuse()?24:Math.max(24,at-12)
+ const dispatch=at<0?Math.max(0,at+7):at<25?15:at<30?at-9:at<33?21:at-12
  const returning=refuse()&&at>=24.5
- const v=returning?weighPath(at):send?shelf.sample(q+8):store.sample(q)
+ const v=returning?weighPath(at):send?shelf.sample(dispatch):store.sample(q)
  if(send&&q<=0&&!returning){v.angle=(ease((at-13.2)/1.66)-ease((s-12.14)/1.34))*Math.PI*.51;v.by=0;v.bz=744}
  if(!send&&q>=44){v.angle=(ease((s-52.55)/1.3)-ease((s-60.8)/1.45))*Math.PI*.51;v.by=0;v.bz=744}
  for(const o of rack.children){
@@ -144,26 +151,26 @@ function timeline(at){
    o.position.set(...coordinates(m,v,'B2'))
    setDoors(o,m,v.angle,1175,740)
  }
- const t=send?8+q:44+q
+ const t=send?air:q<9?48+q*5/9:44+q
  aircraft(t,v,v,false)
- if(send&&t<53){skids.position.x+=2600;parcel.position.x+=2600}
- if(send&&t>=53){skids.visible=false;parcel.visible=false}
- if(!send&&q<9&&t<48){skids.visible=true;parcel.visible=true}
+ if(send&&t<48){skids.position.x+=2600;parcel.position.x+=2600}
+ if(send&&t>=48){skids.visible=false;parcel.visible=false}
+ if(send&&at<0)parcel.visible=false
+ if(send&&at<=-12)skids.visible=false
  shade.visible=skids.visible&&Math.abs(skids.position.x-1300)<535;shade.position.x=skids.position.x;shade.position.y=skids.position.y;shade.material.opacity=Math.max(.08,1-(skids.position.z-1530)/490)
- if(!send&&s>=44||send&&s<=17){
+ if(!send&&s>=44||send&&at>=0&&s<=17){
   parcel.visible=true;parcel.position.set(1750,0,744);parcel.rotation.z=0
  }
  if(returning){
-   skids.visible=shade.visible=false
    parcel.visible=true;parcel.rotation.z=0;parcel.position.set(1750,0,v.pz+4)
  }
- client.actor(send?s:s-44,send,at,refuse())
+ client.actor(send?(at<0?-2:s):s-44,send,at,refuse())
  if(returning)loadPhone(at)
  else{
    byId('weighPanel').hidden=true;massStage=''
-   syncPhone(send,refuse()&&at<3.65?3.65:at)
+   syncPhone(send,at)
  }
- lastPose={at,angle:v.angle,door:v.door,px:v.px,pz:v.pz,x:v.x,z:v.z,parcel:parcel.position.toArray(),drone:skids.visible,scale:massStage}
+ lastPose={at,vehicle:skids.userData.vehicle,alt:skids.position.z,center:[v.cx,v.cy],angle:v.angle,door:v.door,px:v.px,pz:v.pz,x:v.x,z:v.z,parcel:parcel.position.toArray(),drone:skids.visible,scale:massStage}
 
 }
 function setPOV(camera,x,y,z,angle,tilt,h,aspect){
@@ -233,7 +240,7 @@ function readerImage(t){
  renderer.render(pip,flat)
 }
 window.checkReader=()=>({accepted,detected,seconds})
-byId('skipScan').onclick=()=>{select(true,3.5,overload);el('speed').value='1.5';play()}
+byId('skipScan').onclick=()=>{select(true,lead+3.5,overload);el('speed').value='1.5';play()}
 
 
 const detailCam=new T.OrthographicCamera(-219,219,137,-137,2,2000)
@@ -263,13 +270,14 @@ function scaleImage(t){
 
 function show(s){
  seconds=Math.max(0,Math.min(stop(),s))
- if(send&&seconds<8.8){accepted=false;detected=''}
- if(send&&seconds>=11.15&&!accepted){
+ let local=send?seconds-lead:seconds
+ if(send&&local<8.8){accepted=false;detected=''}
+ if(send&&local>=11.15&&!accepted){
    timeline(10);readCode(true)
-   if(!accepted)seconds=10
+   if(!accepted){local=10;seconds=lead+local}
  }
- timeline(seconds)
- if(send&&seconds>=7.86&&seconds<12.54)readCode(seconds>=8.8&&seconds<11.15&&!accepted)
+ timeline(local)
+ if(send&&local>=7.86&&local<12.54)readCode(local>=8.8&&local<11.15&&!accepted)
  renderer.setScissorTest(false);renderer.clear()
  renderer.setScissorTest(true)
  const visible=parcel.visible
@@ -285,9 +293,9 @@ function show(s){
   renderer.render(scene,i?camera2:cam)
  }
  parcel.visible=visible;renderer.setScissorTest(false)
- if(send&&seconds>=7.86&&seconds<12.54)readerImage(seconds)
- if(refuse()&&seconds>=25.1&&seconds<38.5)scaleImage(seconds)
- el('status').textContent=phases().filter(([t])=>t<=seconds).at(-1)[1]
+ if(send&&local>=7.86&&local<12.54)readerImage(local)
+ if(refuse()&&local>=25.1&&local<38.5)scaleImage(local)
+ el('status').textContent=(local<0?arrival:phases()).filter(([t])=>t<=local).at(-1)[1]
  el('seek').value=seconds*100
 }
 function pause(){playing=false;cancelAnimationFrame(request);el('play').textContent='Chạy'}
@@ -313,7 +321,7 @@ el('send').onclick=()=>{select(true);play()}
 el('receive').onclick=()=>{select(false);play()}
 el('play').onclick=play;el('start').onclick=()=>select(send,0,overload)
 el('over').onclick=()=>{select(true,0,true);play()}
-el('jumpLoad').onclick=()=>{select(true,22.5,true);play()}
+el('jumpLoad').onclick=()=>{select(true,lead+22.5,true);play()}
 window.inspectOver=(t)=>{select(true,t,true);return [cam,camera2].map(k=>k.matrixWorld.elements.slice())}
 el('seek').oninput=e=>{pause();show(+e.target.value/100)}
 window.addEventListener('resize',()=>{layout();show(seconds)})

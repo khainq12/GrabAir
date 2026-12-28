@@ -9,13 +9,14 @@ export function track(slot, mode) {
  function move(seconds,label,changes={}) {
    frames.push({t,label,...pose}); pose={...pose,...changes}; t+=seconds;
  }
- if(!align){
+ function collect(){
    move(1,slot);
    move(3,'Đưa càng vào '+slot,{x:side});
    move(1,'Chạm đáy khay',{z:level});
    move(1,'Nhấc khay khỏi gờ',{z:high,pz:high});
    move(3,'Thu càng',{x:0,px:0});
  }
+ if(!align&&!take)collect();
  move(2,'Hạ chân đáp',{alt:0});
  // Rail faces must reach the offset skids before moving the aircraft.
  move(0.9,'Tiếp cận chân đáp X',{cx:53/115});
@@ -23,6 +24,7 @@ export function track(slot, mode) {
  move(1.1,'Tiếp cận chân đáp Y',{cy:57/105});
  move(0.9,'Căn trước – sau',{cy:1,dy:0});
  move(1,'Đã về tâm');
+ if(take)collect();
  let handoff=Infinity;
  if(!align){
    move(2,'Mở cửa nóc',{door:1});
