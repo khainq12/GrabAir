@@ -16,6 +16,20 @@ for (let mode of ['dispatch','receive','center'])for(let slot of ['A1','A2','A3'
     if(Math.abs(v.px)>0.001 && Math.abs(v.px)<450)assert.equal(v.pz,level+8);
   }
   assert(v.door>=0 && v.door<=1);
+  if(i/20<(v.align?7:32)){
+    assert(Math.abs(v.dx-Math.min(62,115*(1-v.cx)))<1e-6);
+    assert(Math.abs(v.dy+Math.min(48,105*(1-v.cy)))<1e-6);
+  }
+  if(v.alt!==0)assert(v.cx===0 && v.cy===0);
+  if(v.carrying)assert.equal(v.bz,1550+v.alt);
+  if(!v.align){
+    const clock=i/20;
+    if(clock<=4 || clock>=41)assert.equal(v.z,level-8);
+    if(clock>=4&&clock<=6||clock>=39&&clock<=41)assert.equal(v.x,side);
+    if(clock>=6&&clock<=9||clock>=36&&clock<=39)assert.equal(v.z,level+8);
+    if(clock>=9&&clock<=36)assert.equal(v.x,0);
+    if(clock===25)assert(v.bz===1550 && v.pz===1547 && v.z===1547);
+  }
   if(Math.abs(v.x)>0.001)assert(Math.abs(v.z-[0,1160,740,320][+slot[1]])<=8.001);
   if(v.door>0)assert(v.cx===1 && v.cy===1);
   if(!v.align && v.bz+200>1486 && v.bz<1530)assert.equal(v.door,1);

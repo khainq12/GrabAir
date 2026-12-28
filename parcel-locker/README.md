@@ -99,6 +99,8 @@ Run `python coverage_check.py` in `src` to check the ideal hinge path and projec
 
 ## Models
 
+![Fork entering the gap between the two stationary rails](docs/GA06-Fork.gif)
+
 [![L17 carrier, carton footprint and fork clearance](docs/GA06-Tray.png)](cad/DXF/L17.dxf)
 
 - [Cabinet assembly](cad/GA06-Assembly.step) · [Lift](cad/GA06-Lift.step) · [Carton](BOX/CAD/BOX.step)
@@ -108,7 +110,7 @@ R0 is a layout for review. Motor, electronics and motion hardware are simplified
 
 ## Rebuild
 
-Use Python 3.11. In `src`, install `requirements.txt` in a virtual environment. Run `python cad.py`, `python dxf.py`, then `python test.py`. The last command checks bounding boxes at discrete poses and excludes listed mating pairs. It is not a continuous collision solver. In `src/preview`, use Node 22+, run `npm ci` and `node make.cjs`. Run `node test-motion.mjs` to verify the trajectories. The WebGL viewer uses Three.js under the MIT license embedded in the HTML file.
+Use Python 3.11. In `src`, install `requirements.txt` in a virtual environment. Run `python cad.py`, `python dxf.py`, then `python test.py`. The last command checks bounding boxes at discrete poses and excludes listed mating pairs. It is not a continuous collision solver. In `src/preview`, use Node 22+, run `npm ci` and `node make.cjs`. Run `node test-motion.mjs` and `node sweep.mjs` to check the motion and the swept bounds of moving parts. The sweep treats the rack and pinion and the lead screw and nut as mating parts. Flex, tolerances and gear teeth are outside this model. The WebGL viewer uses Three.js under the MIT license embedded in the HTML file.
 
 ## Electrical interfaces
 

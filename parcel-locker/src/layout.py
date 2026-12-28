@@ -93,10 +93,11 @@ for i,(z,g0,g1) in enumerate([(z0-203,'V','B'),(z0-149,'B','C')]):
   block('X06',g0,725,y,z,40,34,20,steel)
   block('X07',g0,725,y,z+20,61.4,34,13,blue)
   block('X08',g1,725,y,z+33,540,15,15,alu)
- block('X09',g1,725,274,z+29,500,12,19,navy)
+ # Y 266..278 leaves 1 mm before the M3 cap heads at Y 279.
+ block('X09',g1,725,272,z+29,500,12,19,navy)
  block('MX'+str(i+1),g0,725,309.5,z+1,42,47,42,navy)
  plate('X05',g0,(700,282,z),steel,'xz')
- cyl('XP',g0,(725,268,z+22),18,12,'y',gold)
+ cyl('XP',g0,(725,266,z+22),18,12,'y',gold)
  cyl('MS',g0,(725,266,z+22),5,20,'y',alu)
  plate(['X02','X03'][i],g1,(455,226,z+48),alu)
 # weighing interface

@@ -17,8 +17,11 @@ export function track(slot, mode) {
    move(3,'Thu càng',{x:0,px:0});
  }
  move(2,'Hạ chân đáp',{alt:0});
- move(2,'Căn trái – phải',{cx:1,dx:0});
- move(2,'Căn trước – sau',{cy:1,dy:0});
+ // Rail faces must reach the offset skids before moving the aircraft.
+ move(0.9,'Tiếp cận chân đáp X',{cx:53/115});
+ move(1.1,'Căn trái – phải',{cx:1,dx:0});
+ move(1.1,'Tiếp cận chân đáp Y',{cy:57/105});
+ move(0.9,'Căn trước – sau',{cy:1,dy:0});
  move(1,'Đã về tâm');
  let handoff=Infinity;
  if(!align){
@@ -38,7 +41,7 @@ export function track(slot, mode) {
    move(3,'Thu càng',{x:0});
  }
  frames.push({t,label:!take&&!align?'Đã lưu '+slot:'Hoàn tất',...pose});
- return {duration:t, sample(time){
+ return {duration:t, intervals:frames.map(f=>f.t), sample(time){
    time=Math.max(0,Math.min(t,time));
    const i=frames.findIndex(k=>k.t>time);
    const a=i<0?frames.at(-1):frames[i-1],b=i<0?a:frames[i];
@@ -51,4 +54,15 @@ export function track(slot, mode) {
    v.bz=v.carrying?1550+v.alt:v.pz+3;
    return v;
  }};
+}
+
+export function coordinates(m,v,slot){
+ const [x,y,z]=m.p,g=m.g;
+ if(g==='T' && !v.align && m.slot===slot)return [570+v.px,170,v.pz];
+ if(g==='K')return [575+v.bx,175+v.by,v.bz];
+ if(g==='B'||g==='C'||g==='V')return [x+(g==='B'?v.x/2:g==='C'?v.x:0),y,z+v.z-740];
+ if(g==='TL'||g==='TR')return [x+(g==='TL'?-220:220)*v.door,y,z];
+ if(g==='XL'||g==='XR')return [x+(g==='XL'?115:-115)*v.cx,y,z];
+ if(g==='YF'||g==='YB')return [x,y+(g==='YF'?105:-105)*v.cy,z];
+ return m.p;
 }
