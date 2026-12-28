@@ -89,5 +89,5 @@ if __name__=='__main__':
  bolts=screws(G);print('Fasteners',len(bolts),Counter(b['id'] for b in bolts))
  write(G+bolts,'GA06-Assembly')
  write([m for m in G if m['g'] in ['Z','V','B','C','K']],'GA06-Lift')
- (Path('model.json')).write_text(json.dumps(dict(parts=parts,items=G+bolts),ensure_ascii=False),encoding='utf8')
+ (Path('model.json')).write_text(json.dumps(dict(parts=parts,items=G+bolts,maxParcelG=MAX_PARCEL_G),ensure_ascii=False),encoding='utf8')
 

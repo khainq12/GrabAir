@@ -8,6 +8,12 @@
 | App và FMS | Xác thực người dùng, tạo đơn, giữ chỗ, phân tuyến, lựa chọn drone, xác thực mã nhận hàng | Gửi ID đơn, ID trạm, chiều chuyển và quyền mở đúng ngăn. Nhận tình trạng các ngăn và lỗi. |
 | Parcel Locker | Khóa, nhận biết có kiện, thang nâng, cân, căn tâm, cửa nóc, xác nhận bàn giao | Phản hồi trạng thái thật. Điều khiển chuyển động cục bộ. Từ chối yêu cầu khi liên động chưa đáp ứng. |
 
+## Khối lượng kiện
+
+Giới hạn thiết kế của tủ là **2,5 kg mỗi kiện**, gồm hàng, hộp và toàn bộ bao bì. Cân E33 có thang đo 5 kg tính cả khay và phần gá. Khi cân, trừ khối lượng khay và gá, giữ nguyên khối lượng bao bì.
+
+Đề xuất tủ gửi `parcel_mass_g` theo gam cho FMS. Nếu kết quả sau trừ bì vượt 2500 g, tủ báo `overweight` và không đưa kiện lên nóc. Nếu chưa cân được hoặc số đo chưa ổn định, tủ giữ kiện và chờ kiểm tra. FMS chỉ phân chuyến khi kiện nằm trong cả giới hạn của tủ và giới hạn tải đã xác nhận của drone trên tuyến.
+
 ## Luồng đề xuất
 
 1. Tại trạm nhận của cửa hàng, FMS gửi `reserve_inbound`. Tủ cấp ngăn trống và trả `slot_reserved`. Tủ xác nhận khóa và có kiện rồi trả `parcel_stored`.
@@ -20,6 +26,6 @@ Mỗi sự kiện cần có `event_id`, `station_id`, `order_id`, `slot_id`, `ti
 
 ## Phải chốt với hai thành viên trước khi chạy
 
-- Drone cung cấp bản vẽ tim chân, tiết diện chân, vùng quét cánh, cao độ móc, góc mở, độ lệch đáp và phản lực cho phép. 4 kg là kiện mục tiêu của tủ. Không suy ra drone được phép mang 4 kg.
+- Nhóm drone xác nhận tải cho phép theo tuyến, tim và tiết diện chân, vùng quét cánh, cao độ móc, góc mở, độ lệch đáp và phản lực cho phép.
 - App/FMS xác nhận tên sự kiện, giao thức, xác thực, thời gian chờ, phát lại và hủy đơn. Tách thông tin khách hàng khỏi log phần cứng.
 - Người làm tủ trả số đo khe hở, khối lượng, thời gian dừng, trạng thái cảm biến và kết quả thử trên đồ gá. Chưa dùng drone đang quay cánh để thử.

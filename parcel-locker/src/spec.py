@@ -6,6 +6,9 @@ DX=OUT/'DXF'; DX.mkdir(exist_ok=True)
 W,D,H=1450,720,1450
 X,Y=725,300
 BOX=(300,250,200)
+# Gross parcel mass includes the carton and all packaging. Tray mass is separate.
+MAX_PARCEL_G=2500
+LOAD_CELL_G=5000
 COL=[275,1175];Z=[1160,740,320]; z0=740
 ROOF=1530;HANDOFF=1550
 slotW,slotH,slotR=46,14,3

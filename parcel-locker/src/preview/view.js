@@ -2,6 +2,7 @@ import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import model from '../model.json';
 const el=id=>document.getElementById(id);
+const grossLimit=(model.maxParcelG/1000).toLocaleString('vi-VN')+' kg';
 const renderer=new T.WebGLRenderer({alpha:true,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));el('stage').appendChild(renderer.domElement);
 const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,1,13000);
@@ -66,6 +67,7 @@ function apply(){
  }
  grid.visible=['cut','full'].includes(mode);
  el('params').textContent=mode==='box'?'300 × 250 × 200 mm   ·   2 khe 46 × 14, R3':mode==='top'?'Bệ 1.450 × 1.100 mm   ·   Cửa 400 × 340':mode==='drive'?'Tấm gá 360 × 1.050 mm   ·   2 bên':'X = '+x+' mm   ·   Mặt khay Z = '+z+' mm';
+ if (['box','cut','full','lift'].includes(mode)) el('params').textContent+='   ·   Tối đa '+grossLimit+'/kiện cả bao bì';
  draw()
 }
 function view(k){mode=k;if(bolt)scene.remove(bolt);

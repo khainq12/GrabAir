@@ -2,6 +2,16 @@
 
 GrabAir · AvisX · PTIT | GA06 · R0 | Preliminary layout, dimensions in mm.
 
+## What the locker does
+
+The locker lets a sender drop off a parcel before the drone arrives and lets the recipient collect it after the drone leaves. Each station has six individually locked compartments and a rooftop landing pad.
+
+- **Dispatch** – The sender deposits a parcel. A lift retrieves it, weighs it and raises it through the roof hatch for the drone to pick up.
+- **Landing and transfer** – Once the rotors stop, four bars center the landing gear. The tray supports the parcel while the drone engages or releases its two hooks.
+- **Delivery** – The lift stores the parcel in the assigned compartment. After the recipient scans a QR code and the app verifies it, the locker opens only that compartment.
+
+The design limit is **2.5 kg per parcel, including packaging**. The locker reports compartment and transfer status to the fleet management system (FMS). The drone's payload limit must be verified separately.
+
 [Download the offline 3D viewer](./Parcel-Locker.html) and open the saved HTML file in a WebGL2 desktop browser. Select a compartment to inspect the lift, select the carton for the two hook slots, or inspect the electronics. All viewer code is embedded.
 
 [BOX · CAD](BOX/CAD) · [BOX · PNG](BOX/IMG/BOX.png) · [BOM](docs/GA06-BOM.xlsx) · [Cabinet drawings](docs/GA06-Drawings.pdf) · [Wiring draft](docs/GA06-Wiring.csv) · [Interfaces](docs/interfaces.md)
@@ -65,7 +75,8 @@ parcel-locker/
 | Cabinet body | 1450 W × 720 D × 1450 H |
 | Roof | 1450 × 1100, top Z 1530, alignment rails up to Z 1553 |
 | Compartments | A1–A3 and B1–B3, shelf surfaces at Z 1160, 740 and 320 |
-| Parcel | 300 × 250 × 200, **4 kg gross target** |
+| Parcel | 300 × 250 × 200, **2.5 kg maximum including packaging** |
+| Weighing | One 5 kg load cell on the lift, including the tray and mounting hardware |
 | Carton | 3 mm board, two opposed 46 × 14 slots, R3 |
 | Mechanism | Vertical lift, two nested lateral stages, split hatch, two centering axes |
 
