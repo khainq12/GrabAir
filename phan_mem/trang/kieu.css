@@ -1,0 +1,24 @@
+/* Màu và cỡ chữ dùng chung */
+:root{
+  --muc:#16261F; --mo:#55655D; --vien:#D3DBD6; --nen:#EDF1EE; --giay:#FFFFFF;
+  --xanh:#00784A; --xanh_nhat:#E0F0E8; --bay:#1B5AA6; --bay_nhat:#E3ECF7;
+  --cam_bay:#A3216B; --canh_bao:#B4480A; --canh_bao_nhat:#FCEBDD;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:15px/1.45 "Segoe UI",Arial,sans-serif;color:var(--muc);background:var(--nen)}
+h1,h2,h3,p{margin:0}
+button,select,input{font:inherit;color:inherit}
+button{border:1px solid #AEBBB3;background:var(--giay);border-radius:5px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--muc)}
+button:disabled{color:#7D8A83;background:#E6EBE8;border-color:#E6EBE8;cursor:default}
+button.chinh{background:var(--xanh);border-color:var(--xanh);color:#fff;font-weight:600}
+button.chinh:hover{background:#005F3A}
+button.chinh:disabled{background:#B4C1BA;border-color:#B4C1BA;color:#fff}
+:focus-visible{outline:3px solid #F0A93B;outline-offset:1px}
+select{border:1px solid #AEBBB3;border-radius:5px;background:var(--giay);padding:6px 8px;width:100%}
+input[type=range]{accent-color:var(--xanh);width:100%}
+.so{font-family:Bahnschrift,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.nho{font-size:14px;color:var(--mo)}
+.dat{color:var(--xanh)}.hong{color:var(--canh_bao)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

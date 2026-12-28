@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GrabAir: nhận đơn</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.5 "Segoe UI",Arial,sans-serif;color:#17212B;background:#F3F5F6}
+header{background:#00874F;color:#fff;padding:12px 24px;font-size:21px;font-weight:600;display:flex;align-items:center;gap:18px}
+header span{flex:1}header a{color:#fff;font-size:16px;font-weight:400}header button{font-size:16px}
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);gap:18px;padding:18px 24px;max-width:1500px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);padding:12px}}
+section{background:#fff;border:1px solid #DCE1E5;border-radius:10px;padding:16px}
+svg{width:100%;height:auto;display:block;background:#FAFAF8;border-radius:6px;cursor:crosshair}
+h2{font-size:18px;margin:0 0 10px}
+button{font:inherit;border:1px solid #B9C2C9;background:#fff;border-radius:7px;padding:7px 13px;cursor:pointer}
+button[aria-pressed=true]{background:#17212B;color:#fff;border-color:#17212B}
+.hang{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+input[type=range]{flex:1;min-width:140px;accent-color:#00874F}
+#kq{font-size:25px;font-weight:700;margin:14px 0 2px}
+.dat{color:#00713F}.hong{color:#C22F1F}
+ul{list-style:none;padding:0;margin:12px 0 0}
+li{padding:5px 0;border-top:1px solid #E6EAED;display:flex;flex-wrap:wrap;gap:0 10px;font-size:15px}
+li b{font-weight:600}li span{color:#54616C;font-size:14px}
+#drone{grid-column:1/-1}
+#ds{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.may{border:1px solid #DCE1E5;border-radius:8px;padding:10px 12px;font-size:15px}
+.may.chon{border:2px solid #00874F;padding:9px 11px}
+.may label{display:flex;gap:8px;align-items:center;margin-top:6px}.may input[type=range]{min-width:60px}
+.may .kl{margin-top:6px;font-weight:600}.may small{color:#54616C;font-size:14px;display:block}
+.nut{background:#00874F;color:#fff;border-color:#00874F;font-weight:600;margin-top:10px}.nut:disabled{background:#B9C2C9;border-color:#B9C2C9;cursor:default}
+select{font:inherit;padding:7px 9px;border:1px solid #B9C2C9;border-radius:7px;background:#fff}
+#tu_khung{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}#cac_o{display:flex;gap:8px;flex:1;min-width:300px}
+.o_tu{flex:1;height:84px;border:2px solid #B9C2C9;border-radius:6px;padding:7px 9px;font-size:14px;color:#54616C;background:#fff;transition:background .3s}
+.o_tu b{display:block;color:#17212B}.o_tu.co{border-color:#00874F;background:#E4F3EB}.o_tu.giu{border-style:dashed}.o_tu.mo{background:#00874F;border-color:#00874F;color:#fff}.o_tu.mo b{color:#fff}
+#hinh{width:240px;border-radius:6px;background:#17212B}
+.them{margin-top:6px;padding:5px 10px;font-size:14px}
+.phieu{display:flex;gap:12px;align-items:center;margin-top:6px}.phieu img{width:104px;height:104px;image-rendering:pixelated;border:1px solid #DCE1E5}
+.may .sc{display:flex;gap:6px;margin-top:8px}.may .sc button{padding:4px 9px;font-size:14px}
+.bay{transition:transform .3s linear}
+#cac_don{margin:0;padding:0}#cac_don div{padding:7px 0;border-top:1px solid #E6EAED;font-size:15px}
+.hang[hidden]{display:none}
+p.mo,small.mo,span.mo{color:#54616C;font-size:14px;margin:8px 0 0}
+</style></head><body>
+<header><span>GrabAir: điều phối drone giao hàng</span><button id="lai" title="Huỷ các đơn dở, làm trống tủ, đưa drone về chỗ cũ">Đặt lại từ đầu</button><a href="/csdl">Xem CSDL</a></header>
+<main>
+<section>
+  <div class="hang"><span>Bấm lên bản đồ để đặt:</span>
+    <button id="b_gui" aria-pressed="true">Người gửi</button><button id="b_nhan" aria-pressed="false">Người nhận</button><button id="b_cam" aria-pressed="false">Vùng cấm</button></div>
+  <div class="hang" id="hang_cam" hidden><label for="bk">Bán kính vùng cấm</label><input id="bk" type="range" min="100" max="800" step="50" value="300"><b id="bk_so">300 m</b><button id="xoa">Xoá vùng vừa thêm</button></div>
+  <svg id="bd" viewBox="0 0 1000 820" role="img" aria-label="Bản đồ khu vực Hà Đông với trạm và tủ"></svg>
+  <p class="mo">Vòng xanh: vùng phục vụ. Vòng đỏ: vùng cấm, viền đứt là khoảng cách an toàn. Trạm, tủ, vùng cấm đều là ví dụ, không phải bản đồ cấm bay chính thức. <b id="nhanh"></b> Đường, sông hồ: © OpenStreetMap.</p>
+  <h2 style="margin-top:18px">Tủ nhận hàng</h2>
+  <div class="hang"><label for="tu">Đang đứng ở</label><select id="tu"></select><button id="cam_bat">Quét QR bằng camera</button></div>
+  <div id="tu_khung"><div id="cac_o"></div><video id="hinh" muted playsinline hidden></video></div>
+  <p id="mo_kq" aria-live="polite" style="margin:8px 0 0;font-weight:600"></p>
+</section>
+<section>
+  <h2>Đơn hàng</h2>
+  <div class="hang"><label for="khach">Người nhận</label><select id="khach"></select></div>
+  <div class="hang"><label for="kg">Cân nặng</label><input id="kg" type="range" min="0.1" max="3" step="0.1" value="0.5"><b id="kg_so"></b></div>
+  <div class="hang" id="vd"></div>
+  <div id="kq" aria-live="polite"></div><div id="tom"></div><button id="giao" class="nut" disabled>Giao đơn này</button><ul id="dk"></ul>
+  <h2 style="margin-top:16px">Các đơn đã giao cho drone</h2><div id="cac_don"></div>
+</section>
+<section id="drone">
+  <div class="hang"><h2 style="margin:0">Drone nào đi?</h2><span class="mo" style="margin:0">Kéo pin hoặc đánh dấu bận để thử</span></div>
+  <div id="ds"></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id), SVG = 'http://www.w3.org/2000/svg';
+let cach_cam = 0, khung, chon = 'nguoi_gui', luot = 0;
+const don = {can_nang_kg: 0.5, nguoi_gui: [20.9800, 105.7850], nguoi_nhan: [20.9725, 105.7760]};
+const VI_DU = [
+  ['Thuốc 0,5 kg', 0.5, [20.9800, 105.7850], [20.9725, 105.7760]],
+  ['Phải bay vòng', 0.5, [20.9800, 105.7850], [20.9880, 105.7520]],
+  ['Hàng 2,5 kg', 2.5, [20.9800, 105.7850], [20.9725, 105.7760]],
+  ['Người nhận ở xa tủ', 0.5, [20.9800, 105.7850], [20.9640, 105.7850]],
+  ['Bay quá xa', 0.5, [20.9800, 105.7850], [20.9515, 105.7480]]];
+
+// Đổi vị trí thật sang chỗ trên hình, và ngược lại
+const x = p => (p[1] - khung[1]) / (khung[3] - khung[1]) * 1000;
+const y = p => (khung[2] - p[0]) / (khung[2] - khung[0]) * 820;
+const nguoc = (a, b) => [khung[2] - b / 820 * (khung[2] - khung[0]), khung[1] + a / 1000 * (khung[3] - khung[1])];
+
+function ve(the, thuoc_tinh, chu) {
+  const e = document.createElementNS(SVG, the);
+  for (const k in thuoc_tinh) e.setAttribute(k, thuoc_tinh[k]);
+  if (chu) e.textContent = chu;
+  return e;
+}
+async function mo_ban_do() {
+  const d = await (await fetch('/ban-do')).json();
+  khung = d.nen.khung; cach_cam = d.cach_vung_cam_m;
+  const KIEU = {nuoc: ['#CFE3EF', '#CFE3EF', 1], song: ['none', '#B5D3E5', 6], nho: ['none', '#DDE0E2', 3], lon: ['none', '#C3C9CD', 6]};
+  for (const loai of ['nuoc', 'song', 'nho', 'lon']) for (const [k, net] of d.nen.net) if (k === loai)
+    $('bd').append(ve('polyline', {points: net.map(p => x(p).toFixed(1) + ',' + y(p).toFixed(1)).join(' '), fill: KIEU[k][0], stroke: KIEU[k][1], 'stroke-width': KIEU[k][2]}));
+  $('bd').append(ve('g', {id: 'cam'})); ve_cam(d.vung_cam);
+  const r = diem_anh(d.ban_kinh_m);
+  for (const t of d.diem) {
+    const cx = x(t.vi_tri), cy = y(t.vi_tri), phai = cx > 700;
+    $('bd').append(ve('circle', {cx, cy, r, fill: '#00874F', 'fill-opacity': .13, stroke: '#00874F', 'stroke-opacity': .5}),
+      ve('rect', {x: cx - 11, y: cy - 11, width: 22, height: 22, rx: t.loai === 'tram' ? 11 : 3, fill: '#00874F'}),
+      ve('text', {x: cx, y: cy - r < 40 ? cy + r + 28 : cy - r - 10, 'text-anchor': phai ? 'end' : 'middle', 'font-size': 24, 'font-weight': 600, fill: '#17212B', stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke'}, t.ten));
+  }
+  $('bd').append(ve('g', {id: 'dong'}));
+  ten_diem = Object.fromEntries(d.diem.map(t => [t.ma, t.ten])); ve_drone(d.drone);
+  $('khach').replaceChildren(...d.khach.map(k => { const o = the('option', `${k.ho_ten} (số đuôi ${k.duoi_sdt})`); o.value = k.id; return o; }));
+  $('tu').replaceChildren(...d.diem.map(t => { const o = the('option', t.ten); o.value = t.ma; return o; }));
+  $('bd').append(ve('g', {id: 'tren_troi', 'pointer-events': 'none'}));
+  $('nhanh').textContent = `Drone ảo, chạy nhanh gấp ${d.nhanh_gap} lần.`; $('tu').value = 'T1';
+  gui(); theo_doi();
+}
+// Phần 4: cứ 0,3 giây hỏi máy chủ một lần xem drone đang ở đâu
+let dau_vet = '', muc_pin = '', so_cho = -1, don_cu = '', o_mo = '';
+// Vẽ các ô của tủ đang chọn
+function ve_o(ds) {
+  $('cac_o').replaceChildren(...ds.filter(o => o.ma_diem === $('tu').value).map(o => {
+    const mo = o_mo === o.ma_diem + o.so_o, e = the('div', '', 'o_tu' + (mo ? ' mo' : o.trang_thai === 'Chờ lấy' ? ' co' : o.so_don ? ' giu' : ''));
+    e.append(the('b', 'Ô ' + o.so_o), mo ? 'Đã mở cửa' : o.hong ? 'Hỏng' : o.trang_thai === 'Chờ lấy' ? `Có hàng, đơn ${o.so_don}` : o.so_don ? `Giữ chỗ, đơn ${o.so_don}` : 'Trống');
+    return e;
+  }));
+}
+// Đưa một mã vào máy quét của tủ đang chọn
+async function quet(ma) {
+  const k = await (await fetch('/mo-tu', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({tu: $('tu').value, ma})})).json();
+  $('mo_kq').textContent = (k.mo ? '✓ ' : '✗ ') + (k.cau || k.loi); $('mo_kq').className = k.mo ? 'dat' : 'hong';
+  if (k.mo) { o_mo = $('tu').value + k.so_o; setTimeout(() => { o_mo = ''; }, 5000); }
+}
+// Camera: cứ 0,4 giây chụp một tấm, nhờ máy chủ đọc QR
+let luong = null;
+function tat_cam() { if (luong) luong.getTracks().forEach(x => x.stop()); luong = null; $('hinh').hidden = true; $('cam_bat').textContent = 'Quét QR bằng camera'; }
+async function bat_cam() {
+  try { luong = await navigator.mediaDevices.getUserMedia({video: {width: 640, height: 480}}); }
+  catch (e) { $('mo_kq').textContent = '✗ Không mở được camera, hãy cho phép trình duyệt dùng camera'; $('mo_kq').className = 'hong'; return; }
+  $('hinh').srcObject = luong; $('hinh').hidden = false; await $('hinh').play(); $('cam_bat').textContent = 'Tắt camera';
+  const giay = document.createElement('canvas');
+  while (luong) {
+    giay.width = $('hinh').videoWidth; giay.height = $('hinh').videoHeight; giay.getContext('2d').drawImage($('hinh'), 0, 0);
+    const anh = await (await fetch(giay.toDataURL('image/jpeg', .9))).blob(), k = await (await fetch('/doc-qr', {method: 'POST', body: anh})).json();
+    if (k.ma && luong) { tat_cam(); quet(k.ma); }
+    await new Promise(r => setTimeout(r, 400));
+  }
+}
+async function theo_doi() {
+  try {
+    const t = await (await fetch('/trang-thai')).json(), so = v => v.toLocaleString('vi', {maximumFractionDigits: 1});
+    const moi = JSON.stringify(t.drone.map(d => [d.ma, d.ban, d.viec, d.dang_o, d.mat_song, d.hong]));
+    if (moi !== dau_vet) { if (dau_vet) { ve_drone(t.drone); gui(); } dau_vet = moi; }
+    const muc = t.drone.map(d => Math.floor(d.pin / 3)).join();       // pin sạc lên một chút thì xét lại đơn
+    if (muc !== muc_pin) { if (muc_pin) gui(); muc_pin = muc; }
+    for (const d of t.drone) {
+      const o = $('m_' + d.ma), tai_cho = d.viec || d.hong;      // vẽ đúng vị trí thật, không xếp cột
+      o.querySelector('.o').textContent = d.mo_ta;
+      if (!o.dataset.keo) { o.querySelector('input').value = d.pin; o.querySelector('label b').textContent = Math.round(d.pin) + '%'; }
+      let g = $('bay_' + d.ma), dg = $('dg_' + d.ma);
+      if (!g) {
+        dg = ve('polyline', {id: 'dg_' + d.ma, fill: 'none', stroke: '#1F5FBF', 'stroke-width': 4, 'stroke-dasharray': '10 7'});
+        g = ve('g', {id: 'bay_' + d.ma, class: 'bay'});
+        for (const [a, b] of [[-13, -13], [13, -13], [-13, 13], [13, 13]]) g.append(ve('line', {x1: 0, y1: 0, x2: a, y2: b, stroke: '#17212B', 'stroke-width': 4}), ve('circle', {cx: a, cy: b, r: 8, fill: '#fff', stroke: '#17212B', 'stroke-width': 3}));
+        g.append(ve('circle', {r: 8, fill: '#17212B'}), ve('text', {x: 28, y: -14, 'font-size': 23, 'font-weight': 700, fill: '#17212B', stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke'}));
+        $('tren_troi').prepend(dg); $('tren_troi').append(g);
+      }
+      // Đang đỗ thì vẽ nhỏ, xếp thành cột bên phải trạm hoặc tủ
+      const cung_cho = t.drone.filter(m => !m.viec && !m.hong && m.dang_o === d.dang_o), thu = cung_cho.indexOf(d), chu = g.lastChild;
+      g.style.transform = tai_cho ? `translate(${x(d.vi_tri)}px, ${y(d.vi_tri)}px)`
+        : `translate(${x(d.vi_tri) + 84}px, ${y(d.vi_tri) - 25 + (thu - (cung_cho.length - 1) / 2) * 32}px) scale(.6)`;
+      const trai = tai_cho && x(d.vi_tri) > 600;      // gần mép phải thì viết chữ sang trái
+      chu.setAttribute('x', trai ? -28 : 28); chu.setAttribute('text-anchor', trai ? 'end' : 'start'); chu.setAttribute('y', tai_cho ? -14 : 10); chu.setAttribute('fill', d.hong || d.mat_song ? '#C22F1F' : '#17212B');
+      chu.setAttribute('font-size', tai_cho ? 23 : 32);
+      chu.textContent = tai_cho ? `${d.ten} · ${d.hong ? 'cần người tới lấy' : d.mat_song ? 'mất sóng' : Math.round(d.pin) + '%'}` : `${d.ma} ${Math.round(d.pin)}%${d.sac ? '⚡' : ''}`;
+      dg.setAttribute('points', (d.duong || []).map(p => x(p) + ',' + y(p)).join(' '));
+    }
+    const cho_lay = t.don.filter(n => n.trang_thai === 'Chờ lấy');
+    if (so_cho >= 0 && cho_lay.length > so_cho) $('tu').value = cho_lay[0].diem_nhan;     // hàng vừa tới tủ nào thì chọn sẵn tủ đó
+    so_cho = cho_lay.length;
+    ve_o(t.o_tu);
+    const vet_don = JSON.stringify(t.don); if (vet_don === don_cu) { setTimeout(theo_doi, 300); return; } don_cu = vet_don;
+    $('cac_don').replaceChildren(...(t.don.length ? t.don.map(n => {
+      const CAU = {'Đang đi giao': 'Đang đi giao', 'Chờ lấy': `✓ Tới tủ sau ${so(n.phut_giao ?? 0)} phút, chờ lấy`, 'Đã lấy': '✓ Khách đã lấy hàng', 'Shipper đang giao': 'Shipper đang mang tới nhà', 'Đã giao tận nhà': '✓ Đã giao tận nhà', 'Chuyển cho shipper': `Chuyển cho shipper vì ${n.ly_do}`, 'Đã huỷ': `Đã huỷ vì ${n.ly_do}`};
+      const e = the('div'), b = the('b', CAU[n.trang_thai], {'Chuyển cho shipper': 'hong', 'Đang đi giao': '', 'Shipper đang giao': '', 'Đã huỷ': ''}[n.trang_thai] ?? 'dat');
+      e.append(`Đơn ${n.so}, ${n.drone}: ${n.tu} → ${n.den}, cho ${n.khach}. `, b);
+      const lam = (chu, viec) => { const k = the('button', chu); k.className = 'them'; k.onclick = () => fetch(`/don/${n.so}/${viec}`, {method: 'POST'}); e.append(the('br'), k); };
+      if (n.trang_thai === 'Chờ lấy') for (const q of n.quyen) {      // mỗi người một QR
+        const ph = the('div', '', 'phieu'), a = the('img'), c = the('span', `QR của ${q.ho_ten}. Mở ô ${n.so_o} ở ${n.den}.`), nut = the('button', 'Đưa QR này vào máy quét');
+        a.src = '/qr/' + q.id; a.alt = 'QR của ' + q.ho_ten; nut.onclick = () => quet(q.ma_qr); ph.style.border = 0;
+        const cot = the('span'); cot.append(c, the('br'), nut); ph.append(a, cot); e.append(ph);
+      }
+      if (n.tan_nha === 'Chờ lấy ở tủ') e.append(the('br'), `Đã đặt giao tận nhà: ${n.dia_chi}`);
+      if (!n.tan_nha && ['Đang đi giao', 'Chờ lấy'].includes(n.trang_thai)) lam('Đặt thêm giao tận nhà', 'dat');
+      if (n.trang_thai === 'Shipper đang giao') lam('Shipper báo đã giao xong', 'xong');
+      return e;
+    }) : [the('div', 'Chưa có đơn nào. Bấm "Giao đơn này" để cho drone bay.')]));
+  } catch (e) { console.warn('Mất liên lạc với máy chủ', e); }
+  setTimeout(theo_doi, 300);
+}
+const diem_anh = m => m / 111320 / (khung[2] - khung[0]) * 820;   // mét sang độ dài trên hình
+function ve_cam(ds) {
+  $('cam').replaceChildren(...ds.flatMap(v => {
+    const cx = x(v.tam), cy = y(v.tam);
+    return [ve('circle', {cx, cy, r: diem_anh(v.ban_kinh_m), fill: '#C22F1F', 'fill-opacity': .22, stroke: '#C22F1F', 'stroke-width': 2}),
+      ve('circle', {cx, cy, r: diem_anh(v.ban_kinh_m + cach_cam), fill: 'none', stroke: '#C22F1F', 'stroke-width': 2, 'stroke-dasharray': '7 6'}),
+      ve('text', {x: cx, y: cy + 7, 'text-anchor': 'middle', 'font-size': 21, 'font-weight': 600, fill: '#9E2214', stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke'}, 'Cấm bay')];
+  }));
+}
+async function doi_cam(cach, than) {
+  const r = await fetch('/vung-cam', {method: cach, headers: {'Content-Type': 'application/json'}, body: than && JSON.stringify(than)});
+  const k = await r.json();
+  if (!r.ok) { alert(k.loi); return; }
+  ve_cam(k); gui();
+}
+let ten_diem = {};
+function the(loai, chu, lop) { const e = document.createElement(loai); if (chu) e.textContent = chu; if (lop) e.className = lop; return e; }
+function ve_drone(ds) {
+  $('ds').replaceChildren(...ds.map(d => {
+    const o = the('div', '', 'may'), l1 = the('label', 'Pin'), pin = the('input'), so = the('b', Math.round(d.pin) + '%'), l2 = the('label'), ban = the('input');
+    o.id = 'm_' + d.ma; pin.type = 'range'; pin.min = 0; pin.max = 100; pin.value = d.pin; ban.type = 'checkbox'; ban.checked = d.ban;
+    const luu = async () => { so.textContent = pin.value + '%'; await fetch('/drone', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ma: d.ma, pin: +pin.value, ban: ban.checked})}); delete o.dataset.keo; gui(); };
+    pin.disabled = ban.disabled = !!(d.viec || d.hong); pin.onchange = luu; ban.onchange = luu; pin.oninput = () => { o.dataset.keo = 1; so.textContent = pin.value + '%'; };
+    l1.append(pin, so); l2.append(ban, 'Đang bận');
+    o.append(the('b', d.ten), the('small', 'ở ' + ten_diem[d.dang_o], 'o'), l1, l2, the('div', '', 'kl'), the('small', '', 'ct'));
+    if (d.viec || d.mat_song) {        // nút giả làm sự cố
+      const h = the('div', '', 'sc'), gay = async loai => { await fetch('/su-co', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ma: d.ma, loai})}); };
+      const s = the('button', d.mat_song ? 'Có sóng lại' : 'Mất sóng'), p = the('button', 'Tụt 30% pin');
+      s.onclick = () => gay(d.mat_song ? 'co_song' : 'mat_song'); p.onclick = () => gay('tut_pin');
+      h.append(s); if (d.viec) h.append(p); o.append(h);
+    }
+    return o;
+  }));
+}
+function ket_luan_drone(k) {
+  for (const o of $('ds').children) {
+    const r = k.xet_drone.find(r => 'm_' + r.ma === o.id), chon = k.drone && r && k.drone.ma === r.ma, kl = o.querySelector('.kl'), ct = o.querySelector('.ct');
+    o.classList.toggle('chon', !!chon);
+    if (o.querySelector('input').disabled) { kl.textContent = ''; kl.className = 'kl'; ct.textContent = ''; continue; }
+    kl.textContent = !r ? 'Chưa xét' : chon ? '✓ Được chọn' : r.ly_do ? '✗ ' + r.ly_do[0].toUpperCase() + r.ly_do.slice(1) : 'Đi được, nhưng ở xa hơn hoặc ít pin hơn';
+    kl.className = 'kl ' + (chon ? 'dat' : r && r.ly_do ? 'hong' : '');
+    ct.textContent = !r ? 'đơn đã bị từ chối ở trên' : r.pin_can === null ? '' : `Cả chuyến cần ${Math.round(r.pin_can)}%, ` + (r.pin_con >= 0 ? `về trạm còn ${Math.round(r.pin_con)}%` : 'hết pin giữa đường');
+  }
+}
+async function gui() {
+  $('kg').value = don.can_nang_kg; $('kg_so').textContent = don.can_nang_kg.toLocaleString('vi') + ' kg';
+  const lan = ++luot;
+  const r = await fetch('/don', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(don)});
+  const k = await r.json();
+  if (lan !== luot) return;   // đã có lần bấm mới hơn, bỏ kết quả cũ
+  const g = $('dong'); g.replaceChildren();
+  const A = k.noi_gui.vi_tri, B = k.noi_nhan.vi_tri, mau = k.nhan ? '#00874F' : '#C22F1F';
+  const vong = k.duong && k.bay_km > k.bay_thang_km;
+  if (vong || !k.duong) g.append(ve('line', {x1: x(A), y1: y(A), x2: x(B), y2: y(B), stroke: '#7A858E', 'stroke-width': 3, 'stroke-dasharray': '4 8'}));
+  if (k.duong) g.append(ve('polyline', {points: k.duong.map(p => x(p) + ',' + y(p)).join(' '), fill: 'none', stroke: mau, 'stroke-width': 5, 'stroke-linejoin': 'round', 'stroke-dasharray': k.nhan ? '' : '12 10'}));
+  for (const [p, c, t] of [[don.nguoi_gui, '#1F5FBF', 'Gửi'], [don.nguoi_nhan, '#D9730D', 'Nhận']])
+    g.append(ve('circle', {cx: x(p), cy: y(p), r: 12, fill: c, stroke: '#fff', 'stroke-width': 3}),
+      ve('text', {x: x(p) + 17, y: y(p) + 26, 'font-size': 24, 'font-weight': 700, fill: c, stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke'}, t));
+  const dang_bay = document.querySelector('.may .sc');
+  $('kq').textContent = k.nhan ? '✓ Nhận đơn, giao bằng drone' : k.xet_drone.length ? (dang_bay ? '✗ Hết drone rảnh, chờ drone về' : '✗ Không còn drone nào đủ pin') : '✗ Không nhận, chuyển cho shipper';
+  $('kq').className = k.nhan ? 'dat' : 'hong';
+  $('tom').textContent = k.nhan ? `${k.drone.ten} đi` + (k.drone.km_toi ? `, bay ${(+k.drone.km_toi.toFixed(1)).toLocaleString('vi')} km tới lấy hàng trước` : ', đang ở sẵn chỗ lấy hàng') + `. Chặng giao dài ${k.bay_km.toLocaleString('vi')} km, khoảng ${k.phut_bay.toLocaleString('vi')} phút` + (vong ? `. Bay thẳng ${k.bay_thang_km.toLocaleString('vi')} km nhưng vướng vùng cấm` : '') : k.xet_drone.length ? (dang_bay ? 'Đơn mới lúc này sẽ chuyển cho shipper' : 'Đơn chuyển cho shipper, hoặc chờ drone ở trạm sạc thêm') : 'Lý do nằm ở dòng có dấu ✗ bên dưới';
+  ket_luan_drone(k); $('giao').disabled = !k.nhan;
+  $('dk').replaceChildren(...k.dieu_kien.map(d => {
+    const li = document.createElement('li'), dau = document.createElement('b'), ten = document.createElement('b'), ct = document.createElement('span');
+    dau.textContent = d.dat ? '✓' : '✗'; dau.className = d.dat ? 'dat' : 'hong'; ten.textContent = d.ten; ct.textContent = d.chi_tiet;
+    li.append(dau, ten, ct); return li;
+  }));
+}
+$('bd').onclick = e => {
+  const o = $('bd').getBoundingClientRect();
+  const cho = nguoc((e.clientX - o.left) / o.width * 1000, (e.clientY - o.top) / o.height * 820);
+  if (chon === 'cam') doi_cam('POST', {tam: cho, ban_kinh_m: +$('bk').value});
+  else { don[chon] = cho; gui(); }
+};
+const doi = v => { chon = v; $('b_gui').setAttribute('aria-pressed', v === 'nguoi_gui'); $('b_nhan').setAttribute('aria-pressed', v === 'nguoi_nhan'); $('b_cam').setAttribute('aria-pressed', v === 'cam'); $('hang_cam').hidden = v !== 'cam'; };
+$('b_gui').onclick = () => doi('nguoi_gui'); $('b_nhan').onclick = () => doi('nguoi_nhan'); $('b_cam').onclick = () => doi('cam');
+$('bk').oninput = () => { $('bk_so').textContent = $('bk').value + ' m'; }; $('xoa').onclick = () => doi_cam('DELETE');
+$('giao').onclick = async () => {
+  $('giao').disabled = true;
+  await fetch('/giao', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({...don, khach: +$('khach').value})});
+};
+$('cam_bat').onclick = () => luong ? tat_cam() : bat_cam();
+$('lai').onclick = async () => { $('mo_kq').textContent = ''; ve_drone(await (await fetch('/drone/dat-lai', {method: 'POST'})).json()); gui(); };
+$('kg').oninput = () => { don.can_nang_kg = +$('kg').value; gui(); };
+for (const [ten, kg, a, b] of VI_DU) {
+  const n = document.createElement('button'); n.textContent = ten;
+  n.onclick = () => { don.can_nang_kg = kg; don.nguoi_gui = a; don.nguoi_nhan = b; gui(); }; $('vd').append(n);
+}
+mo_ban_do();
+</script></body></html>

@@ -1,0 +1,6 @@
+[
+  {"ma": "K1", "vai_tro": "khach", "ho_ten": "Khách thử A", "sdt": "0000000101", "dia_chi": "Nhà khách A (ví dụ)"},
+  {"ma": "K2", "vai_tro": "khach", "ho_ten": "Khách thử B", "sdt": "0000000202", "dia_chi": "Nhà khách B (ví dụ)"},
+  {"ma": "S1", "vai_tro": "shipper", "ho_ten": "Shipper thử 1", "sdt": "0000000901", "dia_chi": null},
+  {"doi_tac": "GRABAIR", "ma": "NV1", "vai_tro": "nhan_vien", "ho_ten": "Nhân viên thử 1", "sdt": "0000000801", "dia_chi": null}
+]

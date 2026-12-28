@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GrabAir, bàn điều phối</title>
+<link rel="stylesheet" href="/trang/kieu.css"><link rel="stylesheet" href="/trang/dieu_phoi.css">
+</head><body>
+<header>
+  <h1><svg viewBox="-16 -16 32 32" aria-hidden="true"><path d="M-9-9 9 9M9-9-9 9" stroke="#00784A" stroke-width="3"/><g fill="#fff" stroke="#00784A" stroke-width="2.6"><circle cx="-9" cy="-9" r="5"/><circle cx="9" cy="-9" r="5"/><circle cx="-9" cy="9" r="5"/><circle cx="9" cy="9" r="5"/></g></svg>GrabAir điều phối</h1>
+  <div class="dem"><span><b id="n_bay" class="so">0</b>đang bay</span><span><b id="n_tu" class="so">0</b>đơn chờ lấy</span><span><b id="n_trong" class="so">0</b>ô tủ trống</span></div>
+  <a href="/csdl">Xem CSDL</a>
+  <button id="lai" title="Huỷ các đơn dở, làm trống tủ, đưa drone về chỗ cũ">Đặt lại từ đầu</button>
+</header>
+<main>
+  <section id="cot_don" aria-label="Đơn hàng">
+    <div id="can_xu_ly" hidden role="alert"></div>
+    <h2>Đơn hàng</h2>
+    <div id="cac_don"></div>
+  </section>
+
+  <section id="giua" aria-label="Bản đồ và đội drone">
+    <div id="khung_bd">
+      <svg id="bd" viewBox="0 0 1000 820" role="img" aria-label="Bản đồ khu vực Hà Đông với trạm, tủ, vùng cấm và drone"></svg>
+      <div class="cong_cu">
+        <div class="nhom" role="group" aria-label="Bấm lên bản đồ để đặt">
+          <button id="b_gui">Đặt người gửi</button><button id="b_nhan">Đặt người nhận</button><button id="b_cam">Vẽ vùng cấm</button>
+        </div>
+        <div id="hang_cam" hidden><label for="bk">Bán kính</label><input id="bk" type="range" min="100" max="800" step="50" value="300"><b id="bk_so" class="so">300 m</b><button id="xoa">Xoá vùng vừa vẽ</button></div>
+      </div>
+      <div class="ghi"><span id="nhanh"></span> Trạm, tủ, vùng cấm là ví dụ. Đường, sông hồ: © OpenStreetMap</div>
+    </div>
+    <div id="doi"></div>
+  </section>
+
+  <section id="cot_viec" aria-label="Thao tác">
+    <div class="the_tab" role="tablist">
+      <button role="tab" id="t_don" aria-controls="ngan_don">Tạo đơn</button><button role="tab" id="t_tu" aria-controls="ngan_tu">Tủ hàng</button><button role="tab" id="t_drone" aria-controls="ngan_drone">Drone</button>
+    </div>
+    <div class="ngan" id="ngan_don" role="tabpanel">
+      <label for="vd">Tình huống có sẵn</label><select id="vd"></select>
+      <label for="khach">Người nhận</label><select id="khach"></select>
+      <label for="kg" class="ngang_kg">Cân nặng <b id="kg_so" class="so"></b></label><input id="kg" type="range" min="0.1" max="3" step="0.1" value="0.5">
+      <div id="kq" aria-live="polite"></div><p id="tom" class="nho"></p>
+      <button id="giao" class="chinh" disabled>Giao đơn này</button>
+      <h3>Các điều kiện đã xét</h3><div id="dk"></div>
+      <div id="xet" hidden><h3>So sánh các drone</h3><div id="ds_xet"></div></div>
+    </div>
+    <div class="ngan" id="ngan_tu" role="tabpanel" hidden>
+      <label for="tu">Đang đứng ở</label><select id="tu"></select>
+      <div id="cac_o"></div>
+      <button id="cam_bat" class="chinh">Quét QR bằng camera</button>
+      <video id="hinh" muted playsinline hidden></video>
+      <p id="mo_kq" aria-live="polite"></p>
+    </div>
+    <div class="ngan" id="ngan_drone" role="tabpanel" hidden></div>
+  </section>
+</main>
+<script src="/trang/dieu_phoi.js"></script>
+</body></html>

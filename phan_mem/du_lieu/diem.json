@@ -1,0 +1,6 @@
+[
+  {"ma": "T0", "loai": "tram", "ten": "Trạm PTIT", "vi_tri": [20.98094, 105.78709]},
+  {"ma": "T1", "loai": "tu", "ten": "Tủ Bệnh viện Hà Đông", "vi_tri": [20.97135, 105.77412]},
+  {"ma": "T2", "loai": "tu", "ten": "Tủ AEON Mall", "vi_tri": [20.98945, 105.75063]},
+  {"ma": "T3", "loai": "tu", "ten": "Tủ Bến xe Yên Nghĩa", "vi_tri": [20.95007, 105.74727]}
+]

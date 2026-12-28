@@ -1,0 +1,7 @@
+[
+  {"ma": "D1", "ten": "Drone 1", "dang_o": "T0", "pin": 90, "ban": false},
+  {"ma": "D2", "ten": "Drone 2", "dang_o": "T0", "pin": 40, "ban": false},
+  {"ma": "D3", "ten": "Drone 3", "dang_o": "T1", "pin": 75, "ban": false},
+  {"ma": "D4", "ten": "Drone 4", "dang_o": "T2", "pin": 60, "ban": false},
+  {"ma": "D5", "ten": "Drone 5", "dang_o": "T3", "pin": 100, "ban": true}
+]

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ứng dụng đối tác (bản mẫu)</title>
+<style>
+:root{--tim:#4B3AA8;--muc:#1E1B33;--mo:#625E78;--vien:#DEDCE8}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;font:16px/1.45 "Segoe UI",Arial,sans-serif;color:var(--muc);background:#E9E8F0;display:grid;grid-template-columns:390px minmax(0,560px);gap:48px;justify-content:center;align-items:start;padding:28px 20px}
+h1,h2,h3,p{margin:0}button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid #F0A93B;outline-offset:2px}
+.may{background:#fff;border:9px solid var(--muc);border-radius:38px;height:min(790px,calc(100vh - 56px));overflow:auto;scrollbar-width:none}
+.dau{background:var(--tim);color:#fff;padding:20px 20px 16px;border-radius:28px 28px 0 0}.dau h1{font-size:20px}.dau p{opacity:.9;font-size:14px}
+.than{padding:18px 20px 24px}
+.mon{display:flex;justify-content:space-between;padding-bottom:16px;border-bottom:1px solid var(--vien)}
+h2{font-size:17px;margin:18px 0 8px}.mo{color:var(--mo);font-size:14px}
+.cach{display:flex;gap:12px;width:100%;text-align:left;background:#fff;border:2px solid var(--vien);border-radius:12px;padding:13px 14px;margin-bottom:9px;color:inherit}
+.cach i{flex:none;width:20px;height:20px;border:2px solid #9893B0;border-radius:50%;margin-top:2px}.cach[aria-checked=true]{border-color:var(--tim)}.cach[aria-checked=true] i{border:6px solid var(--tim)}
+.cach:disabled{opacity:.6;cursor:default}
+.chinh{width:100%;background:var(--tim);color:#fff;border:0;border-radius:12px;padding:13px;font-weight:600;margin-top:14px}.chinh:disabled{background:#B5B1C9;cursor:default}
+.phu{width:100%;background:#fff;color:var(--tim);border:2px solid var(--tim);border-radius:12px;padding:11px;font-weight:600;margin-top:12px}
+#lon{font-size:23px;font-weight:700;line-height:1.25}
+.moc{list-style:none;margin:18px 0 0;padding:0}.moc li{padding:0 0 16px 28px;position:relative;color:var(--mo)}
+.moc li:before{content:"";position:absolute;left:3px;top:5px;width:13px;height:13px;border-radius:50%;background:#D3D0E0;z-index:1}.moc li:after{content:"";position:absolute;left:8.5px;top:10px;bottom:-6px;width:2px;background:#D3D0E0}.moc li:last-child:after{display:none}
+.moc .roi{color:var(--muc)}.moc .roi:before,.moc .roi:after{background:var(--tim)}.moc .dang{font-weight:600;color:var(--muc)}.moc .dang:before{background:#fff;border:4px solid var(--tim)}
+.qr{text-align:center;margin-top:16px}.qr img{width:210px;height:210px;image-rendering:pixelated;display:block;margin:0 auto 6px}
+#loi,.loi{color:#A1350B;margin-top:12px;font-weight:600}
+aside h2{margin-top:4px;font-size:21px}aside>p{margin-top:6px;color:var(--mo)}
+#tin{margin-top:16px;border-top:2px solid var(--muc)}#tin>div{display:grid;grid-template-columns:72px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid #CFCCDB}#tin time{color:var(--mo);font-size:14px;padding-top:1px}#tin span{display:block;font-size:14px;color:var(--mo);overflow-wrap:anywhere}#tin b{font-weight:600}#tin .ve b{color:#00704A}
+@media(max-width:860px){body{grid-template-columns:minmax(0,420px);gap:24px}.may{height:auto}}
+</style></head><body>
+<div class="may">
+  <div class="dau"><h1>Ứng dụng mẫu</h1><p id="ten_khach"></p></div>
+  <div class="than" id="dat_hang">
+    <div class="mon"><div><b id="mon"></b><div class="mo" id="cua_hang"></div></div><b id="can"></b></div>
+    <h2>Cách giao hàng</h2>
+    <div role="radiogroup" aria-label="Cách giao hàng">
+      <button class="cach" id="c_drone" role="radio" aria-checked="true"><i></i><span><b>Drone GrabAir, nhận tại tủ</b><span class="mo" style="display:block" id="drone_ct">Đang hỏi GrabAir</span></span></button>
+      <button class="cach" id="c_xe" role="radio" aria-checked="false"><i></i><span><b>Shipper xe máy, tận cửa</b><span class="mo" style="display:block">Dịch vụ sẵn có của ứng dụng</span></span></button>
+    </div>
+    <button class="chinh" id="dat">Đặt hàng</button><p id="loi" role="alert"></p>
+  </div>
+  <div class="than" id="theo_doi" hidden>
+    <p id="lon" aria-live="polite"></p><p class="mo" id="phu" style="margin-top:4px"></p>
+    <div class="qr" id="khung_qr" hidden><img id="qr" alt="QR mở tủ của bạn"><p class="mo">Đưa mã này vào máy quét ở tủ. Mã dùng một lần.</p></div>
+    <button class="phu" id="tan_nha" hidden>Nhờ shipper mang về tận nhà</button>
+    <button class="phu" id="gia_han" hidden>Xin thêm giờ lấy hàng</button>
+    <button class="phu" id="huy" hidden>Huỷ đơn</button><p id="loi2" class="loi" role="alert"></p>
+    <ul class="moc" id="moc"></ul>
+    <button class="chinh" id="moi" hidden>Đặt đơn mới</button>
+  </div>
+</div>
+<aside><h2>Hai hệ thống nhắn gì cho nhau</h2><p>Ứng dụng này là một chương trình riêng, không đụng vào dữ liệu của GrabAir. Mỗi tin đều có chữ ký, sai chữ ký thì bên kia không nhận.</p><div id="tin"></div></aside>
+<script>
+const $ = id => document.getElementById(id);
+let ma = localStorage.getItem('ma_don'), cach = 'drone', giao_duoc = false, vet = '', da_co = new Set();
+const the = (l, c = '', k = '') => { const e = document.createElement(l); e.textContent = c; e.className = k; return e; };
+const phut = v => (+v).toLocaleString('vi', {maximumFractionDigits: 1}) + ' phút';
+function ghi(ten, ct, lop, luc) {
+  const d = the('div', '', lop), c = the('div'); c.append(the('b', ten), the('span', ct)); d.append(the('time', luc || new Date().toTimeString().slice(0, 8)), c); $('tin').prepend(d);
+}
+async function goi(cach, duong, than) { const r = await fetch(duong, {method: cach, headers: {'Content-Type': 'application/json'}, body: than && JSON.stringify(than)}); return {ma: r.status, ...(await r.json())}; }
+async function hoi_thu() {
+  const k = await goi('POST', '/hoi-thu'); giao_duoc = k.giao_duoc;
+  $('drone_ct').textContent = k.loi || (giao_duoc ? `Khoảng ${phut(k.phut)} bay, nhận tại ${k.nhan_tai}` : `Lúc này chưa giao được. ${k.ly_do}`);
+  $('c_drone').disabled = !giao_duoc; if (!giao_duoc && cach === 'drone') chon('xe'); 
+  ghi('Ứng dụng hỏi: giao được không?', k.loi || (giao_duoc ? `GrabAir trả lời: được, ${phut(k.phut)}` : `GrabAir trả lời: không. ${k.ly_do}`), 'di');
+}
+function chon(v) { cach = v; $('c_drone').setAttribute('aria-checked', v === 'drone'); $('c_xe').setAttribute('aria-checked', v === 'xe'); $('dat').textContent = v === 'drone' ? 'Đặt hàng' : 'Bản mẫu chỉ làm phần drone'; $('dat').disabled = v !== 'drone'; }
+$('c_drone').onclick = () => chon('drone'); $('c_xe').onclick = () => chon('xe');
+$('dat').onclick = async () => {
+  $('dat').disabled = true; $('loi').textContent = '';
+  const thu = 'APP-' + Date.now().toString(36).toUpperCase(), k = await goi('POST', '/dat', {ma_don: thu}); $('dat').disabled = false;
+  if (k.loi) { $('loi').textContent = `${k.loi}. ${k.ly_do || ''}`; ghi('Ứng dụng gửi đơn ' + thu, 'GrabAir không nhận. ' + (k.ly_do || k.loi), 'di'); return hoi_thu(); }
+  ghi('Ứng dụng gửi đơn ' + thu, `GrabAir nhận, số đơn bên GrabAir là ${k.so_don}`, 'di');
+  ma = thu; localStorage.setItem('ma_don', ma); ve(k);
+};
+$('tan_nha').onclick = async () => { const k = await goi('POST', `/don/${ma}/tan-nha`); ghi('Khách đặt thêm giao tận nhà', k.loi || 'GrabAir nhận, cấp thêm một QR cho shipper', 'di'); xem(); };
+async function bam(viec, ten, duoc) { const k = await goi('POST', `/don/${ma}/${viec}`); $('loi2').textContent = k.loi || ''; ghi(ten, k.loi || duoc, 'di'); xem(); }
+$('gia_han').onclick = () => bam('gia-han', 'Khách xin thêm giờ lấy hàng', 'GrabAir nhận, đổi hạn lấy');
+$('huy').onclick = () => { if (confirm('Huỷ đơn này?')) bam('huy', 'Khách huỷ đơn', 'GrabAir nhận'); };
+$('moi').onclick = () => { localStorage.removeItem('ma_don'); ma = null; vet = ''; ve(null); hoi_thu(); };
+function ve(k) {
+  $('dat_hang').hidden = !!k; $('theo_doi').hidden = !k; if (!k) return;
+  const t = k.trang_thai, tan = !!k.tan_nha, qr = k.qr.find(q => q.vai_tro === 'khach');
+  const LON = {'Đang đi giao': 'Drone đang mang hàng tới', 'Chờ lấy': tan ? 'Hàng ở tủ, chờ shipper tới lấy' : `Hàng đã tới, ô số ${k.o_tu}`, 'Đã lấy': 'Bạn đã nhận hàng', 'Shipper đang giao': 'Shipper đang mang hàng tới nhà bạn', 'Đã giao tận nhà': 'Hàng đã giao tận nhà', 'Chuyển cho shipper': 'Drone không giao được, đã chuyển cho shipper', 'Đã huỷ': 'Đơn đã huỷ',
+    'Chờ thu hồi': k.han_lay ? 'Đã quá giờ lấy hàng' : 'Đơn đã huỷ', 'Đã thu hồi': k.han_lay ? 'Không ai lấy, hàng đã về trạm' : 'Đơn đã huỷ, hàng đã về trạm'};
+  $('lon').textContent = LON[t];
+  $('phu').textContent = t === 'Đang đi giao' ? (k.phut_con_lai ? `Còn khoảng ${phut(k.phut_con_lai)} tới ${k.tu_nhan}` : `Đang chờ đường bay tới ${k.tu_nhan}`) : t === 'Chờ lấy' ? `${k.tu_nhan}, lấy trước ${k.han_lay.slice(11, 16)}`
+    : t === 'Chờ thu hồi' && k.han_lay ? 'Nhân viên sắp tới lấy hàng về. Bạn vẫn còn kịp ' + [k.da_gia_han ? '' : 'xin thêm giờ', tan ? '' : 'nhờ shipper mang tới nhà'].filter(Boolean).join(' hoặc ') : k.ly_do === 'đối tác huỷ' ? 'Bạn đã huỷ đơn này' : k.ly_do ? `Lý do: ${k.ly_do}` : k.tu_nhan;
+  $('khung_qr').hidden = !(t === 'Chờ lấy' && qr); if (qr && $('qr').dataset.ma !== qr.ma) { $('qr').src = '/qr/' + qr.ma; $('qr').dataset.ma = qr.ma; }
+  const o_tu = ['Chờ lấy', 'Chờ thu hồi'].includes(t) && !!k.han_lay;
+  $('tan_nha').hidden = tan || !(o_tu || t === 'Đang đi giao'); $('gia_han').hidden = !o_tu || k.da_gia_han; $('huy').hidden = !(o_tu || t === 'Đang đi giao');
+  const xong = {'Đang đi giao': 1, 'Chờ lấy': 2, 'Shipper đang giao': 3, 'Đã lấy': 9, 'Đã giao tận nhà': 9}[t], moc = ['GrabAir nhận đơn', 'Drone bay tới tủ', tan ? 'Shipper lấy hàng ở tủ' : 'Bạn quét QR lấy hàng'].concat(tan ? ['Shipper giao tận nhà'] : []);
+  $('moc').hidden = !xong; $('moc').replaceChildren(...moc.map((c, i) => the('li', c, i < xong ? 'roi' : i === xong ? 'dang' : '')));
+  $('moi').hidden = ['Đang đi giao', 'Chờ lấy', 'Shipper đang giao'].includes(t) || (t === 'Chờ thu hồi' && !!k.han_lay);
+}
+async function xem() {
+  if (!ma) return;
+  const k = await goi('GET', '/don/' + ma); if (k.ma === 404) return $('moi').onclick(); if (k.loi) { $('phu').textContent = k.loi; return; } ve(k);
+  for (const t of await (await fetch('/tin/' + ma)).json()) if (!da_co.has(t.id)) { da_co.add(t.id); ghi('GrabAir tự báo: ' + t.trang_thai, t.su_kien, 've', t.luc.slice(11, 19)); }
+}
+(async () => {
+  const d = await (await fetch('/hang')).json();
+  $('ten_khach').textContent = `${d.khach.ho_ten}, ${d.khach.dia_chi}`; $('mon').textContent = d.hang.mon; $('cua_hang').textContent = d.hang.ten; $('can').textContent = d.hang.kg.toLocaleString('vi') + ' kg';
+  if (ma) await xem(); else hoi_thu();
+  setInterval(() => xem().catch(() => {}), 1000);
+})();
+</script></body></html>
