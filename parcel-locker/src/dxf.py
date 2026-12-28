@@ -15,15 +15,15 @@ def slot(x,y):
  x-=23;y-=7;q=.414213562373095
  m.add_lwpolyline([(x+3,y,0),(x+43,y,q),(x+46,y+3,0),(x+46,y+11,q),(x+43,y+14,0),(x+3,y+14,q),(x,y+11,0),(x,y+3,q)],format='xyb',close=True,dxfattribs={'layer':'CUT'})
 def save(n):
- p=DX/(n+'.dxf');doc.set_modelspace_vport(height=max(520,doc.modelspace().__len__()*4),center=(400,220))
+ p=(OUT.parent/'BOX/CAD' if n=='BOX' else DX)/(n+'.dxf');doc.set_modelspace_vport(height=max(520,doc.modelspace().__len__()*4),center=(400,220))
  if n in parts:doc.set_modelspace_vport(height=max(parts[n]['w'],parts[n]['h'])*1.3,center=(parts[n]['w']/2,parts[n]['h']/2))
- elif n.startswith('BX'):doc.set_modelspace_vport(height=790,center=(560,220))
+ elif n=='BOX':doc.set_modelspace_vport(height=790,center=(560,220))
  else:doc.set_modelspace_vport(height=2240,center=(1610,745))
  doc.saveas(p);d=ezdxf.readfile(p);assert not d.audit().has_errors,n
 new();poly(outline())
 for x,y,Xe,Ye in creases():line((x,y),(Xe,Ye),'CREASE')
 for x,y in slots:slot(x,y)
-save('BX1-Net')
+save('BOX')
 for code,p in parts.items():
  new();poly(rectangle(p['w'],p['h']))
  for x,y,d in p['holes']:

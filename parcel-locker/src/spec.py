@@ -58,3 +58,5 @@ for k in ('X01','X02','X03'):
  p['holes']=(grid([30+60*i for i in range(9)],[20,128],3.3) if k!='X01' else [])+(grid([257,283],[7,33,115,141] if k=='X02' else [22,48,130,156],4.5) if k!='X03' else [])
 
 
+
+(OUT.parent/'BOX/CAD').mkdir(exist_ok=True,parents=True)

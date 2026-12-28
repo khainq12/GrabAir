@@ -106,7 +106,7 @@ for x in [616,834]:
  for y in [250,350]:cyl('X12','C',(x,y,z0-95),10,91,'z',steel)
 block('E34','C',800,300,z0-95,40,30,13,green)
 # folded demo package, placed on the moving tray
-add('BX1','K',(575,175,z0),BOX,gold,'carton')
+add('BOX','K',(575,175,z0),BOX,gold,'carton')
 # landing deck, conceptual guide reservations
 plate('R01','R',(0,-250,1529),white)
 for y in [-250,820]:bar('R03','R',(0,y,1499),(1450,30,30),navy)

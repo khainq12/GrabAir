@@ -4,7 +4,7 @@ GrabAir · AvisX · PTIT | GA06 · R0 | Preliminary layout, dimensions in mm.
 
 [Download the offline 3D viewer](./Parcel-Locker.html) and open the saved HTML file in a WebGL2 desktop browser. Select a compartment to inspect the lift, select the carton for the two hook slots, or inspect the electronics. All viewer code is embedded.
 
-[Carton drawings](docs/carton) · [Flat DXF](cad/DXF/BX1-Net.dxf) · [BOM](docs/GA06-BOM.xlsx) · [Team interfaces](docs/interfaces.md)
+[BOX · CAD](BOX/CAD) · [BOX · PNG](BOX/IMG/BOX.png) · [BOM](docs/GA06-BOM.xlsx) · [Interfaces](docs/interfaces.md)
 
 ## Demo
 
@@ -34,11 +34,13 @@ The animations show the intended sequence at reduced speed. They illustrate the 
 parcel-locker/
 ├── README.md             Overview and motion demos
 ├── Parcel-Locker.html    Offline interactive 3D model
+├── BOX/
+│   ├── CAD/              1:1 DXF and folded STEP
+│   └── IMG/              Dimensioned PNG
 ├── cad/
-│   ├── *.step            Cabinet, lift and carton
-│   └── DXF/              Sheet parts and carton net
+│   ├── *.step            Cabinet and lift
+│   └── DXF/              Sheet parts and reference views
 ├── docs/
-│   ├── carton/           Flat pattern and seam details
 │   ├── demo/             Five animated GIFs
 │   ├── GA06-BOM.xlsx     Parts and fasteners
 │   └── interfaces.md     Drone and FMS handoff
@@ -64,18 +66,14 @@ parcel-locker/
 | Carton | 3 mm board, two opposed 46 × 14 slots, R3 |
 | Mechanism | Vertical lift, two nested lateral stages, split hatch, two centering axes |
 
-## Carton · BX1
+## BOX
 
-Blank W × L **443 × 1123 mm** · Folded W × L × H **250 × 300 × 200 mm** · 35 mm glue or stitch tab.
-
-[![Carton net with two slots and side joint](docs/carton/BX1-Net.png)](docs/carton/)
-
-[Vector PDF](docs/carton/BX1-Dieline.pdf) · [1:1 print](docs/BX1-Print-1to1.pdf) · [SVG](cad/BX1-Net.svg) · [Slot and joint dimensions](docs/carton/BX1-Details.png)
+[![BOX](BOX/IMG/BOX.png)](BOX/CAD/BOX.dxf)
 
 ## Models
 
-- [Cabinet assembly](cad/GA06-Assembly.step) · [Lift](cad/GA06-Lift.step) · [Carton](cad/BX1-Carton.step)
-- [Sheet layouts and reference views](cad/DXF) · [Carton net](cad/DXF/BX1-Net.dxf). Red CUT, blue CREASE, green TAP_M4 for pilot holes. Units are millimetres.
+- [Cabinet assembly](cad/GA06-Assembly.step) · [Lift](cad/GA06-Lift.step) · [Carton](BOX/CAD/BOX.step)
+- [Sheet layouts and reference views](cad/DXF) · [Carton net](BOX/CAD/BOX.dxf). Red CUT, blue CREASE, green TAP_M4 for pilot holes. Units are millimetres.
 
 R0 is a layout for review. Motor, electronics and motion hardware are simplified envelopes. The roof interface, anchors, stops, interlocks, drive clearances, fastener lengths, guarding, structural loads and carton tear resistance require physical validation. Do not order production parts, lift overhead or fly using these drawings. No integrated charger.
 

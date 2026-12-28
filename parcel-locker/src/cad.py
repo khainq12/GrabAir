@@ -82,10 +82,10 @@ def write(objs,name,single=False):
   comp=st.AddComponent(root,labels[k],TopLoc_Location(tr));nums[id]+=1;N.Set_s(comp,S(m['g']+'-'+id+'-'+str(nums[id]).zfill(2)))
  st.UpdateAssemblies();wr=STEPCAFControl_Writer();wr.SetColorMode(True);wr.SetNameMode(True)
  assert wr.Transfer(doc,STEPControl_AsIs)
- assert wr.Write(str(OUT/(name+'.step')))==IFSelect_RetDone
+ assert wr.Write(str((OUT.parent/'BOX/CAD' if name=='BOX' else OUT)/(name+'.step')))==IFSelect_RetDone
  print(name,len(objs),len(labels),flush=True)
 if __name__=='__main__':
- write([m for m in G if m['id']=='BX1'],'BX1-Carton',True)
+ write([m for m in G if m['id']=='BOX'],'BOX',True)
  bolts=screws(G);print('Fasteners',len(bolts),Counter(b['id'] for b in bolts))
  write(G+bolts,'GA06-Assembly')
  write([m for m in G if m['g'] in ['Z','V','B','C','K']],'GA06-Lift')
