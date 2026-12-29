@@ -1,6 +1,6 @@
 // BÀN ĐIỀU PHỐI. Trang này chỉ vẽ và gửi yêu cầu, mọi tính toán nằm ở máy chủ.
 const $ = id => document.getElementById(id), SVG = 'http://www.w3.org/2000/svg';
-const MAU = {xanh: '#00784A', bay: '#1B5AA6', muc: '#16261F', cam_bay: '#A3216B', canh_bao: '#B4480A'};
+const MAU = {xanh: '#1D3F6E', bay: '#1B5AA6', muc: '#09192D', cam_bay: '#A3216B', canh_bao: '#B4480A'};
 const PTIT = [20.9735, 105.7895], VAN_PHU = [20.9600, 105.7640], BENH_VIEN = [20.9725, 105.7760], AEON = [20.9880, 105.7520], YEN_NGHIA = [20.9515, 105.7480];
 const don = {can_nang_kg: 0.5, nguoi_gui: PTIT, nguoi_nhan: AEON};       // nguoi_gui là cửa hàng có hàng
 const VI_DU = [
@@ -39,7 +39,7 @@ const chu_vien = {stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke'};
 async function mo_ban_do() {
   const d = await goi('GET', '/ban-do');
   khung = d.nen.khung; cach_cam = d.cach_vung_cam_m; diem = Object.fromEntries(d.diem.map(t => [t.ma, t]));
-  const KIEU = {nuoc: ['#C5DBE8', '#C5DBE8', 1], song: ['none', '#ADCDE0', 6], nho: ['none', '#D5DDD7', 3], lon: ['none', '#FFFFFF', 7]};
+  const KIEU = {nuoc: ['#C5DBE8', '#C5DBE8', 1], song: ['none', '#ADCDE0', 6], nho: ['none', '#D5D9DD', 3], lon: ['none', '#FFFFFF', 7]};
   $('bd').append(ve('defs', {}));
   $('bd').querySelector('defs').innerHTML = `<pattern id="gach" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="${MAU.cam_bay}" fill-opacity=".1"/><path d="M0 0V12" stroke="${MAU.cam_bay}" stroke-width="3" stroke-opacity=".55"/></pattern>`;
   for (const loai of ['nuoc', 'song', 'nho', 'lon']) for (const [k, net] of d.nen.net) if (k === loai)
@@ -59,7 +59,7 @@ function ve_diem(t, ban_kinh) {
   if (t.loai === 'tu') g.append(ve('circle', {cx, cy, r, fill: MAU.xanh, 'fill-opacity': .07, stroke: MAU.xanh, 'stroke-opacity': .55, 'stroke-width': 2, 'stroke-dasharray': '3 6'}));
   g.append(ve('rect', {x: cx - 18, y: cy - 18, width: 36, height: 36, fill: t.loai === 'tram' ? MAU.xanh : '#fff', stroke: MAU.xanh, 'stroke-width': 4, rx: t.loai === 'tram' ? 18 : 2}));
   if (t.loai === 'tram') g.append(ve('text', {x: cx, y: cy + 8, 'text-anchor': 'middle', 'font-size': 23, 'font-weight': 700, fill: '#fff'}, 'T'));
-  else for (let i = 0; i < 4; i++) g.append(ve('rect', {id: `ngan_${t.ma}_${i + 1}`, x: cx - 12 + i % 2 * 13, y: cy - 12 + (i >> 1) * 13, width: 11, height: 11, fill: '#DDE4E0'}));
+  else for (let i = 0; i < 4; i++) g.append(ve('rect', {id: `ngan_${t.ma}_${i + 1}`, x: cx - 12 + i % 2 * 13, y: cy - 12 + (i >> 1) * 13, width: 11, height: 11, fill: '#DDE0E4'}));
   g.append(ve('text', {x: phai ? cx + 60 : cx, y: tren ? cy - r - 12 : cy + r + 28, 'text-anchor': phai ? 'end' : 'middle', 'font-size': 23, 'font-weight': 600, fill: MAU.muc, ...chu_vien}, t.ten));
   $('cac_diem').append(g);
 }
@@ -132,7 +132,7 @@ async function xet() {
   const g = $('du_kien'), A = k.noi_gui.vi_tri, B = k.noi_nhan.vi_tri, mau = k.nhan ? MAU.xanh : MAU.canh_bao;
   const vong = k.duong && k.bay_km > k.bay_thang_km;
   g.replaceChildren(ve('line', {x1: x(don.nguoi_gui), y1: y(don.nguoi_gui), x2: x(A), y2: y(A), stroke: MAU.canh_bao, 'stroke-width': 5, 'stroke-dasharray': '10 7'}));
-  if (vong || !k.duong) g.append(ve('line', {x1: x(A), y1: y(A), x2: x(B), y2: y(B), stroke: '#7A8A81', 'stroke-width': 3, 'stroke-dasharray': '4 8'}));
+  if (vong || !k.duong) g.append(ve('line', {x1: x(A), y1: y(A), x2: x(B), y2: y(B), stroke: '#7A818A', 'stroke-width': 3, 'stroke-dasharray': '4 8'}));
   if (k.duong) g.append(ve('polyline', {points: noi(k.duong), fill: 'none', stroke: mau, 'stroke-width': 5, 'stroke-linejoin': 'round', 'stroke-dasharray': k.nhan ? '' : '12 10'}));
   for (const [p, chu] of [[don.nguoi_gui, 'Cửa hàng'], [don.nguoi_nhan, 'Nhận']])
     g.append(ve('path', {d: `M${x(p)} ${y(p)}l-10-20a11.5 11.5 0 1 1 20 0z`, fill: MAU.muc, stroke: '#fff', 'stroke-width': 2}), ve('text', {x: x(p) + (chu === 'Cửa hàng' ? -16 : 16), y: y(p) - 14, 'text-anchor': chu === 'Cửa hàng' ? 'end' : 'start', 'font-size': 21, 'font-weight': 700, fill: MAU.muc, ...chu_vien}, chu));
@@ -206,7 +206,7 @@ function chi_tiet(n) {
 function ve_tu() {
   for (const o of tt.o_tu) {                                           // các ngăn trên bản đồ
     const n = $(`ngan_${o.ma_diem}_${o.so_o}`), co = trong_tu(o);
-    if (n) { n.setAttribute('fill', co ? (o.trang_thai === 'Chờ thu hồi' ? MAU.canh_bao : MAU.xanh) : '#DDE4E0'); n.setAttribute('stroke', o.so_don && !co ? MAU.bay : 'none'); n.setAttribute('stroke-width', 3); }
+    if (n) { n.setAttribute('fill', co ? (o.trang_thai === 'Chờ thu hồi' ? MAU.canh_bao : MAU.xanh) : '#DDE0E4'); n.setAttribute('stroke', o.so_don && !co ? MAU.bay : 'none'); n.setAttribute('stroke-width', 3); }
   }
   $('cac_o').replaceChildren(...tt.o_tu.filter(o => o.ma_diem === $('tu').value).map(o => {
     const mo = o_mo === o.ma_diem + o.so_o, co = o.trang_thai === 'Chờ lấy', qua = o.trang_thai === 'Chờ thu hồi', e = the('div', '', 'o_tu' + (mo ? ' mo_cua' : qua ? ' qua' : co ? ' co' : o.so_don ? ' giu' : ''));

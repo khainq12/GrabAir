@@ -4,7 +4,7 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;font:17px/1.5 "Segoe UI",Arial,sans-serif;color:#17212B;background:#F3F5F6}
-header{background:#00874F;color:#fff;padding:12px 24px;font-size:21px;font-weight:600;display:flex;align-items:center;gap:18px}
+header{background:#1B3F6C;color:#fff;padding:12px 24px;font-size:21px;font-weight:600;display:flex;align-items:center;gap:18px}
 header span{flex:1}header a{color:#fff;font-size:16px;font-weight:400}header button{font-size:16px}
 main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);gap:18px;padding:18px 24px;max-width:1500px;margin:auto}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr);padding:12px}}
@@ -14,23 +14,23 @@ h2{font-size:18px;margin:0 0 10px}
 button{font:inherit;border:1px solid #B9C2C9;background:#fff;border-radius:7px;padding:7px 13px;cursor:pointer}
 button[aria-pressed=true]{background:#17212B;color:#fff;border-color:#17212B}
 .hang{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
-input[type=range]{flex:1;min-width:140px;accent-color:#00874F}
+input[type=range]{flex:1;min-width:140px;accent-color:#1B3F6C}
 #kq{font-size:25px;font-weight:700;margin:14px 0 2px}
-.dat{color:#00713F}.hong{color:#C22F1F}
+.dat{color:#17355A}.hong{color:#C22F1F}
 ul{list-style:none;padding:0;margin:12px 0 0}
 li{padding:5px 0;border-top:1px solid #E6EAED;display:flex;flex-wrap:wrap;gap:0 10px;font-size:15px}
 li b{font-weight:600}li span{color:#54616C;font-size:14px}
 #drone{grid-column:1/-1}
 #ds{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .may{border:1px solid #DCE1E5;border-radius:8px;padding:10px 12px;font-size:15px}
-.may.chon{border:2px solid #00874F;padding:9px 11px}
+.may.chon{border:2px solid #1B3F6C;padding:9px 11px}
 .may label{display:flex;gap:8px;align-items:center;margin-top:6px}.may input[type=range]{min-width:60px}
 .may .kl{margin-top:6px;font-weight:600}.may small{color:#54616C;font-size:14px;display:block}
-.nut{background:#00874F;color:#fff;border-color:#00874F;font-weight:600;margin-top:10px}.nut:disabled{background:#B9C2C9;border-color:#B9C2C9;cursor:default}
+.nut{background:#1B3F6C;color:#fff;border-color:#1B3F6C;font-weight:600;margin-top:10px}.nut:disabled{background:#B9C2C9;border-color:#B9C2C9;cursor:default}
 select{font:inherit;padding:7px 9px;border:1px solid #B9C2C9;border-radius:7px;background:#fff}
 #tu_khung{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}#cac_o{display:flex;gap:8px;flex:1;min-width:300px}
 .o_tu{flex:1;height:84px;border:2px solid #B9C2C9;border-radius:6px;padding:7px 9px;font-size:14px;color:#54616C;background:#fff;transition:background .3s}
-.o_tu b{display:block;color:#17212B}.o_tu.co{border-color:#00874F;background:#E4F3EB}.o_tu.giu{border-style:dashed}.o_tu.mo{background:#00874F;border-color:#00874F;color:#fff}.o_tu.mo b{color:#fff}
+.o_tu b{display:block;color:#17212B}.o_tu.co{border-color:#1B3F6C;background:#E4EBF3}.o_tu.giu{border-style:dashed}.o_tu.mo{background:#1B3F6C;border-color:#1B3F6C;color:#fff}.o_tu.mo b{color:#fff}
 #hinh{width:240px;border-radius:6px;background:#17212B}
 .them{margin-top:6px;padding:5px 10px;font-size:14px}
 .phieu{display:flex;gap:12px;align-items:center;margin-top:6px}.phieu img{width:104px;height:104px;image-rendering:pixelated;border:1px solid #DCE1E5}
@@ -98,8 +98,8 @@ async function mo_ban_do() {
   const r = diem_anh(d.ban_kinh_m);
   for (const t of d.diem) {
     const cx = x(t.vi_tri), cy = y(t.vi_tri), phai = cx > 700;
-    $('bd').append(ve('circle', {cx, cy, r, fill: '#00874F', 'fill-opacity': .13, stroke: '#00874F', 'stroke-opacity': .5}),
-      ve('rect', {x: cx - 11, y: cy - 11, width: 22, height: 22, rx: t.loai === 'tram' ? 11 : 3, fill: '#00874F'}),
+    $('bd').append(ve('circle', {cx, cy, r, fill: '#1B3F6C', 'fill-opacity': .13, stroke: '#1B3F6C', 'stroke-opacity': .5}),
+      ve('rect', {x: cx - 11, y: cy - 11, width: 22, height: 22, rx: t.loai === 'tram' ? 11 : 3, fill: '#1B3F6C'}),
       ve('text', {x: cx, y: cy - r < 40 ? cy + r + 28 : cy - r - 10, 'text-anchor': phai ? 'end' : 'middle', 'font-size': 24, 'font-weight': 600, fill: '#17212B', stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke'}, t.ten));
   }
   $('bd').append(ve('g', {id: 'dong'}));
@@ -244,7 +244,7 @@ async function gui() {
   const k = await r.json();
   if (lan !== luot) return;   // đã có lần bấm mới hơn, bỏ kết quả cũ
   const g = $('dong'); g.replaceChildren();
-  const A = k.noi_gui.vi_tri, B = k.noi_nhan.vi_tri, mau = k.nhan ? '#00874F' : '#C22F1F';
+  const A = k.noi_gui.vi_tri, B = k.noi_nhan.vi_tri, mau = k.nhan ? '#1B3F6C' : '#C22F1F';
   const vong = k.duong && k.bay_km > k.bay_thang_km;
   if (vong || !k.duong) g.append(ve('line', {x1: x(A), y1: y(A), x2: x(B), y2: y(B), stroke: '#7A858E', 'stroke-width': 3, 'stroke-dasharray': '4 8'}));
   if (k.duong) g.append(ve('polyline', {points: k.duong.map(p => x(p) + ',' + y(p)).join(' '), fill: 'none', stroke: mau, 'stroke-width': 5, 'stroke-linejoin': 'round', 'stroke-dasharray': k.nhan ? '' : '12 10'}));
