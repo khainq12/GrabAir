@@ -1,16 +1,16 @@
 # Mô phỏng tủ và ứng dụng
 
-Khi có đơn, D1 đến tủ gửi trước người gửi và mang kiện về trạm. Cảnh nhận bắt đầu khi D2 đưa kiện tới tủ nhận.
+D1 đáp trước khi shipper đến bằng xe máy điện. Shipper quét mã gửi và đặt kiện vào tủ để D1 đưa về trạm. Cảnh nhận bắt đầu khi D2 đưa kiện tới tủ nhận.
 
 Tải [tệp HTML](../../Tu-va-app.html) rồi mở bằng trình duyệt có WebGL2. Chọn **Quá tải** → **Xem cân kiện** để đến thẳng bước cân.
 
 | Quy trình | Toàn cảnh | Bên trong tủ | Ứng dụng |
 | --- | --- | --- | --- |
-| [Gửi hàng](gui.gif) | [Người gửi và drone](gui-toan-canh.gif) | [Đưa kiện lên bệ](gui-trong-tu.gif) | [Mã gửi](gui-app.gif) |
+| [Gửi hàng](gui.gif) | [Shipper và drone](gui-toan-canh.gif) | [Đưa kiện lên bệ](gui-trong-tu.gif) | [Mã gửi](gui-app.gif) |
 | [Nhận hàng](nhan.gif) | [Người nhận và drone](nhan-toan-canh.gif) | [Đưa kiện về ngăn](nhan-trong-tu.gif) | [Mã nhận](nhan-app.gif) |
 | [Quá tải](qua-tai.gif) | [Trả kiện](qua-tai-toan-canh.gif) | [Cân và thu càng](qua-tai-trong-tu.gif) | [Báo vượt tải](qua-tai-app.gif) |
 
-Giao diện dựa trên [ứng dụng mẫu của nhóm](../../../phan_mem/mau/ung_dung_doi_tac.html). Trong bản minh họa, ô số 4 tương ứng với ngăn B2. Mã gửi của cửa hàng là một bước đề xuất, chưa kết nối với máy chủ.
+Giao diện dựa trên [ứng dụng mẫu của nhóm](../../../phan_mem/mau/ung_dung_doi_tac.html). Trong bản minh họa, ô số 4 tương ứng với ngăn B2. Mã gửi trên điện thoại shipper dùng cho mô phỏng, chưa kết nối với máy chủ.
 
 ## Góc cận cảnh cơ cấu
 

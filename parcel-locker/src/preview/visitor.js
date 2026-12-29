@@ -1,3 +1,4 @@
+import {courierKit} from './courier.js'
 import sendQR from './send-qr.json'
 import qr from './pickup-qr.json'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -12,16 +13,17 @@ export const mountPickup=({T,scene,shadow,parcel,ease,V})=>{
   const geo=new T.LatheGeometry(rows.map(([a,z])=>new T.Vector2(a,z)),36)
   geo.rotateX(Math.PI/2);const o=add(p,geo,col,0,0,0);o.scale.y=.67;return o
  }
- body(torso,fabric,[[0,-56],[153,-56],[165,-28],[148,90],[153,180],[180,360],[180,422],[168,456],[91,493],[0,495]])
- body(torso,0x0e655f,[[164,-30],[166,-20],[164,0]])
- blob(torso,deep,0,0,-5,163,106,115)
+ const casual=group(torso)
+ body(casual,fabric,[[0,-56],[153,-56],[165,-28],[148,90],[153,180],[180,360],[180,422],[168,456],[91,493],[0,495]])
+ body(casual,0x0e655f,[[164,-30],[166,-20],[164,0]])
+ const hips=blob(torso,deep,0,0,-5,163,106,115)
  blob(torso,skin,0,0,497,65,60,87)
- blob(torso,0x0b6459,0,-39,462,138,105,64)
- for(const s of [-1,1])cube(torso,0x135952,s*130,-69,329,36,23,217,10)
- cube(torso,0x303f51,0,-135,248,263,135,358,54)
- cube(torso,0x435369,0,-195,215,219,68,179,31)
- cube(torso,0xd99f4a,0,-230,237,51,6,25,3)
- cube(torso,0x293745,0,-228,269,182,5,6,2)
+ blob(casual,0x0b6459,0,-39,462,138,105,64)
+ for(const s of [-1,1])cube(casual,0x135952,s*130,-69,329,36,23,217,10)
+ cube(casual,0x303f51,0,-135,248,263,135,358,54)
+ cube(casual,0x435369,0,-195,215,219,68,179,31)
+ cube(casual,0xd99f4a,0,-230,237,51,6,25,3)
+ cube(casual,0x293745,0,-228,269,182,5,6,2)
  head.position.set(0,2,553)
  blob(head,skin,0,13,77,101,104,131);blob(head,skin,0,106,56,21,23,26)
  blob(head,hair,0,-20,123,113,111,117);blob(head,hair,0,-54,61,104,72,77)
@@ -33,9 +35,13 @@ export const mountPickup=({T,scene,shadow,parcel,ease,V})=>{
  }
  blob(head,hair,-26,51,172,91,67,56).rotation.y=.26
  blob(head,hair,53,50,166,53,55,52)
- const up=V(0,1,0)
+ const courier=courierKit({T,scene,torso,head,group,add,cube,blob,body,shadow,ease,V})
+ const up=V(0,1,0),axis=V(0,0,1)
+ const sleeves=[],cuffs=[]
  function stick(col,r1,r2){
   const o=add(rig,new T.CylinderGeometry(r2,r1,1,20),col,0,0,0)
+  if(col===fabric)sleeves.push(o)
+  if(col===0x0f5e58)cuffs.push(o)
   return (x,y)=>{o.position.lerpVectors(x,y,.5);const v=y.clone().sub(x);o.scale.y=v.length();o.quaternion.setFromUnitVectors(up,v.normalize())}
  }
  function joint(a,b,d,l1,l2){
@@ -110,11 +116,19 @@ export const mountPickup=({T,scene,shadow,parcel,ease,V})=>{
  const glow=cube(ui,0x00ac80,1750,-301.6,878.5,65,2.5,27,1)
  let active=false,live=false
  function actor(local,send,at,weighing=false){
+   courier.update(send,at);casual.visible=!send
+   hips.scale.set(send?155:163,send?99:106,115)
+   for(const arm of arms){
+     arm.shoulder.material.color.setHex(send?courier.green:fabric)
+     arm.elbow.material.color.setHex(send?courier.green:fabric)
+   }
+   for(const part of sleeves)part.material.color.setHex(send?courier.green:fabric)
+   for(const part of cuffs)part.material.color.setHex(send?0xeef9e6:0x0f5e58)
    const waiting=weighing&&at>=24.6
    if(waiting)local=13.6
    const t=waiting?8.4+Math.max(0,at-39.25):send?22-local:local
    const E=(a,b)=>ease((t-a)/(b-a)),r=E(.1,4.85),scan=send?0:E(4.3,6.15)-E(7.8,8.65),walk=E(8.4,11.18),lean=E(10.8,12.5)-E(14.1,16.4),back=E(14.2,16.6),turn=E(17.75,19.35),exit=E(18.9,23.3)
-   active=send?local>=-1.3&&local<=17.2:t>=0
+   active=send?at>=-8&&local<=17.2:t>=0
    live=send||t>=0
    rig.visible=radial.visible=active
    ui.visible=live;glow.visible=send?at>=11.15&&at<13.18:t>7&&t<9.88
@@ -156,17 +170,39 @@ export const mountPickup=({T,scene,shadow,parcel,ease,V})=>{
      stride=strideWindow(8.4,11.18)+strideWindow(14.2,16.6)+strideWindow(17.75,19.35)+strideWindow(18.9,23.3)
      travel=walk*1.25+back*.82+turn*.72+exit*3.75
    }
+   // Bring the left foot down, clear the step-through frame, then turn to the parcel.
+   const arriving=send&&at<4.2,plant=pulse(-5.91,-5.22),rise=pulse(-4.94,-4.28)
+   const off=pulse(-4.8,-3.46),toRack=pulse(-3.34,-1.85),face=pulse(-3.25,-1.72)
+   const take=pulse(-1.72,-1.1),liftOff=pulse(-1.1,-.28),pivot=pulse(-.26,1.15),approach=pulse(.83,4.2)
+   const rider=send?1-rise:0,reachBar=send?1-pulse(-4.69,-3.59):0
+   if(arriving){
+     const shift=pulse(-4.82,-4.16)
+     const p=courier.point(-165*shift-346*off+165*toRack-126*liftOff,-124-549*toRack,0)
+     p.lerp(V(1514,-948,0),approach)
+     x=p.x;y=p.y
+     rot=courier.angle-Math.PI/2*(face-pivot)+.24*pivot-(courier.angle+.24)*pulse(3.07,4.2)
+     stride=.62*Math.sin(Math.PI*toRack)+.43*Math.sin(Math.PI*pivot)+Math.sin(Math.PI*approach)
+     travel=toRack*1.2+pivot*.75+approach*3.53
+   }
    const phase=travel*Math.PI*2
    rig.position.set(x,y,0);rig.rotation.z=rot;radial.position.set(x,y,-1)
    const swing=send?()=>0:strideWindow
 
-   const step=175*stride*Math.sin(phase),hip=901-173*lean+(weighing?35*(pulse(24.1,25.13)-pulse(39.25,40.65)):0)+13*Math.abs(Math.sin(phase))*stride
-   torso.position.set(0,-25-25*lean,hip);torso.rotation.x=-.07-.53*lean-.085*scan
+   const step=175*stride*Math.sin(phase),hip=901-173*lean-20*rider+53*(rise-off)+(weighing?35*(pulse(24.1,25.13)-pulse(39.25,40.65)):0)+13*Math.abs(Math.sin(phase))*stride
+   torso.position.set(0,-25-25*lean,hip);torso.rotation.x=-.07-.53*lean-.085*scan-.155*rider-.09*(take-liftOff)
    head.rotation.x=-.13-.35*scan+.14*lean-.19*walk+.27*back;head.rotation.z=-.2*scan+.36*liftPhone;head.rotation.x-=.48*liftPhone
+   if(arriving){head.rotation.x=-.07-.36*(face-pivot);head.rotation.z=-.25*(off-face)+.18*(liftOff-pivot)}
    if(waiting){head.rotation.z+=.43*(1-walk);head.rotation.x+=.042*Math.sin(at*1.73)*(1-walk)}
    for(const q of legs){
     const s=q.s,stepF=s*step,ankle=V(s*107,(1-swing(8.4,11.18))*stepF+lean*s*32,85+62*Math.max(0,s*Math.cos(phase))*stride)
     ankle.x+=stepF*.68*swing(8.4,11.18)
+    if(arriving&&at< -3.46){
+      const right=s===1,upStep=Math.sin(Math.PI*off)
+      const footX=right?174-578*off:-155-133*plant-330*off
+      const footY=right?116+22*upStep-240*pulse(-3.99,-3.46):116-147*plant-93*off
+      const footZ=right?388+56*upStep-303*pulse(-3.97,-3.46):388-303*plant
+      ankle.copy(courier.point(footX,footY,footZ)).sub(rig.position).applyAxisAngle(axis,-rot)
+    }
     const thigh=V(s*96,-27-34*lean,hip-27)
     const knee=joint(thigh,ankle,V(s*(.15+.32*lean),1,0),422,416)
     q.foot.position.copy(ankle).z-=85;q.foot.rotation.z=-s*.09
@@ -175,9 +211,13 @@ export const mountPickup=({T,scene,shadow,parcel,ease,V})=>{
    const lift=E(12.65,13.32),pull=E(13.23,14.97),reach=E(10.52,12.45),carry=E(14.6,15.96)
    let box=V(1750-x,-y-490*pull,744+19*lift)
    box.lerp(V(126*load,330-95*load,hip+56+48*load),carry)
+   if(arriving){
+     const rack=courier.point(0,-673,859).sub(rig.position).applyAxisAngle(axis,-rot)
+     box.copy(rack).lerp(V(0,330,hip+56),liftOff)
+   }
    if(t>=10.6){
     parcel.position.copy(box).applyAxisAngle(V(0,0,1),rot).add(rig.position)
-    parcel.rotation.z=rot;parcel.visible=true
+    parcel.rotation.z=arriving&&at< -1.1?courier.angle-Math.PI/2:rot;parcel.visible=true
    }
    phone.visible=send?at>=5.45&&at<=13.35:t>4.26&&t<8.72;
    for(const q of arms){
@@ -188,7 +228,11 @@ export const mountPickup=({T,scene,shadow,parcel,ease,V})=>{
      phone.position.copy(hand).add(V(-15,32,72));phone.rotation.x=-.19;phone.rotation.z=Math.PI
     }
     const pick=V(s*(100+61*pull),-141+112*pull,163-99*pull).add(box)
-    hand.lerp(pick,reach)
+    hand.lerp(pick,arriving?take:reach)
+    if(reachBar){
+      const bar=courier.point(s*265,401,998).sub(rig.position).applyAxisAngle(axis,-rot)
+      hand.lerp(bar,reachBar)
+    }
     if(send&&s===1)hand.lerp(V(91,294,box.z-24),load)
     if(send&&s===-1){
      const pocket=V(-236,6,hip-60),watch=V(-302,261,1220),present=V(-255,466,968.5)
@@ -205,6 +249,6 @@ export const mountPickup=({T,scene,shadow,parcel,ease,V})=>{
    }
  }
 
- function display(on){rig.visible=radial.visible=active&&on; ui.visible=live&&on}
+ function display(on){courier.display(on);rig.visible=radial.visible=active&&on; ui.visible=live&&on}
  return {actor,display}
 }

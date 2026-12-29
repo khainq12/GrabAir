@@ -6,11 +6,11 @@
 
 ## Gửi hàng
 
-Khi có đơn, trạm trung tâm điều drone D1 đến tủ gửi. D1 hạ cánh, dừng cánh quạt và được căn tâm trước khi người gửi đến.
+Khi có đơn, trạm trung tâm điều drone D1 đến tủ gửi. D1 hạ cánh, dừng cánh quạt và được căn tâm trước khi shipper đến.
 
-Người gửi đưa mã QR đến đầu đọc, đặt [hộp](BOX/README.md) vào ngăn vừa mở rồi đóng cửa. Khi kiện đạt yêu cầu, thang nâng đưa khay lên bệ. Hai móc dưới drone kẹp vào hai khe trên hộp. D1 mang kiện về trạm trung tâm.
+Shipper dựng xe, lấy [hộp](BOX/README.md) trên giá sau rồi quét mã gửi tại tủ. Khi ngăn B2 mở, shipper đặt hộp vào và đóng cửa. Khi kiện đạt yêu cầu, thang nâng đưa khay lên bệ. Hai móc dưới drone kẹp vào hai khe trên hộp. D1 mang kiện về trạm trung tâm.
 
-![D1 đáp trước, người gửi quét mã, đặt kiện vào B2 rồi D1 mang kiện về trạm](docs/demo/gui.gif)
+![D1 đáp trước, shipper đến bằng xe máy điện, quét mã, đặt kiện vào B2 rồi D1 mang kiện về trạm](docs/demo/gui.gif)
 
 ## Nhận hàng
 
@@ -20,8 +20,8 @@ Drone D2 mang kiện từ trạm trung tâm tới tủ nhận. D2 [căn tâm](ca
 
 ## Kiện quá tải
 
-Cân trên càng nâng đo được **3,20 kg**, vượt giới hạn 0,70 kg. Tủ hạ khay, thu càng rồi mở lại ngăn B2 để người gửi lấy lại kiện. D1 chờ trên bệ, cửa nóc vẫn đóng.
+Cân trên càng nâng đo được **3,20 kg**, vượt giới hạn 0,70 kg. Tủ hạ khay, thu càng rồi mở lại ngăn B2 để shipper lấy lại kiện. D1 chờ trên bệ, cửa nóc vẫn đóng.
 
-![Tủ báo quá tải và trả kiện cho người gửi](docs/demo/qua-tai.gif)
+![Tủ báo quá tải và trả kiện cho shipper](docs/demo/qua-tai.gif)
 
 [Kiến trúc và xử lý lệnh](docs/README.md)

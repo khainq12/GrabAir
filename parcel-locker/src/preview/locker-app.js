@@ -12,16 +12,16 @@ const events=[
  ['Hàng đã tới, ô số 4','Tủ Bệnh viện Hà Đông · Ngăn B2',2],
  ['Đã xác thực QR','Mời bạn lấy hàng ở ngăn B2',2],
  ['Bạn đã nhận hàng','Tủ Bệnh viện Hà Đông',3],
- ['D1 đã đáp tại tủ gửi','Chờ cửa hàng gửi kiện',1],
- ['D1 mang kiện về trạm','Đã nhận kiện từ cửa hàng',2]
+ ['D1 đã đáp tại tủ gửi','Chờ shipper gửi kiện',1],
+ ['D1 mang kiện về trạm','Đã nhận kiện từ shipper',2]
 ]
 function syncPhone(sending,t){
  const id=sending?(t<-13.25?0:t<-12.35?1:t<-4?2:t<3.65?11:t<8.8?8:t<11.15?9:t<24.47?10:t<52?3:12):(t<44?4:t<51.08?5:t<58.97?6:7)
  if(id===current)return
  current=id
  const shop=id>=8&&id<=10,qr=id===5||id===8||id===9
- byId('mobile').querySelector('.dau h1').textContent=shop?'Ứng dụng cửa hàng':'Ứng dụng mẫu'
- byId('mobile').querySelector('.dau p').textContent=shop?'Nhà thuốc mẫu':'Khách thử C'
+ byId('mobile').querySelector('.dau h1').textContent=shop?'Ứng dụng shipper':'Ứng dụng mẫu'
+ byId('mobile').querySelector('.dau p').textContent=shop?'Đơn từ nhà thuốc':'Khách thử C'
  byId('dat_hang').hidden=id>1
  byId('theo_doi').hidden=id<2
  byId('dat').classList.toggle('pressed',id===1)
@@ -106,8 +106,8 @@ function loadPhone(at){
  panel.classList.toggle('over',passed)
  for(const e of ['dat_hang','waiting','air','khung_qr','done','moc','moi'])byId(e).hidden=true
  byId('theo_doi').hidden=false
- byId('mobile').querySelector('.dau h1').textContent='Ứng dụng cửa hàng'
- byId('mobile').querySelector('.dau p').textContent='Nhà thuốc mẫu'
+ byId('mobile').querySelector('.dau h1').textContent='Ứng dụng shipper'
+ byId('mobile').querySelector('.dau p').textContent='Đơn từ nhà thuốc'
  byId('lon').textContent=info[0]
  byId('phu').textContent=passed?'Vượt '+toKg(demoG-shippingLimit)+' so với giới hạn':info[1]
  byId('weighReading').textContent=passed?toKg(demoG):'— kg'
@@ -131,12 +131,13 @@ window.inspectLoad=()=>({...lastPose})
 window.sampleNetMass=verdict
 
 
-// Local send time 0 starts the walk. Order and landing take place before it.
-const lead=16
+// Eight seconds between docking and the walk to B2, shared by both send paths.
+const lead=24
 const stop=()=>send?lead+(refuse()?55:67):68
-const arrival=[[-16,'Đặt hàng'],[-12.35,'Điều D1 từ trạm trung tâm'],[-7,'D1 hạ cánh'],[-5,'Căn tâm D1'],[-1,'D1 chờ tại tủ']]
+const arrival=[[-24,'Đặt hàng'],[-20.35,'Điều D1 từ trạm trung tâm'],[-15,'D1 hạ cánh'],[-13,'Căn tâm D1'],[-9,'D1 chờ tại tủ'],[-8,'Shipper đến tủ gửi'],[-5.46,'Dựng xe'],[-3.34,'Lấy kiện trên giá sau']]
 const phases=()=>refuse()?weighingPhases:send?[[0,'Mang kiện đến tủ'],[3.65,'Mở mã gửi'],[5.5,'Giơ điện thoại'],[7.1,'Đưa mã vào đầu đọc'],[8.8,'Quét mã gửi'],[11.15,'Đã xác thực mã gửi'],[13.2,'Mở ngăn B2'],[16.65,'Đặt kiện'],[23.14,'Đóng cửa'],[25,'Lấy khay'],[30,'Cân kiện'],[33,'Thu càng'],[36,'Mở cửa nóc'],[38,'Đưa kiện lên nóc'],[43,'Kẹp kiện'],[45,'Hạ khay'],[52,'Thu thanh đẩy'],[54,'D1 bay về trạm trung tâm'],[56,'Trả khay'],[64,'Hoàn tất']]:[[0,'D2 đến tủ nhận'],[5,'Lấy khay'],[10,'Drone hạ cánh'],[13,'Căn tâm'],[17,'Nâng khay'],[23,'Nhả kiện'],[25,'Hạ khay'],[34,'Drone rời trạm'],[36,'Lưu kiện'],[44,'Đến tủ nhận'],[48,'Quét QR'],[51.1,'Xác thực B2'],[52.6,'Mở cửa'],[55.4,'Lấy kiện'],[60.8,'Đóng cửa'],[62.4,'Rời tủ']]
-function timeline(at){
+function timeline(clock){
+ const at=send&&clock<0?Math.min(0,clock+lead-16):clock
  const s=send?Math.min(at,4.2)+Math.max(at-15.2,0):at
  const q=send?at-25:s
  const air=at<0?Math.max(12,24+at):refuse()?24:Math.max(24,at-12)
@@ -164,13 +165,13 @@ function timeline(at){
  if(returning){
    parcel.visible=true;parcel.rotation.z=0;parcel.position.set(1750,0,v.pz+4)
  }
- client.actor(send?(at<0?-2:s):s-44,send,at,refuse())
+ client.actor(send?(at<0?-2:s):s-44,send,clock,refuse())
  if(returning)loadPhone(at)
  else{
    byId('weighPanel').hidden=true;massStage=''
    syncPhone(send,at)
  }
- lastPose={at,vehicle:skids.userData.vehicle,alt:skids.position.z,center:[v.cx,v.cy],angle:v.angle,door:v.door,px:v.px,pz:v.pz,x:v.x,z:v.z,parcel:parcel.position.toArray(),drone:skids.visible,scale:massStage}
+ lastPose={at:clock,vehicle:skids.userData.vehicle,alt:skids.position.z,center:[v.cx,v.cy],angle:v.angle,door:v.door,px:v.px,pz:v.pz,x:v.x,z:v.z,parcel:parcel.position.toArray(),drone:skids.visible,scale:massStage}
 
 }
 function setPOV(camera,x,y,z,angle,tilt,h,aspect){
@@ -268,6 +269,16 @@ function scaleImage(t){
  renderer.render(pip,flat)
 }
 
+// Keep the view direction. Only widen the sender's half for the scooter arrival.
+function approachView(local){
+ const f=send?ease((local+10)/2.1)-ease((local-.58)/3.62):0
+ const aspect=Math.floor(W/2)/H, normal=Math.max(2860*aspect,2420)
+ const width=normal+Math.max(0,4540-normal)*f
+ const shift=Math.min(1070,Math.max(0,3340-width/2))*f
+ cam.left=shift-width/2;cam.right=shift+width/2
+ cam.top=width/aspect/2;cam.bottom=-cam.top
+ cam.updateProjectionMatrix()
+}
 function show(s){
  seconds=Math.max(0,Math.min(stop(),s))
  let local=send?seconds-lead:seconds
@@ -276,6 +287,7 @@ function show(s){
    timeline(10);readCode(true)
    if(!accepted){local=10;seconds=lead+local}
  }
+ approachView(local)
  timeline(local)
  if(send&&local>=7.86&&local<12.54)readCode(local>=8.8&&local<11.15&&!accepted)
  renderer.setScissorTest(false);renderer.clear()
