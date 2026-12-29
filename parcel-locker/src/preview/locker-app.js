@@ -12,7 +12,7 @@ const events=[
  ['Hàng đã tới, ô số 4','Tủ Bệnh viện Hà Đông · Ngăn B2',2],
  ['Đã xác thực QR','Mời bạn lấy hàng ở ngăn B2',2],
  ['Bạn đã nhận hàng','Tủ Bệnh viện Hà Đông',3],
- ['D1 đã đáp tại tủ gửi','Chờ shipper gửi kiện',1],
+ ['D1 đã đáp tại tủ gửi','Chờ shipper đóng gói',1],
  ['D1 mang kiện về trạm','Đã nhận kiện từ shipper',2]
 ]
 function syncPhone(sending,t){
@@ -21,7 +21,7 @@ function syncPhone(sending,t){
  current=id
  const shop=id>=8&&id<=10,qr=id===5||id===8||id===9
  byId('mobile').querySelector('.dau h1').textContent=shop?'Ứng dụng shipper':'Ứng dụng mẫu'
- byId('mobile').querySelector('.dau p').textContent=shop?'Đơn từ nhà thuốc':'Khách thử C'
+ byId('mobile').querySelector('.dau p').textContent=shop?'Đơn gửi của khách':'Khách thử C'
  byId('dat_hang').hidden=id>1
  byId('theo_doi').hidden=id<2
  byId('dat').classList.toggle('pressed',id===1)
@@ -56,6 +56,7 @@ import * as T from 'three'
 import model from '../model.json'
 import { mountPickup } from './visitor.js'
 import { departure } from './courier.js'
+import { packStart, packEnd, extra, packSteps } from './packing.js'
 import { coordinates } from './motion.js'
 import { el, renderer, scene, cam, orbit, ease, mix, animation, racks, bases, shade, skids, parcel, aircraft, setDoors, shadow, V } from './station.js'
 
@@ -108,7 +109,7 @@ function loadPhone(at){
  for(const e of ['dat_hang','waiting','air','khung_qr','done','moc','moi'])byId(e).hidden=true
  byId('theo_doi').hidden=false
  byId('mobile').querySelector('.dau h1').textContent='Ứng dụng shipper'
- byId('mobile').querySelector('.dau p').textContent='Đơn từ nhà thuốc'
+ byId('mobile').querySelector('.dau p').textContent='Đơn gửi của khách'
  byId('lon').textContent=info[0]
  byId('phu').textContent=passed?'Vượt '+toKg(demoG-shippingLimit)+' so với giới hạn':info[1]
  byId('weighReading').textContent=passed?toKg(demoG):'— kg'
@@ -135,10 +136,10 @@ window.sampleNetMass=verdict
 // Eight seconds between docking and the walk to B2, shared by both send paths.
 const lead=24
 const normalTrip=departure(false),returnTrip=departure(true)
-const stop=()=>send?lead+(refuse()?returnTrip.finish+1:67):68
-const arrival=[[-24,'Đặt hàng'],[-20.35,'Điều D1 từ trạm trung tâm'],[-15,'D1 hạ cánh'],[-13,'Căn tâm D1'],[-9,'D1 chờ tại tủ'],[-8,'Shipper đến tủ gửi'],[-5.46,'Dựng xe'],[-3.34,'Lấy kiện trên giá sau']]
+const stop=()=>send?lead+extra+(refuse()?returnTrip.finish+1:67):68
+const arrival=[[-24,'Đặt hàng'],[-21.3,'Khách đưa hàng'],[-19.55,'Shipper nhận hàng'],[-16,'Đặt hàng lên giá sau'],[-13,'Lên xe'],[-10.3,'Đi đến tủ gửi'],[-8,'Shipper đến tủ gửi'],[-5.46,'Dựng xe'],[-3.34,'Lấy kiện trên giá sau']]
 const phases=()=>refuse()?weighingPhases:send?[[0,'Mang kiện đến tủ'],[3.65,'Mở mã gửi'],[5.5,'Giơ điện thoại'],[7.1,'Đưa mã vào đầu đọc'],[8.8,'Quét mã gửi'],[11.15,'Đã xác thực mã gửi'],[13.2,'Mở ngăn B2'],[16.65,'Đặt kiện'],[23.14,'Đóng cửa'],[25,'Lấy khay'],[30,'Cân kiện'],[33,'Shipper quay lại xe'],[37.05,'Lên xe'],[39.5,'Shipper đi về'],[43.8,'Kẹp kiện'],[45,'Hạ khay'],[52,'Thu thanh đẩy'],[54,'D1 bay về trạm trung tâm'],[56,'Trả khay'],[64,'Hoàn tất']]:[[0,'D2 đến tủ nhận'],[5,'Lấy khay'],[10,'Drone hạ cánh'],[13,'Căn tâm'],[17,'Nâng khay'],[23,'Nhả kiện'],[25,'Hạ khay'],[34,'Drone rời trạm'],[36,'Lưu kiện'],[44,'Đến tủ nhận'],[48,'Quét QR'],[51.1,'Xác thực B2'],[52.6,'Mở cửa'],[55.4,'Lấy kiện'],[60.8,'Đóng cửa'],[62.4,'Rời tủ']]
-function timeline(clock){
+function timeline(clock,real=clock){
  const at=send&&clock<0?Math.min(0,clock+lead-16):clock
  const s=send?Math.min(at,4.2)+Math.max(at-15.2,0):at
  const q=send?at-25:s
@@ -167,13 +168,13 @@ function timeline(clock){
  if(returning){
    parcel.visible=clock<=returnTrip.finish;parcel.rotation.z=0;parcel.position.set(1750,0,v.pz+4)
  }
- client.actor(send?(at<0?-2:s):s-44,send,clock,refuse())
+ client.actor(send?(at<0?-2:s):s-44,send,clock,refuse(),real)
  if(returning)loadPhone(at)
  else{
    byId('weighPanel').hidden=true;massStage=''
    syncPhone(send,at)
  }
- lastPose={parcelVisible:parcel.visible,at:clock,vehicle:skids.userData.vehicle,alt:skids.position.z,center:[v.cx,v.cy],angle:v.angle,door:v.door,px:v.px,pz:v.pz,x:v.x,z:v.z,parcel:parcel.position.toArray(),drone:skids.visible,scale:massStage}
+ lastPose={packing:client.packingState(),parcelVisible:parcel.visible,at:clock,vehicle:skids.userData.vehicle,alt:skids.position.z,center:[v.cx,v.cy],angle:v.angle,door:v.door,px:v.px,pz:v.pz,x:v.x,z:v.z,parcel:parcel.position.toArray(),drone:skids.visible,scale:massStage}
 
 }
 function setPOV(camera,x,y,z,angle,tilt,h,aspect){
@@ -243,7 +244,7 @@ function readerImage(t){
  renderer.render(pip,flat)
 }
 window.checkReader=()=>({accepted,detected,seconds})
-byId('skipScan').onclick=()=>{select(true,lead+3.5,overload);el('speed').value='1.5';play()}
+byId('skipScan').onclick=()=>{select(true,lead+extra+3.5,overload);el('speed').value='1.5';play()}
 
 
 const detailCam=new T.OrthographicCamera(-219,219,137,-137,2,2000)
@@ -271,33 +272,46 @@ function scaleImage(t){
  renderer.render(pip,flat)
 }
 
-// Keep the view direction. Only widen the sender's half for the scooter arrival.
-function approachView(local){
+// Only the sender's camera follows pickup and packing.
+function approachView(local,clock){
+ const aspect=Math.floor(W/2)/H
+ if(send&&clock< -8){
+   setPOV(cam,2600,-2110,914,-.85,.22,Math.max(2220,2890/aspect),aspect)
+   return
+ }
+ const time=clock-packStart
+ const work=send?ease((time+.3)/3.9)-ease((time-18.7)/3.45):0
  const {leave,finish}=refuse()?returnTrip:normalTrip
  const departureView=ease((local-leave+.44)/2.37)-(refuse()?0:ease((local-finish)/1.44))
  const f=send?ease((local+10)/2.1)-ease((local-.58)/3.62)+departureView:0
- const aspect=Math.floor(W/2)/H, normal=Math.max(2860*aspect,2420)
- const width=normal+Math.max(0,4540-normal)*f
- const shift=Math.min(1070,Math.max(0,3340-width/2))*f
+ const normal=Math.max(2860*aspect,2420)
+ const full=normal+Math.max(0,4540-normal)*f
+ const width=full*(1-work)+Math.max(1920*aspect,1550)*work
+ const shift=Math.min(1070,Math.max(0,3340-full/2))*f*(1-work)
+ setPOV(cam,1440-1070*work,-274-380*work,1125-135*work,-.85-.21*work,.265+.33*work,width/aspect,aspect)
  cam.left=shift-width/2;cam.right=shift+width/2
  cam.top=width/aspect/2;cam.bottom=-cam.top
  cam.updateProjectionMatrix()
 }
 function show(s){
  seconds=Math.max(0,Math.min(stop(),s))
- let local=send?seconds-lead:seconds
+ const clock=send?seconds-lead:seconds,site=send&&clock< -8
+ const packing=send&&clock>=packStart&&clock<packEnd
+ let local=send&&clock>=packStart?clock-extra*Math.min(1,(clock-packStart)/(packEnd-packStart)):clock
  if(send&&local<8.8){accepted=false;detected=''}
  if(send&&local>=11.15&&!accepted){
    timeline(10);readCode(true)
-   if(!accepted){local=10;seconds=lead+local}
+   if(!accepted){local=10;seconds=lead+extra+local}
  }
- approachView(local)
- timeline(local)
+ approachView(local,clock)
+ timeline(local,clock)
  if(send&&local>=7.86&&local<12.54)readCode(local>=8.8&&local<11.15&&!accepted)
  renderer.setScissorTest(false);renderer.clear()
  renderer.setScissorTest(true)
  const visible=parcel.visible
+ const station=[rack,bases[1],skids,shade],shown=station.map(o=>o.visible)
  for(let i=0;i<2;i++){
+  if(site)station.forEach((o,j)=>o.visible=i===1&&shown[j])
   client.display(i===0)
   for(const o of rack.children){
     const m=o.userData
@@ -311,7 +325,7 @@ function show(s){
  parcel.visible=visible;renderer.setScissorTest(false)
  if(send&&local>=7.86&&local<12.54)readerImage(local)
  if(refuse()&&local>=25.1&&local<38.5)scaleImage(local)
- el('status').textContent=(local<0?arrival:phases()).filter(([t])=>t<=local).at(-1)[1]
+ el('status').textContent=packing?packSteps.filter(([t])=>t<=clock-packStart).at(-1)[1]:(local<0?arrival:phases()).filter(([t])=>t<=local).at(-1)[1]
  el('seek').value=seconds*100
 }
 function pause(){playing=false;cancelAnimationFrame(request);el('play').textContent='Chạy'}
@@ -337,7 +351,7 @@ el('send').onclick=()=>{select(true);play()}
 el('receive').onclick=()=>{select(false);play()}
 el('play').onclick=play;el('start').onclick=()=>select(send,0,overload)
 el('over').onclick=()=>{select(true,0,true);play()}
-el('jumpLoad').onclick=()=>{select(true,lead+22.5,true);play()}
+el('jumpLoad').onclick=()=>{select(true,lead+extra+22.5,true);play()}
 window.inspectOver=(t)=>{select(true,t,true);return [cam,camera2].map(k=>k.matrixWorld.elements.slice())}
 el('seek').oninput=e=>{pause();show(+e.target.value/100)}
 window.addEventListener('resize',()=>{layout();show(seconds)})

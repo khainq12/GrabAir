@@ -145,5 +145,6 @@ export function courierKit({T,scene,torso,head,group,add,cube,blob,body,shadow,e
  function display(on){bike.visible=contact.visible=on&&bike.userData.approach===true}
  const point=(x,y,z)=>V(x,y,z).applyAxisAngle(axis,bike.rotation.z).add(bike.position)
  const grip=s=>point(s*265*Math.cos(bars.rotation.z),401+s*265*Math.sin(bars.rotation.z),998)
- return {green,update,display,point,grip,get angle(){return bike.rotation.z}}
+ const parked=(x,y,z)=>V(x,y,z).applyAxisAngle(axis,angle).add(anchor)
+ return {green,update,display,point,grip,parked,heading:angle,get angle(){return bike.rotation.z}}
 }

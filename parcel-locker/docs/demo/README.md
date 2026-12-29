@@ -1,6 +1,8 @@
 # Mô phỏng tủ và ứng dụng
 
-D1 đáp trước khi shipper đến bằng xe máy điện. Shipper quét mã, đặt kiện vào tủ và chờ cân. Nếu tủ nhận hàng, shipper về tay không. Nếu quá tải, shipper lấy lại hộp và đặt lên giá sau trước khi chạy về. Cảnh nhận bắt đầu khi D2 đưa kiện tới tủ nhận.
+Shipper nhận hàng từ khách rồi đến tủ bằng xe máy điện. D1 đã đáp sẵn. Shipper lấy hộp rỗng bên hông tủ, đóng gói, quét mã và đặt kiện vào B2. Nếu tủ nhận hàng, shipper về tay không. Nếu quá tải, shipper lấy lại hộp và đặt lên giá sau trước khi chạy về. Cảnh nhận bắt đầu khi D2 đưa kiện tới tủ nhận.
+
+Ngăn hộp rỗng và bàn đóng gói là phương án minh họa trong mô phỏng, chưa có trong CAD R0.
 
 Tải [tệp HTML](../../Tu-va-app.html) rồi mở bằng trình duyệt có WebGL2. Chọn **Quá tải** → **Xem cân kiện** để đến thẳng bước cân.
 

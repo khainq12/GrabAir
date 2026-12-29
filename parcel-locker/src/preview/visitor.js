@@ -1,3 +1,4 @@
+import {packingKit,packStart,packEnd} from './packing.js'
 import {courierKit,departure} from './courier.js'
 import sendQR from './send-qr.json'
 import qr from './pickup-qr.json'
@@ -38,8 +39,8 @@ export const mountPickup=({T,scene,shadow,parcel,ease,V})=>{
  const courier=courierKit({T,scene,torso,head,group,add,cube,blob,body,shadow,ease,V})
  const up=V(0,1,0),axis=V(0,0,1)
  const sleeves=[],cuffs=[]
- function stick(col,r1,r2){
-  const o=add(rig,new T.CylinderGeometry(r2,r1,1,20),col,0,0,0)
+ function stick(col,r1,r2,parent=rig){
+  const o=add(parent,new T.CylinderGeometry(r2,r1,1,20),col,0,0,0)
   if(col===fabric)sleeves.push(o)
   if(col===0x0f5e58)cuffs.push(o)
   return (x,y)=>{o.position.lerpVectors(x,y,.5);const v=y.clone().sub(x);o.scale.y=v.length();o.quaternion.setFromUnitVectors(up,v.normalize())}
@@ -50,6 +51,7 @@ export const mountPickup=({T,scene,shadow,parcel,ease,V})=>{
    const f=(len*len+l1*l1-l2*l2)/(2*len)
    return a.clone().addScaledVector(r,f).addScaledVector(d,Math.sqrt(Math.max(0,l1*l1-f*f)))
  }
+ const pack=packingKit({T,scene,group,cube,blob,body,shadow,ease,V,stick,joint})
  const legs=[],arms=[]
  for(const s of [-1,1]){
   const foot=group(rig)
@@ -115,10 +117,15 @@ export const mountPickup=({T,scene,shadow,parcel,ease,V})=>{
 
  const glow=cube(ui,0x00ac80,1750,-301.6,878.5,65,2.5,27,1)
  let active=false,live=false
- function actor(local,send,at,weighing=false){
+ function actor(local,send,at,weighing=false,clock=at){
+   const pickup=send&&clock< -8,unpacked=send&&clock<packStart
+   const work=send&&clock>=packStart&&clock<packEnd,task=clock-packStart
+   const origin=clock+24,shop=departure(true),shopAt=shop.mount+origin-11.18
+   pack.update(send,clock)
    const schedule=departure(weighing),elapsed=at-schedule.leave
    const leaving=send&&elapsed>=0,returnBox=leaving&&weighing
-   courier.update(send,at,schedule);casual.visible=!send
+   courier.update(send,pickup?shopAt:at,pickup?shop:schedule);casual.visible=!send
+   const exchange=pickup?pack.pickup(clock,courier):null
    hips.scale.set(send?155:163,send?99:106,115)
    for(const arm of arms){
      arm.shoulder.material.color.setHex(send?courier.green:fabric)
@@ -130,8 +137,8 @@ export const mountPickup=({T,scene,shadow,parcel,ease,V})=>{
    if(waiting)local=13.6
    const t=waiting?8.4+(weighing?Math.min(9.2,Math.max(0,at-39.25)):0):send?22-local:local
    const E=(a,b)=>ease((t-a)/(b-a)),r=E(.1,4.85),scan=send?0:E(4.3,6.15)-E(7.8,8.65),walk=E(8.4,11.18),lean=E(10.8,12.5)-E(14.1,16.4),back=E(14.2,16.6),turn=E(17.75,19.35),exit=E(18.9,23.3)
-   active=send?at>=-8&&at<=schedule.finish:t>=0
-   live=send||t>=0
+   active=send?at<=schedule.finish:t>=0
+   live=!pickup&&(send||t>=0)
    rig.visible=radial.visible=active
    ui.visible=live;glow.visible=send?at>=11.15&&at<13.18:t>7&&t<9.88
    const pulse=(a,b)=>ease((at-a)/(b-a)), load=send?pulse(3.45,4.9)-pulse(13.75,15.16):0
@@ -175,7 +182,7 @@ export const mountPickup=({T,scene,shadow,parcel,ease,V})=>{
    // Bring the left foot down, clear the step-through frame, then turn to the parcel.
    // Reuse the parked poses for mounting. Only the rejected parcel travels back.
    const arriving=send&&at<4.2,byBike=arriving||leaving
-   const pose=leaving?Math.min(weighing?-.28:-3.46,-3.46+schedule.mount-at):at
+   const pose=pickup?Math.min(-.28,7.72-origin):leaving?Math.min(weighing?-.28:-3.46,-3.46+schedule.mount-at):at
    const bikeEase=(a,b)=>ease((pose-a)/(b-a))
    const plant=bikeEase(-5.91,-5.22),rise=bikeEase(-4.94,-4.28)
    const off=bikeEase(-4.8,-3.46),toRack=bikeEase(-3.34,-1.85),face=bikeEase(-3.25,-1.72)
@@ -187,7 +194,17 @@ export const mountPickup=({T,scene,shadow,parcel,ease,V})=>{
      rot=courier.angle-Math.PI/2*(face-pivot)+.24*pivot-(courier.angle+.24)*bikeEase(3.07,4.2)
      stride=.62*Math.sin(Math.PI*toRack)+.43*Math.sin(Math.PI*pivot)+Math.sin(Math.PI*approach)
      travel=toRack*1.2+pivot*.75+approach*3.53
-     if(arriving)p.lerp(V(1514,-948,0),approach)
+     if(pickup){
+       const {walk}=exchange
+       p.lerp(courier.parked(-610,-180,0),1-walk)
+       rot=courier.angle-Math.PI/2*face*walk
+       stride+=.68*Math.sin(Math.PI*walk);travel=walk*1.04-toRack*1.2
+     }else if(work){
+       const path=pack.bench(task,courier)
+       p.copy(path.p);rot=path.rot;stride=path.gait;travel=path.travel
+     }else if(arriving&&at>=3.3){
+       p.set(1514,-948,0);rot=0;stride=0;travel=0
+     }else if(arriving)p.lerp(V(1514,-948,0),0)
      else{
        const out=ease((elapsed-.48)/(weighing?3.39:2.97)),turn=ease(elapsed/1.13)
        const dock=ease((elapsed-(weighing?3:2.84))/(weighing?1.15:1.21))
@@ -209,6 +226,11 @@ export const mountPickup=({T,scene,shadow,parcel,ease,V})=>{
    torso.position.set(0,-25-25*lean,hip);torso.rotation.x=-.07-.53*lean-.085*scan-.155*rider-.09*(take-liftOff)
    head.rotation.x=-.13-.35*scan+.14*lean-.19*walk+.27*back;head.rotation.z=-.2*scan+.36*liftPhone;head.rotation.x-=.48*liftPhone
    if(byBike){head.rotation.x=-.07-.36*(face-pivot);head.rotation.z=-.25*(off-face)+.18*(liftOff-pivot)}
+   if(pickup&&origin<8)head.rotation.x=-.17
+   if(work){
+     head.rotation.x=-.12-.49*ease((task-2.8)/1.08)*(1-ease((task-18.5)/1.16))
+     torso.rotation.x-=.25*(ease((task-4.9)/1.2)-ease((task-6.25)/1.38))+.11*(ease((task-8.3)/1)-ease((task-17.7)/1))
+   }
    if(waiting&&!leaving){head.rotation.z+=.43*(1-walk);head.rotation.x+=.042*Math.sin(at*1.73)*(1-walk)}
    for(const q of legs){
     const s=q.s,stepF=s*step,ankle=V(s*107,(1-swing(8.4,11.18))*stepF+lean*s*32,85+62*Math.max(0,s*Math.cos(phase))*stride)
@@ -233,7 +255,20 @@ export const mountPickup=({T,scene,shadow,parcel,ease,V})=>{
      box.copy(rack).lerp(V(0,330,hip+56),liftOff)
      if(returnBox)box.z+=63*Math.sin(Math.PI*liftOff)
    }
-   if(t>=10.6){
+   if(send&&clock<packStart){
+     pack.carton.position.set(246,-156,830);pack.carton.rotation.z=0;pack.fold(0)
+   }
+   const benchHands=work?pack.pack(task,rig,hip):null
+   if(unpacked){
+     if(pickup&&origin<8){
+       const offered=courier.parked(-610,374-142*exchange.handover,1009)
+       box.lerp(offered.sub(rig.position).applyAxisAngle(axis,-rot),1-ease((origin-4.48)/1.05))
+     }
+     pack.goods.position.copy(box).applyAxisAngle(axis,rot).add(rig.position)
+     pack.goods.rotation.z=pose< -1.1?courier.angle-Math.PI/2:rot
+   }
+   if(work||unpacked)parcel.visible=false
+   else if(t>=10.6){
     parcel.position.copy(box).applyAxisAngle(V(0,0,1),rot).add(rig.position)
     parcel.rotation.z=(arriving||returnBox)&&pose< -1.1?courier.angle-Math.PI/2:rot;parcel.visible=true
    }
@@ -246,7 +281,12 @@ export const mountPickup=({T,scene,shadow,parcel,ease,V})=>{
      phone.position.copy(hand).add(V(-15,32,72));phone.rotation.x=-.19;phone.rotation.z=Math.PI
     }
     const pick=V(s*(100+61*pull),-141+112*pull,163-99*pull).add(box)
-    hand.lerp(pick,arriving||returnBox?take:reach)
+    if(work)benchHands(hand,s)
+    else if(unpacked){
+      const grab=pickup?take*ease((origin-3.22)/1.15):take
+      const touch=V(s*116,-10,47).applyAxisAngle(axis,pack.goods.rotation.z-rot).add(box)
+      hand.lerp(touch,grab)
+    }else hand.lerp(pick,arriving||returnBox?take:reach)
     if(reachBar){
       const bar=courier.grip(s).sub(rig.position).applyAxisAngle(axis,-rot)
       hand.lerp(bar,reachBar)
@@ -267,6 +307,6 @@ export const mountPickup=({T,scene,shadow,parcel,ease,V})=>{
    }
  }
 
- function display(on){courier.display(on);rig.visible=radial.visible=active&&on; ui.visible=live&&on}
- return {actor,display}
+ function display(on){pack.display(on);courier.display(on);rig.visible=radial.visible=active&&on; ui.visible=live&&on}
+ return {actor,display,packingState:()=>({goods:pack.goods.position.toArray(),box:pack.carton.position.toArray()})}
 }

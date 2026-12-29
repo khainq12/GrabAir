@@ -8,9 +8,9 @@
 
 Khi có đơn, trạm trung tâm điều drone D1 đến tủ gửi. D1 hạ cánh, dừng cánh quạt và được căn tâm trước khi shipper đến.
 
-Shipper dựng xe, lấy [hộp](BOX/README.md) trên giá sau rồi quét mã gửi tại tủ. Shipper đặt hộp vào ngăn B2, đóng cửa và chờ cân. Khi tủ nhận kiện, shipper quay lại xe và chạy về. Thang nâng đưa khay lên bệ. Hai móc dưới drone kẹp vào hai khe trên hộp. D1 mang kiện về trạm trung tâm.
+Shipper nhận hàng từ khách và chở đến tủ. Tại bàn đóng gói bên hông tủ, shipper lấy [hộp rỗng](BOX/README.md), cho hàng vào, gập nắp và dán kín. Shipper quét mã gửi, đặt hộp vào ngăn B2, đóng cửa và chờ cân. Khi tủ nhận kiện, shipper quay lại xe và chạy về. Thang nâng đưa khay lên bệ. Hai móc dưới drone kẹp vào hai khe trên hộp. D1 mang kiện về trạm trung tâm.
 
-![D1 đáp trước, shipper đến bằng xe máy điện, quét mã, đặt kiện vào B2 rồi D1 mang kiện về trạm](docs/demo/gui.gif)
+![Shipper nhận hàng từ khách, đóng gói tại tủ, quét mã, đặt kiện vào B2 rồi D1 mang kiện về trạm](docs/demo/gui.gif)
 
 ## Nhận hàng
 
