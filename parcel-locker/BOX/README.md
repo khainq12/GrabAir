@@ -1,6 +1,6 @@
 # Hộp carton hai khe
 
-[Phôi DXF 1:1](CAD/BOX.dxf) · [Hộp đã gấp STEP](CAD/BOX.step) · [Mô phỏng 3D](../Parcel-Locker.html#fold)
+[Phôi DXF 1:1](CAD/BOX.dxf) · [Hộp đã gấp STEP](CAD/BOX.step) · [STL 1:1 (mm)](CAD/BOX.stl) · [Mô phỏng 3D](../Parcel-Locker.html#fold)
 
 | Chi tiết | Kích thước (mm) |
 | --- | --- |

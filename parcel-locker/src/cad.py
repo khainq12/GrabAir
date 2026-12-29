@@ -13,7 +13,9 @@ from OCP.TDocStd import TDocStd_Document
 from OCP.TCollection import TCollection_ExtendedString as S
 from OCP.TDataStd import TDataStd_Name as N
 from OCP.STEPCAFControl import STEPCAFControl_Writer
-from OCP.STEPControl import STEPControl_AsIs
+from OCP.STEPControl import STEPControl_AsIs,STEPControl_Reader
+from OCP.BRepMesh import BRepMesh_IncrementalMesh
+from OCP.StlAPI import StlAPI_Writer
 from OCP.Quantity import Quantity_Color,Quantity_TOC_RGB
 from OCP.IFSelect import IFSelect_RetDone
 def cube(d,p=(0,0,0)):return BRepPrimAPI_MakeBox(gp_Pnt(*p),*d).Shape()
@@ -100,6 +102,21 @@ def solid(m):
  if id in ['Z08','Z09','Z10']:return cut(o,[cyl3(2,[d[0]/2,d[1]/2,-1],8.1,d[2]+2)])
  if id=='Z12':return cut(o,[cyl3(2,[d[0]/2,d[1]/2-9.5,-1],20,8)])
  return o
+def export_stl(step):
+ # Mesh the released STEP in its original mm coordinate system, including every instance.
+ reader=STEPControl_Reader()
+ if reader.ReadFile(str(step))!=IFSelect_RetDone or not reader.TransferRoots():
+  raise ValueError(f'Cannot load {step}')
+ shape=reader.OneShape()
+ distance,angle=(0.01,0.12) if step.stem=='BOX' else (0.025,0.29)
+ if not BRepMesh_IncrementalMesh(shape,distance,False,angle,True).IsDone():
+  raise RuntimeError(f'Meshing failed for {step}')
+ stl=step.with_suffix('.stl')
+ writer=StlAPI_Writer()
+ writer.ASCIIMode=False
+ if not writer.Write(shape,str(stl)):
+  raise OSError(f'Cannot write {stl}')
+
 def write(objs,name,single=False):
  doc=TDocStd_Document(S('BinXCAF')); st=T.ShapeTool_s(doc.Main()); ct=T.ColorTool_s(doc.Main()); root=st.NewShape()
  N.Set_s(root,S(name));labels={};nums=Counter()
@@ -114,8 +131,10 @@ def write(objs,name,single=False):
   tr=gp_Trsf();tr.SetTranslation(gp_Vec(*(m['p'] if not single else [0,0,0])))
   comp=st.AddComponent(root,labels[k],TopLoc_Location(tr));nums[id]+=1;N.Set_s(comp,S(m['g']+'-'+id+'-'+str(nums[id]).zfill(2)))
  st.UpdateAssemblies();wr=STEPCAFControl_Writer();wr.SetColorMode(True);wr.SetNameMode(True)
- assert wr.Transfer(doc,STEPControl_AsIs)
- assert wr.Write(str((OUT.parent/'BOX/CAD' if name=='BOX' else OUT)/(name+'.step')))==IFSelect_RetDone
+ step=(OUT.parent/'BOX/CAD' if name=='BOX' else OUT)/(name+'.step')
+ if not wr.Transfer(doc,STEPControl_AsIs) or wr.Write(str(step))!=IFSelect_RetDone:
+  raise OSError(f'Cannot write {step}')
+ export_stl(step)
  print(name,len(objs),len(labels),flush=True)
 if __name__=='__main__':
  write([m for m in G if m['id']=='BOX'],'BOX',True)

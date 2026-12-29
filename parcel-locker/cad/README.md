@@ -1,6 +1,14 @@
 # Tủ 6 ngăn
 
-[Toàn bộ tủ](GA06-Assembly.step) · [Thang nâng](GA06-Lift.step) · [Mô hình 3D](../Parcel-Locker.html) · [Bản vẽ](../docs/GA06-Drawings.pdf) · [Vật tư và ốc vít](../docs/GA06-BOM.xlsx)
+[Mô hình 3D](../Parcel-Locker.html) · [Bản vẽ](../docs/GA06-Drawings.pdf) · [Vật tư và ốc vít](../docs/GA06-BOM.xlsx)
+
+| Cụm | Kích thước bao 1:1 (mm) | STEP | STL |
+| --- | --- | --- | --- |
+| Toàn bộ tủ | 1.460 × 1.100 × 1.553 | [STEP](GA06-Assembly.step) | [STL](GA06-Assembly.stl) |
+| Thang nâng kèm khay và hộp | 540 × 457 × 1.450 | [STEP](GA06-Lift.step) | [STL](GA06-Lift.stl) |
+| Hộp carton | 300 × 250 × 200 | [STEP](../BOX/CAD/BOX.step) | [STL](../BOX/CAD/BOX.stl) |
+
+Khi mở STL, chọn đơn vị mm. Thân tủ rộng 1.450 mm, đầu vít nhô thêm 5 mm mỗi bên.
 
 ![Tủ có vỏ và mặt cắt](../docs/GA06-Preview.png)
 
@@ -15,11 +23,13 @@
 
 ## Khay và càng nâng
 
+[![Thang nâng nhìn từ phía trước và phía sau](../docs/GA06-Lift.png)](GA06-Lift.stl)
+
 [Mô phỏng giao nhận](../Giao-nhan.html) dùng phương án khay để duyệt. Chọn **Mặt đặt hộp** hoặc **Mặt dưới khay** để xem hai phía. Lớp phủ 1 mm che bốn lỗ chốt từ phía trên. Gờ hai bên và phía sau cao 12 mm, hai gờ phía cửa cao 5 mm. Tấm chữ U nằm dưới thanh kê.
 
 ![Mặt đặt hộp và mặt dưới khay đề xuất](../docs/GA06-Khay.png)
 
-Các tệp STEP, DXF và BOM bên dưới vẫn theo R0. Cần thử khối lượng bì, độ rơ, độ bền gờ và cơ cấu khóa cửa trên mẫu thật. Drone và hai cụm servo trong mô phỏng minh họa trình tự bàn giao.
+Các tệp STEP, STL, DXF và BOM vẫn theo R0. Cần thử khối lượng bì, độ rơ, độ bền gờ và cơ cấu khóa cửa trên mẫu thật. Drone và hai cụm servo trong mô phỏng minh họa trình tự bàn giao.
 
 ![Trái là khay có đệm và tấm nối từ cửa. Phải là hai thanh kê và mặt càng khi tháo khay.](../docs/GA06-Seat.png)
 

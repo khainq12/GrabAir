@@ -1,6 +1,6 @@
 # Dựng và kiểm tra mô hình
 
-Dùng Python 3.11 trong môi trường ảo. Chạy tại thư mục `src`. Hai lệnh dựng CAD ghi lại các tệp STEP và DXF.
+Dùng Python 3.11 trong môi trường ảo. Chạy tại thư mục `src`. `cad.py` xuất STEP và STL 1:1 theo mm cho tủ, thang nâng và hộp. `dxf.py` xuất bản vẽ phẳng.
 
 ```sh
 python -m pip install -r requirements.txt
