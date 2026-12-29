@@ -55,6 +55,7 @@ function syncPhone(sending,t){
 import * as T from 'three'
 import model from '../model.json'
 import { mountPickup } from './visitor.js'
+import { departure } from './courier.js'
 import { coordinates } from './motion.js'
 import { el, renderer, scene, cam, orbit, ease, mix, animation, racks, bases, shade, skids, parcel, aircraft, setDoors, shadow, V } from './station.js'
 
@@ -79,7 +80,7 @@ function verdict(netG,stable){
 const demoG=3200
 let overload=false
 const refuse=()=>overload&&verdict(demoG,true)==='overweight'
-const weighingPhases=[[0,'Mang kiện đến tủ'],[3.65,'Mở mã gửi'],[5.5,'Giơ điện thoại'],[7.1,'Đưa mã vào đầu đọc'],[8.8,'Quét mã gửi'],[11.15,'Đã xác thực mã gửi'],[13.2,'Mở ngăn B2'],[16.65,'Đặt kiện'],[23.14,'Đóng cửa'],[24.6,'Khóa ngăn B2'],[25,'Đưa càng vào B2'],[29,'Nhấc khay'],[30,'Cân kiện'],[32.5,'Từ chối nhận kiện'],[33.5,'Hạ khay'],[35.5,'Thu càng'],[39,'Mở lại ngăn B2'],[42,'Lấy lại kiện'],[47.65,'Đóng cửa'],[49.2,'Đã trả lại kiện']]
+const weighingPhases=[[0,'Mang kiện đến tủ'],[3.65,'Mở mã gửi'],[5.5,'Giơ điện thoại'],[7.1,'Đưa mã vào đầu đọc'],[8.8,'Quét mã gửi'],[11.15,'Đã xác thực mã gửi'],[13.2,'Mở ngăn B2'],[16.65,'Đặt kiện'],[23.14,'Đóng cửa'],[24.6,'Khóa ngăn B2'],[25,'Đưa càng vào B2'],[29,'Nhấc khay'],[30,'Cân kiện'],[32.5,'Từ chối nhận kiện'],[33.5,'Hạ khay'],[35.5,'Thu càng'],[39,'Mở lại ngăn B2'],[42,'Lấy lại kiện'],[47.65,'Đóng cửa'],[49.2,'Shipper mang kiện về xe'],[53.35,'Đặt lại kiện lên giá sau'],[55,'Trở lại yên xe'],[56.53,'Lên xe'],[58.98,'Shipper chở kiện về'],[63.28,'Đã trả lại kiện']]
 let massStage=''
 const report=(at)=>{
  const status=at<24.5?'':at<29?'lock':at<30?'lift':at<32.5?'weigh':at<33.5?'reject':at<35.5?'lower':at<39?'retract':at<47.65?'return':at<49.2?'close':'returned'
@@ -133,9 +134,10 @@ window.sampleNetMass=verdict
 
 // Eight seconds between docking and the walk to B2, shared by both send paths.
 const lead=24
-const stop=()=>send?lead+(refuse()?55:67):68
+const normalTrip=departure(false),returnTrip=departure(true)
+const stop=()=>send?lead+(refuse()?returnTrip.finish+1:67):68
 const arrival=[[-24,'Đặt hàng'],[-20.35,'Điều D1 từ trạm trung tâm'],[-15,'D1 hạ cánh'],[-13,'Căn tâm D1'],[-9,'D1 chờ tại tủ'],[-8,'Shipper đến tủ gửi'],[-5.46,'Dựng xe'],[-3.34,'Lấy kiện trên giá sau']]
-const phases=()=>refuse()?weighingPhases:send?[[0,'Mang kiện đến tủ'],[3.65,'Mở mã gửi'],[5.5,'Giơ điện thoại'],[7.1,'Đưa mã vào đầu đọc'],[8.8,'Quét mã gửi'],[11.15,'Đã xác thực mã gửi'],[13.2,'Mở ngăn B2'],[16.65,'Đặt kiện'],[23.14,'Đóng cửa'],[25,'Lấy khay'],[30,'Cân kiện'],[33,'Thu càng'],[36,'Mở cửa nóc'],[38,'Đưa kiện lên nóc'],[43,'Kẹp kiện'],[45,'Hạ khay'],[52,'Thu thanh đẩy'],[54,'D1 bay về trạm trung tâm'],[56,'Trả khay'],[64,'Hoàn tất']]:[[0,'D2 đến tủ nhận'],[5,'Lấy khay'],[10,'Drone hạ cánh'],[13,'Căn tâm'],[17,'Nâng khay'],[23,'Nhả kiện'],[25,'Hạ khay'],[34,'Drone rời trạm'],[36,'Lưu kiện'],[44,'Đến tủ nhận'],[48,'Quét QR'],[51.1,'Xác thực B2'],[52.6,'Mở cửa'],[55.4,'Lấy kiện'],[60.8,'Đóng cửa'],[62.4,'Rời tủ']]
+const phases=()=>refuse()?weighingPhases:send?[[0,'Mang kiện đến tủ'],[3.65,'Mở mã gửi'],[5.5,'Giơ điện thoại'],[7.1,'Đưa mã vào đầu đọc'],[8.8,'Quét mã gửi'],[11.15,'Đã xác thực mã gửi'],[13.2,'Mở ngăn B2'],[16.65,'Đặt kiện'],[23.14,'Đóng cửa'],[25,'Lấy khay'],[30,'Cân kiện'],[33,'Shipper quay lại xe'],[37.05,'Lên xe'],[39.5,'Shipper đi về'],[43.8,'Kẹp kiện'],[45,'Hạ khay'],[52,'Thu thanh đẩy'],[54,'D1 bay về trạm trung tâm'],[56,'Trả khay'],[64,'Hoàn tất']]:[[0,'D2 đến tủ nhận'],[5,'Lấy khay'],[10,'Drone hạ cánh'],[13,'Căn tâm'],[17,'Nâng khay'],[23,'Nhả kiện'],[25,'Hạ khay'],[34,'Drone rời trạm'],[36,'Lưu kiện'],[44,'Đến tủ nhận'],[48,'Quét QR'],[51.1,'Xác thực B2'],[52.6,'Mở cửa'],[55.4,'Lấy kiện'],[60.8,'Đóng cửa'],[62.4,'Rời tủ']]
 function timeline(clock){
  const at=send&&clock<0?Math.min(0,clock+lead-16):clock
  const s=send?Math.min(at,4.2)+Math.max(at-15.2,0):at
@@ -163,7 +165,7 @@ function timeline(clock){
   parcel.visible=true;parcel.position.set(1750,0,744);parcel.rotation.z=0
  }
  if(returning){
-   parcel.visible=true;parcel.rotation.z=0;parcel.position.set(1750,0,v.pz+4)
+   parcel.visible=clock<=returnTrip.finish;parcel.rotation.z=0;parcel.position.set(1750,0,v.pz+4)
  }
  client.actor(send?(at<0?-2:s):s-44,send,clock,refuse())
  if(returning)loadPhone(at)
@@ -171,7 +173,7 @@ function timeline(clock){
    byId('weighPanel').hidden=true;massStage=''
    syncPhone(send,at)
  }
- lastPose={at:clock,vehicle:skids.userData.vehicle,alt:skids.position.z,center:[v.cx,v.cy],angle:v.angle,door:v.door,px:v.px,pz:v.pz,x:v.x,z:v.z,parcel:parcel.position.toArray(),drone:skids.visible,scale:massStage}
+ lastPose={parcelVisible:parcel.visible,at:clock,vehicle:skids.userData.vehicle,alt:skids.position.z,center:[v.cx,v.cy],angle:v.angle,door:v.door,px:v.px,pz:v.pz,x:v.x,z:v.z,parcel:parcel.position.toArray(),drone:skids.visible,scale:massStage}
 
 }
 function setPOV(camera,x,y,z,angle,tilt,h,aspect){
@@ -271,7 +273,9 @@ function scaleImage(t){
 
 // Keep the view direction. Only widen the sender's half for the scooter arrival.
 function approachView(local){
- const f=send?ease((local+10)/2.1)-ease((local-.58)/3.62):0
+ const {leave,finish}=refuse()?returnTrip:normalTrip
+ const departureView=ease((local-leave+.44)/2.37)-(refuse()?0:ease((local-finish)/1.44))
+ const f=send?ease((local+10)/2.1)-ease((local-.58)/3.62)+departureView:0
  const aspect=Math.floor(W/2)/H, normal=Math.max(2860*aspect,2420)
  const width=normal+Math.max(0,4540-normal)*f
  const shift=Math.min(1070,Math.max(0,3340-width/2))*f

@@ -1,3 +1,10 @@
+// Time from the start of the walk to the locker, in seconds.
+export function departure(over){
+ const leave=over?49.2:33
+ const mount=leave+(over?7.33:4.05),ride=mount+2.45,finish=ride+4.3
+ return {leave,mount,ride,finish}
+}
+
 // Local +Y is forward. The rider, scooter and parcel share a millimetre frame.
 export function courierKit({T,scene,torso,head,group,add,cube,blob,body,shadow,ease,V}){
  const tau=2*Math.PI,axis=V(0,0,1)
@@ -54,9 +61,10 @@ export function courierKit({T,scene,torso,head,group,add,cube,blob,body,shadow,e
  function rim(p,c,rad,tube){
    const t=add(p,new T.TorusGeometry(rad,tube,12,48),c,0,0,0);t.rotation.y=Math.PI/2;return t
  }
- const rollers=[]
+ const rollers=[],fork=group(bike),bars=group(bike)
+ fork.position.y=612;bars.position.y=401
  for(const s of [-1,1]){
-   const wheel=group(bike);wheel.position.set(0,612*s,254);rollers.push(wheel)
+   const wheel=group(s>0?fork:bike);wheel.position.set(0,s>0?0:-612,254);rollers.push(wheel)
    rim(wheel,rubber,208,46);rim(wheel,metal,163,11);rim(wheel,trim,151,9)
    for(let i=0;i<6;i++){
      const a=tau*i/6
@@ -64,10 +72,10 @@ export function courierKit({T,scene,torso,head,group,add,cube,blob,body,shadow,e
    }
    rod(wheel,metal,V(-66,0,0),V(66,0,0),s<0?105:62)
    rod(wheel,trim,V(-74,0,0),V(74,0,0),31)
-   const wing=add(bike,new T.TorusGeometry(280,28,10,48,2.25),s>0?aqua:trim,0,612*s,254)
+   const wing=add(s>0?fork:bike,new T.TorusGeometry(280,28,10,48,2.25),s>0?aqua:trim,0,s>0?0:-612,254)
    wing.rotation.set(0,Math.PI/2,Math.PI-1.125);wing.scale.z=2.1
-   rod(bike,metal,V(s*79,612,253),V(s*79,483,698),20)
-   rod(bike,rubber,V(s*79,535,500),V(s*79,438,799),29)
+   rod(fork,metal,V(s*79,0,253),V(s*79,-129,698),20)
+   rod(fork,rubber,V(s*79,-77,500),V(s*79,-174,799),29)
    rod(bike,rubber,V(s*85,-615,250),V(s*85,-98,365),35)
    rod(bike,metal,V(s*90,-640,275),V(s*90,-468,581),20)
    rod(bike,trim,V(s*90,-605,330),V(s*90,-514,516),30)
@@ -93,16 +101,16 @@ export function courierKit({T,scene,torso,head,group,add,cube,blob,body,shadow,e
  cube(bike,teal,0,469,730,381,222,389,93).rotation.x=.18
  cube(bike,aqua,0,500,750,389,203,317,96).rotation.x=.17
  cube(bike,trim,0,433,917,144,137,220,43)
- rod(bike,trim,V(-321,401,998),V(321,401,998),20)
- cube(bike,aqua,0,446,1020,386,230,152,68)
- cube(bike,trim,0,555,1018,255,49,109,21)
- cube(bike,0xfffbe1,0,580,1020,221,23,81,11)
+ rod(bars,trim,V(-321,0,998),V(321,0,998),20)
+ cube(bars,aqua,0,45,1020,386,230,152,68)
+ cube(bars,trim,0,154,1018,255,49,109,21)
+ cube(bars,0xfffbe1,0,179,1020,221,23,81,11)
  for(const side of [-1,1]){
-   rod(bike,rubber,V(side*203,401,998),V(side*325,401,998),25)
-   rod(bike,trim,V(side*169,451,1061),V(side*288,496,1241),9)
-   blob(bike,trim,side*305,496,1251,72,28,46)
-   blob(bike,metal,side*305,485,1252,63,23,39)
-   cube(bike,0xffad32,side*162,526,1021,46,42,40,16)
+   rod(bars,rubber,V(side*203,0,998),V(side*325,0,998),25)
+   rod(bars,trim,V(side*169,50,1061),V(side*288,95,1241),9)
+   blob(bars,trim,side*305,95,1251,72,28,46)
+   blob(bars,metal,side*305,84,1252,63,23,39)
+   cube(bars,0xffad32,side*162,125,1021,46,42,40,16)
  }
  const stand=group(bike);stand.position.set(-100,-200,220)
  rod(stand,trim,V(0,0,0),V(-82,-58,-214),12)
@@ -110,17 +118,32 @@ export function courierKit({T,scene,torso,head,group,add,cube,blob,body,shadow,e
  const view=Math.PI/2-.85,angle=view-.29
  bike.rotation.z=contact.rotation.z=angle
  const anchor=V(1440,-274,0).add(V(65,-2120,0).applyAxisAngle(axis,view))
- function update(send,at){
+ // Follow a forward arc around the locker, then straighten. Integrating the
+ // rear axle by distance makes pause, reverse seeking and playback agree.
+ const rear=V(0,-612,0).applyAxisAngle(axis,angle).add(anchor)
+ const radius=1480, arc=2000, steer=Math.atan(1224/radius)
+ function update(send,at,schedule){
    jacket.visible=lid.visible=send
    const drive=Math.max(0,Math.min(1,(-5.46-at)/2.54)),dist=2440*drive**1.65
-   bike.position.copy(anchor).add(V(0,-dist,0).applyAxisAngle(axis,angle))
+   const {mount,ride,finish}=schedule
+   const u=Math.min(1,Math.max(0,(at-ride)/(finish-ride)))
+   const distance=8100*u**1.65,curve=Math.min(distance,arc),yaw=angle+curve/radius
+   const steering=steer*ease((at-ride+.56)/.56)*(1-ease((distance-arc+230)/460))
+   bike.rotation.z=contact.rotation.z=yaw
+   fork.rotation.z=bars.rotation.z=steering
+   bike.position.copy(rear)
+   bike.position.x+=radius*(Math.cos(yaw)-Math.cos(angle))
+   bike.position.y+=radius*(Math.sin(yaw)-Math.sin(angle))
+   bike.position.add(V(0,612+distance-curve-dist,0).applyAxisAngle(axis,yaw))
    contact.position.set(bike.position.x,bike.position.y,-.8)
-   for(const wheel of rollers)wheel.rotation.x=dist/254
-   stand.rotation.x=-1.31*(1-ease((at+4.94)/.58))
-   bike.userData.approach=send&&at>=-8
+   rollers[0].rotation.x=(dist-distance)/254
+   rollers[1].rotation.x=(dist-distance-curve*(1/Math.cos(steer)-1))/254
+   stand.rotation.x=-1.31*(1-ease((at+4.94)/.58)+ease((at-mount-.9)/.58))
+   bike.userData.approach=send&&at>=-8&&at<=finish
    display(true)
  }
  function display(on){bike.visible=contact.visible=on&&bike.userData.approach===true}
- const point=(x,y,z)=>V(x,y,z).applyAxisAngle(axis,angle).add(bike.position)
- return {green,update,display,angle,point}
+ const point=(x,y,z)=>V(x,y,z).applyAxisAngle(axis,bike.rotation.z).add(bike.position)
+ const grip=s=>point(s*265*Math.cos(bars.rotation.z),401+s*265*Math.sin(bars.rotation.z),998)
+ return {green,update,display,point,grip,get angle(){return bike.rotation.z}}
 }

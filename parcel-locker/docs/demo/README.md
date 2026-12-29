@@ -1,6 +1,6 @@
 # Mô phỏng tủ và ứng dụng
 
-D1 đáp trước khi shipper đến bằng xe máy điện. Shipper quét mã gửi và đặt kiện vào tủ để D1 đưa về trạm. Cảnh nhận bắt đầu khi D2 đưa kiện tới tủ nhận.
+D1 đáp trước khi shipper đến bằng xe máy điện. Shipper quét mã, đặt kiện vào tủ và chờ cân. Nếu tủ nhận hàng, shipper về tay không. Nếu quá tải, shipper lấy lại hộp và đặt lên giá sau trước khi chạy về. Cảnh nhận bắt đầu khi D2 đưa kiện tới tủ nhận.
 
 Tải [tệp HTML](../../Tu-va-app.html) rồi mở bằng trình duyệt có WebGL2. Chọn **Quá tải** → **Xem cân kiện** để đến thẳng bước cân.
 
