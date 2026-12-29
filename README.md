@@ -27,14 +27,11 @@ Giờ cao điểm, đơn hàng nhỏ hay bị trễ vì thiếu shipper và tắ
 
 ## Một đơn đi thế nào
 
-```mermaid
-flowchart LR
-  A[Khách đặt hàng] --> B[Shipper lấy hàng<br>ở cửa hàng]
-  B --> C[Trung tâm<br>gắn hàng vào drone]
-  C --> D[Drone bay,<br>tránh vùng cấm]
-  D --> E[Tủ gần khách]
-  E --> F[Khách quét QR<br>lấy hàng]
-```
+1. **Khách đặt hàng** trên ứng dụng quen dùng.
+2. **Shipper lấy hàng** ở cửa hàng, đưa tới trung tâm gần đó.
+3. **Trung tâm** cân và gắn hàng vào drone.
+4. **Drone bay** tới tủ gần khách, tự vòng qua vùng cấm.
+5. **Khách quét QR** để mở đúng ngăn, hoặc nhờ shipper mang tận nhà.
 
 Khách ở gần cửa hàng thì xe máy thường nhanh hơn. Phần mềm so hai cách và báo khi nên để xe máy giao.
 
